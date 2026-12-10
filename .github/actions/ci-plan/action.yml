@@ -1,0 +1,44 @@
+name: ci-plan
+description: What a plugin's CI runs for this event. PRs run the PR matrix (docs-only PRs skip the work but keep the job names), a push to main runs lint and the most-common stack, and the nightly runs only if main changed since the last successful nightly, plus weekly regardless.
+
+# The calling job needs `pull-requests: read` (the PR's files) and
+# `actions: read` (the last successful nightly). Without them, or if the API
+# fails, the plan runs more, never less.
+
+inputs:
+  weekly-day:
+    description: "The UTC weekday (0 Sunday … 6 Saturday) the full nightly runs even if main didn't change."
+    default: "1"
+  token:
+    description: Token for the API reads.
+    default: ${{ github.token }}
+
+outputs:
+  mode:
+    description: '"pr", "push", "nightly" or "skip" (a scheduled run with nothing new to test).'
+    value: ${{ steps.plan.outputs.mode }}
+  docs-only:
+    description: '"true" when every file the PR changes is Markdown, docs/ or research/.'
+    value: ${{ steps.plan.outputs.docs-only }}
+  github-changed:
+    description: '"true" when the PR changes .github/ (always "true" outside PRs).'
+    value: ${{ steps.plan.outputs.github-changed }}
+  reason:
+    description: Why, in a few words.
+    value: ${{ steps.plan.outputs.reason }}
+
+runs:
+  using: composite
+  steps:
+    - id: plan
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.token }}
+        EVENT: ${{ github.event_name }}
+        REPO: ${{ github.repository }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        SHA: ${{ github.sha }}
+        WORKFLOW_REF: ${{ github.workflow_ref }}
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        WEEKLY_DAY: ${{ inputs.weekly-day }}
+      run: node "$GITHUB_ACTION_PATH/plan.mjs"

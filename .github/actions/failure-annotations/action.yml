@@ -1,0 +1,33 @@
+name: failure-annotations
+description: >-
+  When a job fails, writes each failed step's last relevant lines (PHPUnit,
+  Playwright and node:test failures, or its last lines) and the PHP fatals in
+  the job's debug logs as error annotations, credentials redacted, so the
+  agent can read them through the check-runs API.
+  Each step it covers must write its output to $RUNNER_TEMP/failure-logs/<step id>.log.
+
+inputs:
+  steps:
+    description: The job's steps context, as toJSON(steps). Steps without an id aren't in it.
+    required: true
+  logs-dir:
+    description: Where the steps wrote their output. Default $RUNNER_TEMP/failure-logs.
+    default: ""
+  debug-dir:
+    description: Searched for WordPress debug logs (debug-<site>.log, debug.log).
+    default: ""
+  stack-dir:
+    description: The stack folder, for its credentials. Default $WP_STACK_DIR.
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Failure annotations
+      shell: bash
+      env:
+        STEPS: ${{ inputs.steps }}
+        LOGS_DIR: ${{ inputs.logs-dir }}
+        DEBUG_DIR: ${{ inputs.debug-dir }}
+        STACK_DIR: ${{ inputs.stack-dir }}
+      run: node "$GITHUB_ACTION_PATH/annotate.mjs"

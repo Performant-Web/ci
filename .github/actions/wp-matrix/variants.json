@@ -1,0 +1,16 @@
+{
+	"_note": "Stack variants crossed with the version entries (the caller's `versions`, or versions.json). PRs run every version entry on the default stack (MariaDB, no object cache). A push to main runs the most-common entry only: the PR ran every entry on the same code, and the nightly keeps full coverage. Nightly adds MySQL 8.0 and 8.4, a Redis object cache, and a host with a 128M PHP memory_limit on the most-common entry. Every other entry runs with 256M.",
+	"pr": [
+		{ "versions": "*" }
+	],
+	"push": [
+		{ "versions": [ "most-common" ] }
+	],
+	"nightly": [
+		{ "versions": "*" },
+		{ "versions": [ "most-common" ], "db": "mysql-8.0" },
+		{ "versions": [ "most-common" ], "db": "mysql-8.4" },
+		{ "versions": [ "most-common" ], "object_cache": "redis" },
+		{ "versions": [ "most-common" ], "memory": "128M" }
+	]
+}

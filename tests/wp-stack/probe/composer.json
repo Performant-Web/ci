@@ -1,0 +1,15 @@
+{
+	"name": "performant-web/wp-stack-probe",
+	"description": "Self-test for the wp-stack workflow and its MCP tool servers: a plugin repo in miniature.",
+	"type": "wordpress-plugin",
+	"license": "GPL-2.0-or-later",
+	"require-dev": {
+		"squizlabs/php_codesniffer": "4.0.4"
+	},
+	"scripts": {
+		"lint": "phpcs -q --standard=PSR12 probe.php"
+	},
+	"config": {
+		"sort-packages": true
+	}
+}

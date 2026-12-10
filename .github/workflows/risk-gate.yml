@@ -1,0 +1,56 @@
+name: risk-gate
+
+# The required "risk-gate" check. Everything in this repo runs in other repos'
+# CI, so every change is high risk: the check passes once the PR has the
+# `mike-approved` label, last added by an approver. `needs-human` keeps it
+# closed. Rules: .github/scripts/risk-gate.mjs, run from the PR's base commit.
+#
+# Label events go to risk-gate-labels.yml, which runs the same steps only for
+# the labels the decision reads. The two jobs share one concurrency group per
+# PR, so the newest event's result is the one that stands.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  risk-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: risk-gate-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    steps:
+      # The decision runs from the PR's base commit, never the PR's own copy,
+      # so a PR cannot change the rules it is judged by.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+
+      # Only until risk-gate.mjs is on the base branch (the PR that adds it).
+      - if: hashFiles('base/.github/scripts/risk-gate.mjs') == ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: base
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          APPROVERS: Mike-pw
+        run: node base/.github/scripts/risk-gate.mjs

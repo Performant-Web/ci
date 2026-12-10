@@ -1,0 +1,8 @@
+{
+	"tests": {
+		"url": "http://localhost:8889",
+		"users": {
+			"administrator": { "username": "fixture-admin", "password": "Fixture-Pass-91kd-not-real", "application_password": "abcd EFGH ijkl MNOP qrst UVWX" }
+		}
+	}
+}

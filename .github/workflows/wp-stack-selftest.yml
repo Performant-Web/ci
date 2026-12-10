@@ -1,0 +1,156 @@
+name: wp-stack-selftest
+
+# Proves .github/workflows/wp-stack.yml builds the stack it claims,
+# part 1): a probe plugin in tests/wp-stack/probe runs as a plugin repo would,
+# and checks each job's stack report against its matrix entry. Runs when the
+# stack changes, and weekly.
+#
+# Scope: a PR runs the PR matrix (every version entry, default stack).
+# The full nightly matrix (every variant, large fixture) runs weekly, by hand,
+# and on PRs that change what builds or varies the stacks (selftestMode in
+# .github/actions/wp-matrix/matrix.mjs).
+
+on:
+  pull_request:
+    paths:
+      - ".github/actions/wp-*/**"
+      - ".github/actions/ci-plan/**"
+      - ".github/workflows/wp-stack*.yml"
+      - "tests/wp-stack/**"
+  schedule:
+    - cron: "41 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wp-stack-selftest-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Matrix builder
+        run: node --test .github/actions/wp-matrix/matrix.test.mjs .github/actions/wp-stack/guard.test.mjs .github/actions/wp-stack/override.test.mjs
+
+  scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      mode: ${{ steps.mode.outputs.mode }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/actions/wp-matrix
+      - id: mode
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          files=""
+          if [ -n "$PR" ]; then
+            # No file list (API error) means the full matrix, never less.
+            files="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename')" || files=""
+          fi
+          export FILES="$files"
+          mode="$(node --input-type=module -e '
+            const { selftestMode } = await import(process.cwd() + "/.github/actions/wp-matrix/matrix.mjs");
+            console.log(selftestMode(process.env.EVENT, (process.env.FILES || "").split("\n").filter(Boolean)));
+          ')"
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "Self-test scope: $mode" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  stack:
+    needs: scope
+    # If the scope job fails, run the full matrix rather than nothing.
+    if: always()
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: $/.github/workflows/wp-stack.yml
+    with:
+      working-directory: tests/wp-stack/probe
+      mode: ${{ needs.scope.outputs.mode || 'nightly' }}
+      # Cron Manager's companions (its SPEC): WooCommerce brings Action
+      # Scheduler. WooCommerce 10.7.0 is the last release for WordPress 6.8.
+      companions: >-
+        {
+          "*": [
+            "https://downloads.wordpress.org/plugin/woocommerce.11.3.1.zip",
+            "https://downloads.wordpress.org/plugin/wp-crontrol.2.0.1.zip"
+          ],
+          "oldest-supported": [
+            "https://downloads.wordpress.org/plugin/woocommerce.10.7.0.zip",
+            "https://downloads.wordpress.org/plugin/wp-crontrol.2.0.1.zip"
+          ]
+        }
+      fixtures-command: npm run fixtures:{size}
+      test-command: npm test
+      playwright: true
+
+  # A docs-only PR in a plugin repo: every matrix job still reports its
+  # name, so the required "stack / tests (…)" checks are met, and does nothing
+  # else. If a step ran without a checkout, this fails. The skip path changes
+  # only with wp-stack.yml, which puts the self-test in nightly scope.
+  docs-only:
+    needs: scope
+    if: needs.scope.outputs.mode != 'pr'
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: $/.github/workflows/wp-stack.yml
+    with:
+      working-directory: tests/wp-stack/probe
+      mode: pr
+      skip-reason: docs-only self-test
+      test-command: exit 1
+
+  docs-only-names:
+    needs: docs-only
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: The skipped run kept the PR matrix
+        env:
+          MATRIX: ${{ needs.docs-only.outputs.matrix }}
+        run: |
+          node -e '
+            const names = JSON.parse(process.env.MATRIX).include.map((e) => e.name);
+            console.log(names.join("\n"));
+            const want = ["oldest-supported", "most-common", "newest"];
+            if (names.join() !== want.join()) { console.error("Expected " + want.join(", ")); process.exit(1); }
+          '
+
+  # The variants must really be in the matrix, not only pass when present.
+  variants:
+    needs: [scope, stack]
+    if: always() && needs.scope.outputs.mode != 'pr'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Nightly matrix has the stack variants
+        env:
+          MATRIX: ${{ needs.stack.outputs.matrix }}
+        run: |
+          node -e '
+            const m = JSON.parse(process.env.MATRIX || "{}");
+            const names = (m.include || []).map((e) => e.name);
+            console.log(names.join("\n"));
+            const want = ["oldest-supported", "most-common", "newest", "most-common, mysql-8.0", "most-common, mysql-8.4", "most-common, redis"];
+            const missing = want.filter((n) => !names.includes(n));
+            if (missing.length) { console.error("Missing: " + missing.join(", ")); process.exit(1); }
+          '

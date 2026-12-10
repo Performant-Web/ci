@@ -1,0 +1,229 @@
+name: wp-stack
+description: >-
+  Starts a production-like WordPress with wp-env (development site on 8888,
+  tests site on 8889) for one stack entry: PHP and WordPress version, MariaDB
+  or MySQL 8, optional Redis object cache and companion plugins. Then builds
+  the fixture and reports what is actually running. See ../README.md.
+
+inputs:
+  working-directory:
+    description: Folder with the repo's .wp-env.json and package.json (wp-env installed).
+    default: "."
+  php:
+    description: PHP version, e.g. "8.3".
+    required: true
+  core:
+    description: wp-env core source; empty for the latest stable release.
+    default: ""
+  db:
+    description: mariadb, mariadb-<version>, mysql-8.0 or mysql-8.4.
+    default: mariadb
+  object-cache:
+    description: none or redis.
+    default: none
+  memory:
+    description: PHP memory_limit for the web servers and WP-CLI, as a host's php.ini sets it (e.g. 256M, or 128M for a low-memory host).
+    default: 256M
+  plugins:
+    description: JSON array of extra plugins (zip URLs or paths), added to .wp-env.json's own.
+    default: "[]"
+  fixtures-command:
+    description: Shell command that builds the fixture, run in working-directory after start; "{size}" becomes the size input. Empty for none.
+    default: ""
+  size:
+    description: Fixture size, small or large.
+    default: small
+  name:
+    description: Entry name, for the job summary.
+    default: ""
+  accounts:
+    description: Create an account per role on both sites, with credentials in $WP_STACK_DIR/accounts.
+    default: "true"
+  agent-tools:
+    description: Install the MCP servers and write $WP_STACK_DIR/mcp.json (Playwright MCP per role, Chrome DevTools MCP). Needs accounts.
+    default: "true"
+  query-monitor:
+    description: Query Monitor version for the development site; empty for none.
+    default: "4.1.2"
+
+outputs:
+  report:
+    description: Path of the stack report (JSON).
+    value: ${{ steps.report.outputs.path }}
+
+runs:
+  using: composite
+  steps:
+    # Everything the stack writes for later steps: the report, credentials
+    # (accounts/, never uploaded) and bin/ helpers. Exported as WP_STACK_DIR.
+    - name: Stack folder
+      shell: bash
+      # WP_STACK_DIR is a constant path under RUNNER_TEMP, nothing from the event.
+      run: | # zizmor: ignore[github-env]
+        set -euo pipefail
+        dir="$RUNNER_TEMP/wp-stack"
+        mkdir -p "$dir/bin"
+        # The output of the steps that run plugin code, for the failure
+        # annotations: composite steps' bash has pipefail on.
+        mkdir -p "$RUNNER_TEMP/failure-logs"
+        cp "$GITHUB_ACTION_PATH/accounts.mjs" "$GITHUB_ACTION_PATH/guard.mjs" "$GITHUB_ACTION_PATH/logs.mjs" "$dir/bin/"
+        echo "WP_STACK_DIR=$dir" >> "$GITHUB_ENV"
+
+    - name: wp-env override for this stack
+      id: override
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        PHP: ${{ inputs.php }}
+        CORE: ${{ inputs.core }}
+        DB: ${{ inputs.db }}
+        OBJECT_CACHE: ${{ inputs.object-cache }}
+        PLUGINS: ${{ inputs.plugins }}
+        MEMORY: ${{ inputs.memory }}
+      run: node "$GITHUB_ACTION_PATH/override.mjs"
+
+    - name: MySQL image in place of MariaDB
+      if: steps.override.outputs.mysql-image != ''
+      shell: bash
+      env:
+        IMAGE: ${{ steps.override.outputs.mysql-image }}
+        ALIAS: ${{ steps.override.outputs.mysql-alias }}
+      run: |
+        set -euo pipefail
+        docker pull --quiet "$IMAGE"
+        docker tag "$IMAGE" "$ALIAS"
+        echo "$IMAGE runs as $ALIAS"
+
+    - name: Start wp-env
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: npx wp-env start 2>&1 | tee -a "$RUNNER_TEMP/failure-logs/stack.log"
+
+    # Hosts set memory_limit in php.ini, for web requests and WP-CLI alike;
+    # wp-env's images keep PHP's 128M default. Set it the same way, in the
+    # conf.d of all four PHP containers, and reload Apache to apply it. The
+    # stack report reads it back from a web request and from the CLI.
+    - name: PHP memory_limit
+      shell: bash
+      env:
+        MEMORY: ${{ steps.override.outputs.memory }}
+      run: |
+        set -euo pipefail
+        for service in wordpress tests-wordpress cli tests-cli; do
+          container="$(docker ps -q --filter "label=com.docker.compose.service=$service" | head -1)"
+          docker exec -u root "$container" sh -c "printf 'memory_limit = %s\n' \"\$1\" > \"\$PHP_INI_DIR/conf.d/zz-wp-stack.ini\"" sh "$MEMORY"
+          case "$service" in
+            *wordpress) docker exec -u root "$container" apache2ctl -k graceful ;;
+          esac
+        done
+        echo "memory_limit = $MEMORY (web and CLI, both sites)"
+
+    # MySQL 8 authenticates with caching_sha2_password by default, and so does
+    # production. PHP connects fine, but the MariaDB client that WP-CLI's
+    # `wp db` uses in wp-env's CLI images lacks that plugin, so add it there
+    # rather than weaken the server.
+    - name: MySQL client plugin for WP-CLI
+      if: steps.override.outputs.mysql-image != ''
+      shell: bash
+      run: |
+        set -euo pipefail
+        for service in cli tests-cli; do
+          container="$(docker ps -q --filter "label=com.docker.compose.service=$service" | head -1)"
+          docker exec -u root "$container" sh -c 'apk add --no-cache mariadb-connector-c > /dev/null && ls /usr/lib/mariadb/plugin/caching_sha2_password.so'
+        done
+
+    # wp-env activates its plugins without reporting failures, so activate the
+    # extra ones again here: an error stops the job instead of testing without them.
+    - name: Activate companion plugins
+      if: steps.override.outputs.plugin-slugs != ''
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        SLUGS: ${{ steps.override.outputs.plugin-slugs }}
+      run: |
+        set -euo pipefail
+        for service in cli tests-cli; do
+          echo "::group::$service"
+          # shellcheck disable=SC2086 # one argument per plugin
+          npx wp-env run "$service" wp plugin activate $SLUGS 2>&1 | tee -a "$RUNNER_TEMP/failure-logs/stack.log"
+          npx wp-env run "$service" wp plugin list --fields=name,status,version
+          echo "::endgroup::"
+        done
+
+    - name: Redis object cache
+      if: inputs.object-cache == 'redis'
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        IMAGE: ${{ steps.override.outputs.redis-image }}
+      run: |
+        set -euo pipefail
+        # Join wp-env's Docker network as host "redis" (WP_REDIS_HOST).
+        container="$(docker ps -q --filter label=com.docker.compose.service=tests-wordpress | head -1)"
+        network="$(docker inspect "$container" --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{end}}')"
+        docker run -d --name wp-stack-redis --network "$network" --network-alias redis "$IMAGE"
+        for _ in $(seq 1 30); do
+          docker exec wp-stack-redis redis-cli ping 2>/dev/null | grep -q PONG && break
+          sleep 1
+        done
+        # Install the drop-in as a file, as hosts do; `wp redis enable` would
+        # boot WordPress with every plugin just to copy it.
+        for service in cli tests-cli; do
+          npx wp-env run "$service" wp eval 'echo "Peak memory before Redis: ", round( memory_get_peak_usage() / 1048576 ), " MB", PHP_EOL;'
+          npx wp-env run "$service" cp wp-content/plugins/redis-cache/includes/object-cache.php wp-content/object-cache.php
+        done
+
+    # Every log source streams into $WP_STACK_DIR/logs from here to the end of
+    # the job (logs.mjs); the workflow uploads them with credentials redacted.
+    - name: Live logs
+      shell: bash
+      run: node "$WP_STACK_DIR/bin/logs.mjs" start
+
+    - name: Build the fixture
+      if: inputs.fixtures-command != ''
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        FIXTURES_COMMAND: ${{ inputs.fixtures-command }}
+        SIZE: ${{ inputs.size }}
+      run: |
+        set -euo pipefail
+        cmd="${FIXTURES_COMMAND//\{size\}/$SIZE}"
+        echo "$cmd"
+        bash -c "$cmd" 2>&1 | tee -a "$RUNNER_TEMP/failure-logs/stack.log"
+
+    - name: Accounts per role
+      if: inputs.accounts == 'true'
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      run: node "$WP_STACK_DIR/bin/accounts.mjs"
+
+    - name: Query Monitor on the development site
+      if: inputs.query-monitor != ''
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        QM_VERSION: ${{ inputs.query-monitor }}
+      run: npx wp-env run cli wp plugin install query-monitor --version="$QM_VERSION" --activate
+
+    - name: MCP servers for the agent
+      if: inputs.agent-tools == 'true'
+      shell: bash
+      run: |
+        set -euo pipefail
+        mkdir -p "$WP_STACK_DIR/mcp-servers"
+        cp "$GITHUB_ACTION_PATH/mcp-servers/package.json" "$GITHUB_ACTION_PATH/mcp-servers/package-lock.json" "$WP_STACK_DIR/mcp-servers/"
+        npm ci --prefix "$WP_STACK_DIR/mcp-servers" --ignore-scripts --no-audit --no-fund
+        node "$GITHUB_ACTION_PATH/mcp.mjs"
+
+    - name: Stack report
+      id: report
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        ENTRY_NAME: ${{ inputs.name }}
+      run: |
+        set -euo pipefail
+        export REPORT_PATH="$WP_STACK_DIR/stack.json"
+        node "$GITHUB_ACTION_PATH/report.mjs"
+        echo "path=$REPORT_PATH" >> "$GITHUB_OUTPUT"

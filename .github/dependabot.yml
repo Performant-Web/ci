@@ -1,0 +1,59 @@
+# Keeps the actions, npm packages and Docker image digests here up to date.
+# Every change to this repo is high risk, Dependabot's included: Mike approves each.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+    open-pull-requests-limit: 3
+
+  # Digests of the images the wp-stack action pulls itself (MySQL, Redis).
+  # Stay on each pinned line: moving to a new MySQL or Redis line is a stack change.
+  - package-ecosystem: docker
+    directory: /.github/actions/wp-stack/images
+    schedule:
+      interval: weekly
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+    open-pull-requests-limit: 3
+
+  # MCP servers the wp-stack action installs when agent-tools is on.
+  - package-ecosystem: npm
+    directory: /.github/actions/wp-stack/mcp-servers
+    schedule:
+      interval: weekly
+    groups:
+      mcp-servers:
+        patterns: ["*"]
+    open-pull-requests-limit: 2
+
+  # The self-tests' fixture plugins (wp-env, Playwright, MCP SDK).
+  - package-ecosystem: npm
+    directory: /tests/wp-stack/probe
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    open-pull-requests-limit: 2
+
+  - package-ecosystem: npm
+    directory: /tests/failure-annotations/failing
+    schedule:
+      interval: weekly
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    open-pull-requests-limit: 2
+
+  # The probe's Composer dev tools (phpcs), for MCP tool server self-tests.
+  - package-ecosystem: composer
+    directory: /tests/wp-stack/probe
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 1

@@ -1,0 +1,20 @@
+{
+  "_note": "Default version entries for wp-stack: oldest supported, most common and newest. Callers can pass their own with the `versions` input. core null = latest stable WordPress. Every entry needs a name and a phpVersion that wp-env's images support; one entry must be named most-common.",
+  "matrix": [
+    {
+      "name": "oldest-supported",
+      "phpVersion": "8.0",
+      "core": "https://wordpress.org/wordpress-6.8.zip"
+    },
+    {
+      "name": "most-common",
+      "phpVersion": "8.3",
+      "core": null
+    },
+    {
+      "name": "newest",
+      "phpVersion": "8.5",
+      "core": "WordPress/WordPress#master"
+    }
+  ]
+}

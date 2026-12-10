@@ -1,0 +1,121 @@
+name: failure-annotations-selftest
+
+# CI failure annotations for the agent. The agent
+# can't download job logs (their host is outside its allowlist), so a failed
+# job writes the failing steps' last relevant lines as error annotations, which
+# it reads with `gh api repos/<owner>/<repo>/check-runs/<id>/annotations`.
+#
+# failing fixture: real PHPUnit (PHPUnit 9.6.39) and Playwright tests that
+#   fail on purpose, and a real PHP fatal in a debug.log, all carrying planted
+#   (fake) credentials. The tests step continues on error, so the job passes
+#   and only its annotations say what failed.
+# the agent can read them: reads those annotations through the API and checks
+#   they carry each failure and none of the credentials.
+
+on:
+  pull_request:
+    paths:
+      - .github/actions/failure-annotations/**
+      - .github/actions/wp-stack/guard.mjs
+      - .github/workflows/failure-annotations-selftest.yml
+      - tests/failure-annotations/**
+  schedule:
+    - cron: "11 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: failure-annotations-selftest-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  failing:
+    name: failing fixture
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.3"
+          tools: none
+          coverage: none
+
+      - name: PHPUnit 9.6.39, pinned by hash
+        env:
+          SHA256: 4c744cafd21b1a1f85f2a05e764fadba001a7e0758e2369fff71748988aa2187
+        run: |
+          curl -fsSLo "$RUNNER_TEMP/phpunit.phar" https://phar.phpunit.de/phpunit-9.6.39.phar
+          echo "$SHA256  $RUNNER_TEMP/phpunit.phar" | sha256sum -c -
+
+      - name: Playwright's test runner
+        working-directory: tests/failure-annotations/failing
+        run: npm ci --ignore-scripts
+
+      # The stack's credentials (fake), where the annotations look for them.
+      - name: Stack folder
+        run: |
+          mkdir -p "$RUNNER_TEMP/stack" "$RUNNER_TEMP/failure-logs" "$RUNNER_TEMP/logs"
+          cp -R tests/failure-annotations/fixtures/stack/accounts "$RUNNER_TEMP/stack/"
+          echo "WP_STACK_DIR=$RUNNER_TEMP/stack" >> "$GITHUB_ENV"
+
+      - id: tests
+        name: Tests that fail on purpose
+        continue-on-error: true
+        working-directory: tests/failure-annotations/failing
+        run: |
+          set -o pipefail
+          {
+            status=0
+            php "$RUNNER_TEMP/phpunit.phar" --colors=never FailingTest.php || status=1
+            npx playwright test --reporter=list || status=1
+            exit "$status"
+          } 2>&1 | tee -a "$RUNNER_TEMP/failure-logs/tests.log"
+
+      # Named as the stack's logs.mjs collects it: debug-<site>.log.
+      - name: A PHP fatal in debug-tests.log
+        working-directory: tests/failure-annotations/failing
+        run: |
+          php -d log_errors=1 -d display_errors=0 -d error_log="$RUNNER_TEMP/logs/debug-tests.log" fatal.php || true
+          grep -q "PHP Fatal error" "$RUNNER_TEMP/logs/debug-tests.log"
+
+      - name: Failure annotations
+        uses: $/.github/actions/failure-annotations
+        with:
+          steps: ${{ toJSON(steps) }}
+          debug-dir: ${{ runner.temp }}/logs
+
+  read:
+    name: the agent can read them
+    needs: failing
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/actions/failure-annotations
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: node .github/actions/failure-annotations/selftest-read.mjs

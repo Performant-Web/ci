@@ -1,0 +1,30 @@
+name: wp-matrix
+description: The wp-stack test matrix (version entries crossed with stack variants) as a GitHub Actions matrix.
+
+inputs:
+  mode:
+    description: '"pr" (default stack, small fixture), "push" (most-common entry only, small fixture) or "nightly" (all variants, large fixture). Empty picks nightly for scheduled and manual runs.'
+    default: ""
+  companions:
+    description: 'JSON: companion plugin zips per version entry, with "*" for the rest. Example: {"*": ["https://downloads.wordpress.org/plugin/woocommerce.11.3.1.zip"]}'
+    default: "{}"
+  versions:
+    description: 'JSON: the version entries to test, as an array of {"name", "phpVersion", "core"} or an object with a "matrix" array. One must be named most-common. Empty: versions.json (oldest supported, most common, newest).'
+    default: ""
+
+outputs:
+  matrix:
+    description: 'JSON matrix: {"include": [...]}.'
+    value: ${{ steps.build.outputs.matrix }}
+
+runs:
+  using: composite
+  steps:
+    - id: build
+      shell: bash
+      env:
+        MODE: ${{ inputs.mode }}
+        EVENT: ${{ github.event_name }}
+        COMPANIONS: ${{ inputs.companions }}
+        VERSIONS: ${{ inputs.versions }}
+      run: node "$GITHUB_ACTION_PATH/matrix.mjs"

@@ -1,0 +1,8 @@
+{
+	"name": "failure-annotations-fixture",
+	"private": true,
+	"description": "Tests that fail on purpose, for failure-annotations-selftest.yml.",
+	"devDependencies": {
+		"@playwright/test": "1.65.2"
+	}
+}
