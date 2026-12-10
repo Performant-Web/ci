@@ -50,3 +50,10 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
     open-pull-requests-limit: 2
+
+  # The probe's Composer dev tools (phpcs), for MCP tool server self-tests.
+  - package-ecosystem: composer
+    directory: /tests/wp-stack/probe
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 1

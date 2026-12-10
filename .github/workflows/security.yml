@@ -3,6 +3,7 @@ name: security
 # Free, deterministic checks (no AI, no paid GitHub add-ons):
 #   secrets   - gitleaks scans the PR's commits for keys, tokens and passwords
 #   workflows - actionlint (correctness) and zizmor (security) on GitHub Actions files
+#   dependencies - npm audit of the wp-stack self-test's probe
 # A weekly run scans the whole history for secrets.
 
 on:
@@ -73,4 +74,16 @@ jobs:
           ./actionlint -color
 
       - name: zizmor
-        run: pipx run "zizmor==${ZIZMOR_VERSION}" --format plain .github/workflows
+        run: pipx run "zizmor==${ZIZMOR_VERSION}" --format plain .github/workflows .github/actions
+
+  dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: npm audit, wp-stack probe
+        working-directory: tests/wp-stack/probe
+        run: npm audit --audit-level=moderate
