@@ -1,0 +1,62 @@
+name: risk-gate-labels
+
+# risk-gate for label events; risk-gate.yml takes every other pull_request
+# event. The decision reads only `mike-approved` and `needs-human`
+# (risk-gate.mjs GATE_LABELS), so other labels skip the job.
+#
+# A job skipped by its `if` reports success under its name, and a success
+# named `risk-gate` would satisfy the required check. So this job's name is an
+# expression that gives risk-gate only when it runs: GitHub doesn't evaluate a
+# skipped job's name, so the skipped check shows the expression's text and the
+# last real risk-gate result stands. Skipped, it also takes a concurrency
+# group of its own, so it never cancels a gate run in progress.
+# risk-gate.test.mjs keeps the filter in step with GATE_LABELS and the steps
+# identical to risk-gate.yml's.
+
+on:
+  pull_request:
+    types: [labeled, unlabeled]
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  label:
+    name: ${{ contains(fromJSON('["mike-approved","needs-human"]'), github.event.label.name) && 'risk-gate' || 'label (ignored)' }}
+    if: ${{ contains(fromJSON('["mike-approved","needs-human"]'), github.event.label.name) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: ${{ contains(fromJSON('["mike-approved","needs-human"]'), github.event.label.name) && format('risk-gate-{0}', github.event.pull_request.number) || format('label-ignored-{0}', github.run_id) }}
+      cancel-in-progress: true
+    steps:
+      # The decision runs from the PR's base commit, never the PR's own copy,
+      # so a PR cannot change the rules it is judged by.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+
+      # Only until risk-gate.mjs is on the base branch (the PR that adds it).
+      - if: hashFiles('base/.github/scripts/risk-gate.mjs') == ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: base
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Decide
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          APPROVERS: Mike-pw
+        run: node base/.github/scripts/risk-gate.mjs

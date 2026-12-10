@@ -1,0 +1,38 @@
+Running 4 tests using 1 worker
+
+  ✓  1 [chromium] › tests/e2e/admin.spec.ts:5:5 › Cron Manager › lists events (2.1s)
+  ✘  2 [chromium] › tests/e2e/admin.spec.ts:18:5 › Cron Manager › runs an event now (5.3s)
+  ✓  3 [chromium] › tests/e2e/admin.spec.ts:30:5 › Cron Manager › pauses an event (1.8s)
+  ✓  4 [chromium] › tests/e2e/editor.spec.ts:4:5 › Editor role › cannot see the page (1.2s)
+
+
+  1) [chromium] › tests/e2e/admin.spec.ts:18:5 › Cron Manager › runs an event now ──────────────────
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator:  getByRole('status')
+    Expected: "Event ran."
+    Received: "Event queued."
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveText" with timeout 5000ms
+      - waiting for getByRole('status')
+      - request headers: Authorization: Basic Zml4dHVyZS1hZG1pbjpGaXh0dXJlLVBhc3MtOTFrZA==
+
+
+      19 |     await page.getByRole( 'button', { name: 'Run now' } ).click();
+      20 |     await expect( page.getByRole( 'status' ) )
+    > 21 |       .toHaveText( 'Event ran.' );
+         |        ^
+      22 |   } );
+
+        at /home/runner/work/performant-cron-manager/performant-cron-manager/tests/e2e/admin.spec.ts:21:8
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/admin-Cron-Manager-runs-an-event-now-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests/e2e/admin.spec.ts:18:5 › Cron Manager › runs an event now ───────────────────
+  3 passed (14.2s)

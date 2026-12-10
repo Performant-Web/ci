@@ -1,0 +1,23 @@
+name: wporg-readiness
+description: The WordPress.org readiness check on a plugin's release zip. Fails on anything a plugin reviewer would bounce. Run Plugin Check (all categories) on the same build beside it.
+
+inputs:
+  zip:
+    description: The release zip, holding one folder named for the slug.
+    required: true
+  config:
+    description: 'Optional JSON in the plugin repo: {"bannedTags": [...], "allowedHosts": [...]}.'
+    default: .wporg-readiness.json
+  distignore:
+    description: The plugin's .distignore; nothing it excludes may be in the zip.
+    default: .distignore
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        ZIP: ${{ inputs.zip }}
+        CONFIG: ${{ inputs.config }}
+        DISTIGNORE: ${{ inputs.distignore }}
+      run: node "$GITHUB_ACTION_PATH/readiness.mjs" --zip "$ZIP" --config "$CONFIG" --distignore "$DISTIGNORE"

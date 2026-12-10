@@ -1,0 +1,21 @@
+{
+	"name": "wp-stack-probe",
+	"private": true,
+	"description": "Self-test for the wp-stack workflow: a plugin repo in miniature.",
+	"scripts": {
+		"fixtures:small": "wp-env run tests-cli wp option update wp_stack_probe_fixture small",
+		"fixtures:large": "wp-env run tests-cli wp option update wp_stack_probe_fixture large",
+		"test": "node --test --test-concurrency=1"
+	},
+	"devDependencies": {
+		"@wordpress/env": "12.3.0",
+		"playwright": "1.65.2",
+		"@modelcontextprotocol/sdk": "1.32.2"
+	},
+	"overrides": {
+		"glob": "14.0.8",
+		"minimatch": "11.0.11",
+		"qs": "6.17.1",
+		"ws": "8.23.1"
+	}
+}

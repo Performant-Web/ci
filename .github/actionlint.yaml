@@ -1,0 +1,12 @@
+# actionlint 1.7.12 predates GitHub's `$/` self-repository syntax and reports
+# every `$/` reference as malformed: https://github.com/rhysd/actionlint/issues/711.
+# Ignore only those two messages, only in the files that use `$/`. zizmor
+# already understands `$/`. Remove this once an actionlint release supports it.
+paths:
+  .github/workflows/wp-stack*.yml:
+    ignore:
+      - 'reusable workflow call "\$/'
+      - 'specifying action "\$/'
+  .github/workflows/failure-annotations-selftest.yml:
+    ignore:
+      - 'specifying action "\$/'

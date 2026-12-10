@@ -1,0 +1,312 @@
+name: wp-stack
+
+# Reusable workflow: a plugin repo's tests on production-like WordPress stacks.
+#
+# Version entries (PHP and WordPress versions): the `versions` input, or the
+# file at `versions-file` in the caller's repo, else the defaults in
+# .github/actions/wp-matrix/versions.json (oldest supported, most common, newest).
+#
+#   PRs:     every version entry on the default
+#            stack (MariaDB, no object cache) with the small fixture.
+#   Nightly: also MySQL 8.0, MySQL 8.4 and a Redis object cache, with the large
+#            fixture. Scheduled and manual runs are nightly unless `mode` says.
+#   Push:    the most-common entry only: the PR ran every entry on the
+#            same code, and the nightly keeps full coverage of main.
+#   Docs-only PRs (`skip-docs-only: true`): when every changed file is
+#            Markdown, docs/ or research/ (the ci-plan action), every matrix
+#            job still runs and reports its name, so the required checks are
+#            met, but does nothing else. The calling job must grant
+#            `pull-requests: read` so the matrix job can list the PR's files.
+#   Draft PRs (`drafts-most-common-only: true`): only the most-common
+#            entry tests; the other entries report their names and skip their
+#            steps the same way. The caller also runs on `ready_for_review`,
+#            so marking the PR ready, and every push after, runs every entry.
+#
+# The stack lives in .github/actions/wp-matrix and .github/actions/wp-stack;
+# `$/` loads them from this repo at the commit the caller pinned. Each job
+# uploads its stack report and every log in $WP_STACK_DIR/logs: debug.log, web
+# server access and error logs, slow queries, Redis MONITOR and HAR per site.
+#
+# Failure annotations: the agent can't download job
+# logs, so a failed job writes each failed step's last relevant lines and the
+# sites' PHP fatals as error annotations, credentials redacted, which it reads
+# through the check-runs API. Composer, npm, the stack and the tests write
+# their output to $RUNNER_TEMP/failure-logs/<step id>.log for that.
+#
+# Accounts: one per role on both sites. The test command finds them through
+# $WP_STACK_DIR/accounts/accounts.json (usernames, passwords, application
+# passwords, Playwright storageState paths). They are never printed or uploaded.
+#
+# Caller (in a plugin repo):
+#   jobs:
+#     stack:
+#       uses: Performant-Web/ci/.github/workflows/wp-stack.yml@<full commit sha>
+#       with:
+#         companions: '{"*": ["https://downloads.wordpress.org/plugin/woocommerce.11.3.1.zip"]}'
+#         fixtures-command: npm run fixtures:{size}
+#         test-command: npm run test:php && npm run test:e2e
+
+on:
+  workflow_call:
+    inputs:
+      working-directory:
+        description: Folder with .wp-env.json and package.json.
+        type: string
+        default: "."
+      mode:
+        description: '"pr", "push" or "nightly"; empty picks by event.'
+        type: string
+        default: ""
+      skip-docs-only:
+        description: 'On a docs-only PR, the matrix jobs report their names and skip their steps. Needs `pull-requests: read`.'
+        type: boolean
+        default: false
+      skip-reason:
+        description: 'When set, the matrix jobs report this and skip their steps, keeping their check names (the self-test of the docs-only path).'
+        type: string
+        default: ""
+      drafts-most-common-only:
+        description: 'On a draft pull request, only the most-common entry runs its tests; the other entries report their names and skip their steps. Marking the PR ready, and every push to a ready PR, runs them all, so the caller must also run on ready_for_review.'
+        type: boolean
+        default: false
+      companions:
+        description: 'JSON: plugin zips per version entry name, "*" for the rest.'
+        type: string
+        default: "{}"
+      versions:
+        description: 'JSON: the version entries to test, as an array of {"name", "phpVersion", "core"} (core null = latest stable) or an object with a "matrix" array. One must be named most-common. Empty: the defaults (oldest supported, most common, newest).'
+        type: string
+        default: ""
+      versions-file:
+        description: 'Path, in the calling repo, of a JSON file with the version entries (same shapes as `versions`). Used when `versions` is empty.'
+        type: string
+        default: ""
+      fixtures-command:
+        description: 'Builds the fixture after start; "{size}" becomes small or large.'
+        type: string
+        default: ""
+      test-command:
+        description: Runs the tests. Gets WP_STACK_ENTRY (the matrix entry, JSON), WP_STACK_REPORT (path of the stack report) and WP_STACK_DIR (accounts/ and bin/).
+        type: string
+        required: true
+      playwright:
+        description: Install Playwright's Chromium before the tests.
+        type: boolean
+        default: true
+      node-version:
+        type: string
+        default: "22"
+      timeout-minutes:
+        description: 'Per matrix job. 0 (default) sizes it from the measured p95: 20 min for the small fixture, 30 for the large.'
+        type: number
+        default: 0
+    outputs:
+      matrix:
+        description: The matrix that ran.
+        value: ${{ jobs.matrix.outputs.matrix }}
+
+permissions:
+  contents: read
+
+jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      matrix: ${{ steps.build.outputs.matrix }}
+      skip-reason: ${{ steps.skip.outputs.reason }}
+      draft-reason: ${{ steps.skip.outputs.draft-reason }}
+    steps:
+      - id: plan
+        if: inputs.skip-docs-only && github.event_name == 'pull_request'
+        uses: $/.github/actions/ci-plan
+
+      - id: skip
+        env:
+          GIVEN: ${{ inputs.skip-reason }}
+          DOCS_ONLY: ${{ steps.plan.outputs.docs-only }}
+          DRAFT: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft == true && inputs.drafts-most-common-only }}
+        run: |
+          reason="$GIVEN"
+          if [ -z "$reason" ] && [ "$DOCS_ONLY" = "true" ]; then
+            reason="docs-only pull request"
+          fi
+          echo "reason=$reason" >> "$GITHUB_OUTPUT"
+          # For every entry but most-common (the tests job picks it per leg).
+          draft=""
+          if [ "$DRAFT" = "true" ]; then
+            draft="draft pull request: only most-common runs; every entry runs when the PR is marked ready"
+          fi
+          echo "draft-reason=$draft" >> "$GITHUB_OUTPUT"
+
+      # The caller's version file, if it named one: only that file is checked out.
+      - if: inputs.versions == '' && inputs.versions-file != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: caller
+          persist-credentials: false
+          sparse-checkout: ${{ inputs.versions-file }}
+          sparse-checkout-cone-mode: false
+
+      - id: versions
+        env:
+          GIVEN: ${{ inputs.versions }}
+          FILE: ${{ inputs.versions-file }}
+        run: |
+          set -euo pipefail
+          if [ -n "$GIVEN" ]; then
+            json="$GIVEN"
+          elif [ -n "$FILE" ]; then
+            json="$(cat "caller/$FILE")"
+          else
+            json=""
+          fi
+          {
+            echo "json<<WP_STACK_VERSIONS_EOF"
+            echo "$json"
+            echo "WP_STACK_VERSIONS_EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - id: build
+        uses: $/.github/actions/wp-matrix
+        with:
+          mode: ${{ inputs.mode }}
+          companions: ${{ inputs.companions }}
+          versions: ${{ steps.versions.outputs.json }}
+
+  tests:
+    name: tests (${{ matrix.name }})
+    needs: matrix
+    runs-on: ubuntu-latest
+    # p95 Dec 6-8: about 10 min a job on either fixture (max 14.9), so 2x p95
+    # with room for the large fixture's build.
+    timeout-minutes: ${{ inputs.timeout-minutes > 0 && inputs.timeout-minutes || (matrix.size == 'large' && 30 || 20) }}
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.matrix.outputs.matrix) }}
+    # This leg's reason to skip its steps (it still reports its name): the
+    # matrix-wide one (docs-only, or given), or on a draft the draft reason
+    # for every entry but most-common. Never a job-level `if`: a skipped job
+    # reports success under its required name.
+    env:
+      SKIP_REASON: ${{ needs.matrix.outputs.skip-reason || (matrix.name != 'most-common' && needs.matrix.outputs.draft-reason || '') }}
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    steps:
+      - name: Nothing to test
+        if: env.SKIP_REASON != ''
+        # The working directory isn't checked out.
+        working-directory: .
+        run: echo "Nothing to test, skipped - $SKIP_REASON" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.SKIP_REASON == ''
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: env.SKIP_REASON == ''
+        with:
+          node-version: ${{ inputs.node-version }}
+
+      - name: PHP for Composer
+        if: env.SKIP_REASON == '' && (hashFiles(format('{0}/composer.json', inputs.working-directory)) != '')
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: "8.3"
+          tools: composer:v2
+          coverage: none
+
+      - name: Composer install
+        id: composer
+        if: env.SKIP_REASON == '' && (hashFiles(format('{0}/composer.json', inputs.working-directory)) != '')
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/failure-logs"
+          composer install --no-interaction --no-progress 2>&1 | tee -a "$RUNNER_TEMP/failure-logs/composer.log"
+
+      - name: npm ci
+        id: npm
+        if: env.SKIP_REASON == ''
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/failure-logs"
+          npm ci 2>&1 | tee -a "$RUNNER_TEMP/failure-logs/npm.log"
+
+      - id: stack
+        if: env.SKIP_REASON == ''
+        uses: $/.github/actions/wp-stack
+        with:
+          working-directory: ${{ inputs.working-directory }}
+          name: ${{ matrix.name }}
+          php: ${{ matrix.php }}
+          core: ${{ matrix.core }}
+          db: ${{ matrix.db }}
+          object-cache: ${{ matrix.object_cache }}
+          memory: ${{ matrix.memory }}
+          plugins: ${{ toJSON(matrix.plugins) }}
+          fixtures-command: ${{ inputs.fixtures-command }}
+          size: ${{ matrix.size }}
+
+      # e2e tests and the MCP servers use Google Chrome stable, already on
+      # GitHub's Ubuntu runners, with Chrome's sandbox on (see the README).
+      - name: Chrome stable for Playwright
+        if: env.SKIP_REASON == '' && (inputs.playwright)
+        run: /opt/google/chrome/chrome --version
+
+      - name: Tests
+        id: tests
+        if: env.SKIP_REASON == ''
+        env:
+          TEST_COMMAND: ${{ inputs.test-command }}
+          WP_STACK_ENTRY: ${{ toJSON(matrix) }}
+          WP_STACK_REPORT: ${{ steps.stack.outputs.report }}
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/failure-logs"
+          bash -c "$TEST_COMMAND" 2>&1 | tee -a "$RUNNER_TEMP/failure-logs/tests.log"
+
+      - name: Collect logs
+        if: always() && env.SKIP_REASON == ''
+        run: |
+          mkdir -p artifacts
+          cp "$WP_STACK_DIR/stack.json" artifacts/ 2>/dev/null || true
+          # Every log source (logs/README.md lists them), credentials redacted.
+          node "$WP_STACK_DIR/bin/logs.mjs" collect artifacts/logs || true
+          # Screenshots and other files the MCP servers saved.
+          [ -d "$WP_STACK_DIR/mcp-output" ] && cp -r "$WP_STACK_DIR/mcp-output" artifacts/ || true
+          # Every container's output, including the databases'.
+          npx wp-env logs all --watch=false > artifacts/wp-env.log 2>&1 || true
+
+      # For the agent: the failed steps' last relevant lines and the
+      # sites' PHP fatals, from the collected (already redacted) logs.
+      - name: Failure annotations
+        if: failure() && env.SKIP_REASON == ''
+        uses: $/.github/actions/failure-annotations
+        with:
+          steps: ${{ toJSON(steps) }}
+          debug-dir: ${{ inputs.working-directory }}/artifacts/logs
+
+      # Credentials stay on the runner. If a log captured one, remove that
+      # file from the upload and fail the job.
+      - name: No credentials in the upload
+        if: always() && env.SKIP_REASON == ''
+        run: |
+          # Nothing to guard if the stack never got as far as its folder.
+          [ -f "${WP_STACK_DIR:-}/bin/guard.mjs" ] || exit 0
+          node "$WP_STACK_DIR/bin/guard.mjs" artifacts
+
+      - name: Upload stack report and logs
+        if: always() && env.SKIP_REASON == ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tests-${{ matrix.slug }}
+          path: |
+            ${{ inputs.working-directory }}/artifacts/
+            !${{ inputs.working-directory }}/artifacts/storage-states/
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,0 +1,37 @@
+TAP version 13
+# Subtest: the stack report matches the matrix entry
+ok 1 - the stack report matches the matrix entry
+  ---
+  duration_ms: 12.5
+  type: 'test'
+  ...
+# Subtest: the accounts can log in
+not ok 2 - the accounts can log in
+  ---
+  duration_ms: 840.1
+  type: 'test'
+  location: '/home/runner/work/ci/ci/tests/wp-stack/probe/accounts.test.mjs:14:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+
+    401 !== 200
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  actual: 401
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/runner/work/ci/ci/tests/wp-stack/probe/accounts.test.mjs:22:9)
+    async Test.run (node:internal/test_runner/test:1062:7)
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 1
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 912.3

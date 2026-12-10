@@ -1,0 +1,17 @@
+[09-Dec-2026 04:31:12 UTC] PHP Deprecated:  Creation of dynamic property Performant\CronManager\Admin\Page::$hook is deprecated in /var/www/html/wp-content/plugins/performant-cron-manager/src/Admin/Page.php on line 31
+[09-Dec-2026 04:31:13 UTC] PHP Fatal error:  Uncaught TypeError: Performant\CronManager\Runner::run(): Argument #1 ($hook) must be of type string, null given, called in /var/www/html/wp-content/plugins/performant-cron-manager/src/Admin/Page.php on line 88 and defined in /var/www/html/wp-content/plugins/performant-cron-manager/src/Runner.php:21
+Stack trace:
+#0 /var/www/html/wp-content/plugins/performant-cron-manager/src/Admin/Page.php(88): Performant\CronManager\Runner->run(NULL)
+#1 /var/www/html/wp-includes/class-wp-hook.php(324): Performant\CronManager\Admin\Page->handle()
+#2 /var/www/html/wp-admin/admin-post.php(82): do_action('admin_post_perf...')
+#3 {main}
+  thrown in /var/www/html/wp-content/plugins/performant-cron-manager/src/Runner.php on line 21
+[09-Dec-2026 04:31:14 UTC] PHP Warning:  Undefined array key "page" in /var/www/html/wp-content/plugins/performant-cron-manager/src/Admin/Page.php on line 40
+[09-Dec-2026 04:31:20 UTC] PHP Fatal error:  Uncaught TypeError: Performant\CronManager\Runner::run(): Argument #1 ($hook) must be of type string, null given, called in /var/www/html/wp-content/plugins/performant-cron-manager/src/Admin/Page.php on line 88 and defined in /var/www/html/wp-content/plugins/performant-cron-manager/src/Runner.php:21
+Stack trace:
+#0 /var/www/html/wp-content/plugins/performant-cron-manager/src/Admin/Page.php(88): Performant\CronManager\Runner->run(NULL)
+#1 /var/www/html/wp-includes/class-wp-hook.php(324): Performant\CronManager\Admin\Page->handle()
+#2 /var/www/html/wp-admin/admin-post.php(82): do_action('admin_post_perf...')
+#3 {main}
+  thrown in /var/www/html/wp-content/plugins/performant-cron-manager/src/Runner.php on line 21
+[09-Dec-2026 04:31:25 UTC] PHP Parse error:  syntax error, unexpected token "}" in /var/www/html/wp-content/plugins/performant-cron-manager/src/Broken.php on line 12
