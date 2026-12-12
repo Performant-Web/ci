@@ -11,7 +11,8 @@
 //
 // Env: READ_TOKEN (the agent app's: reads every repo), WRITE_TOKEN (the agent
 // app's, issues write on HOME), SECURITY_TOKEN (optional: alerts), ORG, HOME
-// (owner/repo where the issues live), GITHUB_STEP_SUMMARY.
+// (owner/repo where the issues live), CRAWL_RESULT (optional: the nightly
+// crawl's result.json, rule 6), GITHUB_STEP_SUMMARY.
 
 import { readFileSync } from 'node:fs';
 
@@ -174,6 +175,36 @@ export function evaluateSecurity( { repo, alerts }, now, cfg = RULES.security ) 
 	return alarm( 'security', repo, 'a secret or critical security alert', lines, 'Secrets: rotate, then clean. Critical alerts: merge the fix PR, or dismiss with a reason on the alert.' );
 }
 
+// Rule 6. `result` is the nightly crawl's result.json (ops/crawl.mjs,
+// website#110): pages missing from the live sitemap, URLs that don't answer
+// 200, a changed canonical, or a sitemap that didn't load. No result yet is
+// quiet; a result older than staleHours means the crawl itself has stopped.
+export function evaluateSite( { result }, now, cfg = RULES.website ) {
+	if ( ! cfg.enabled || ! result ) {
+		return null;
+	}
+	const next = 'Restore the page or fix the answer. If the removal is intended, add its path and the reason to `content/plan/removed.txt` in the website; the next nightly crawl clears this.';
+	const age = ago( result.at, now );
+	if ( age >= cfg.staleHours ) {
+		return alarm( 'site', cfg.repo, 'the nightly page check has stopped', [
+			`The nightly crawl of ${ result.site } last reported ${ String( result.at ).slice( 0, 10 ) }, over ${ cfg.staleHours } h ago, so a page could disappear unnoticed.`,
+		], 'Open the `crawl` workflow in Performant-Web/ci: see why it is not running or failing, and run it by hand.' );
+	}
+	if ( ! result.problems?.length ) {
+		return null;
+	}
+	const what = { missing: 'Missing from the sitemap', status: 'Not answering 200', canonical: 'Canonical changed', sitemap: 'The sitemap' };
+	// No date in the text: the same problems on the next night are the same evidence, so no new comment.
+	const lines = [ `The nightly crawl of ${ result.site } found ${ result.problems.length } problem(s):` ];
+	for ( const [ kind, title ] of Object.entries( what ) ) {
+		const found = result.problems.filter( ( p ) => p.kind === kind );
+		if ( found.length ) {
+			lines.push( '', `**${ title }:**`, ...found.map( ( p ) => `- ${ p.url }: ${ p.detail }` ) );
+		}
+	}
+	return alarm( 'site', cfg.repo, 'pages missing or failing on the live site', lines, next );
+}
+
 // The issue text for a tripped rule. The marker is how a later run finds it.
 export function marker( a ) {
 	return `<!-- alarm key=${ a.key } hash=${ a.hash } -->`;
@@ -318,7 +349,7 @@ export async function openIssues( api, home ) {
 }
 
 // One pass: reads every repo, reconciles, writes. Returns what it did.
-export async function run( { read, sec, write, org, home, now = Date.now(), runUrl = '', rules = RULES } ) {
+export async function run( { read, sec, write, org, home, crawl = null, now = Date.now(), runUrl = '', rules = RULES } ) {
 	const repos = ( await read( `orgs/${ org }/repos?per_page=100&type=all`, { paginate: true } ) )
 		.filter( ( x ) => ! x.archived && ! rules.skipRepos.includes( x.full_name ) ).map( ( x ) => x.full_name );
 	const tripped = [];
@@ -335,6 +366,11 @@ export async function run( { read, sec, write, org, home, now = Date.now(), runU
 			summary.push( `- ${ repo }: could not read (${ e.message.slice( 0, 80 ) })` );
 		}
 	}
+	const site = evaluateSite( { result: crawl }, now, rules.website );
+	if ( site ) {
+		tripped.push( site );
+	}
+	summary.push( `- live site: ${ site ? site.title : crawl ? `quiet (crawl of ${ String( crawl.at ).slice( 0, 10 ) })` : 'no crawl result yet' }` );
 	if ( ! securityAccess ) {
 		summary.push( '', 'Rule 5 (security alerts) has no access: give the agent app read access to Dependabot, secret-scanning and code-scanning alerts (factory#200).' );
 	}
@@ -358,8 +394,10 @@ export async function run( { read, sec, write, org, home, now = Date.now(), runU
 }
 
 async function main() {
-	const { READ_TOKEN, WRITE_TOKEN, SECURITY_TOKEN, ORG, HOME, GITHUB_STEP_SUMMARY, GITHUB_SERVER_URL = 'https://github.com', GITHUB_REPOSITORY, GITHUB_RUN_ID } = process.env;
+	const { READ_TOKEN, WRITE_TOKEN, SECURITY_TOKEN, ORG, HOME, CRAWL_RESULT, GITHUB_STEP_SUMMARY, GITHUB_SERVER_URL = 'https://github.com', GITHUB_REPOSITORY, GITHUB_RUN_ID } = process.env;
+	const { existsSync } = await import( 'node:fs' );
 	const r = await run( {
+		crawl: CRAWL_RESULT && existsSync( CRAWL_RESULT ) ? JSON.parse( readFileSync( CRAWL_RESULT, 'utf8' ) ) : null,
 		read: makeApi( READ_TOKEN ),
 		sec: SECURITY_TOKEN ? makeApi( SECURITY_TOKEN ) : null,
 		write: makeApi( WRITE_TOKEN || READ_TOKEN ),

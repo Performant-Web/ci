@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { collectRepo, evaluateDeveloper, evaluateGuardrail, evaluateMainRed, evaluateRelease, evaluateSecurity, hashOf, issueBody, LABEL, onKeepList, parseMarker, reconcile, RULES, run } from './alarms.mjs';
+import { collectRepo, evaluateDeveloper, evaluateGuardrail, evaluateMainRed, evaluateRelease, evaluateSecurity, evaluateSite, hashOf, issueBody, LABEL, onKeepList, parseMarker, reconcile, RULES, run } from './alarms.mjs';
 
 const NOW = Date.parse( '2026-12-12T12:00:00Z' );
 const h = ( n ) => new Date( NOW - n * 36e5 ).toISOString();
@@ -106,6 +106,33 @@ test( 'rule 5: a secret or a critical alert fires; the factory\'s recorded high 
 	assert.doesNotMatch( a.body, /modelcontextprotocol/ );
 	assert.ok( evaluateSecurity( { repo: REPO, alerts: { access: true, secret: [], dependabot: [], code: [ { html_url: 'https://x/code/1', rule: { security_severity_level: 'critical', id: 'js/sqli' } } ] } }, NOW ) );
 	assert.equal( evaluateSecurity( { repo: REPO, alerts: { access: false, secret: [ secret ], dependabot: [ crit ], code: [] } }, NOW ), null, 'no access: reported in the summary, never an alarm' );
+} );
+
+test( 'rule 6: a crawl with problems fires and lists them by kind; a clean, missing or switched-off one does not; a stale one says the check stopped', () => {
+	const at = new Date( NOW - 6 * 36e5 ).toISOString();
+	const site = 'https://performantweb.com';
+	const clean = { at, site, listed: 21, checked: 21, problems: [], added: [], removed: [] };
+	assert.equal( evaluateSite( { result: clean }, NOW ), null );
+	assert.equal( evaluateSite( { result: null }, NOW ), null, 'no crawl yet is quiet' );
+
+	const bad = { ...clean, problems: [
+		{ kind: 'status', url: `${ site }/guides/a`, detail: 'answers 404' },
+		{ kind: 'missing', url: `${ site }/blog/b`, detail: 'no longer in the sitemap; the URL answers 404' },
+		{ kind: 'canonical', url: `${ site }/trust`, detail: `canonical is now ${ site }/, was ${ site }/trust` },
+	] };
+	const a = evaluateSite( { result: bad }, NOW );
+	assert.equal( a.key, 'site:Performant-Web/website' );
+	assert.equal( a.title, 'Alarm: pages missing or failing on the live site (website)' );
+	assert.match( a.body, /found 3 problem\(s\)/ );
+	assert.ok( a.body.indexOf( 'Missing from the sitemap' ) < a.body.indexOf( 'Not answering 200' ), 'missing pages first' );
+	assert.match( a.body, /- https:\/\/performantweb\.com\/guides\/a: answers 404/ );
+	assert.match( a.next, /content\/plan\/removed\.txt/ );
+	assert.equal( evaluateSite( { result: { ...bad, at: new Date( NOW - 2 * 36e5 ).toISOString() } }, NOW ).hash, a.hash, 'the same problems a night later are the same evidence' );
+	assert.equal( evaluateSite( { result: bad }, NOW, { ...RULES.website, enabled: false } ), null );
+
+	const stale = evaluateSite( { result: { ...clean, at: new Date( NOW - 51 * 36e5 ).toISOString() } }, NOW );
+	assert.match( stale.title, /the nightly page check has stopped/ );
+	assert.equal( stale.key, a.key, 'one issue for the site either way' );
 } );
 
 test( 'the issue carries a marker that a later run reads back', () => {

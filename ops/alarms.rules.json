@@ -37,7 +37,9 @@
 		"severity": "critical"
 	},
 	"website": {
-		"_": "Rule 6 (not built yet, factory#313): website 5xx above a threshold for 15 minutes, or contact-form send failures. Needs read access to Cloudflare analytics.",
-		"enabled": false
+		"_": "Rule 6: the nightly crawl (crawl.yml, ops/crawl.mjs; website#110) found a page missing from the live sitemap, a URL not answering 200, a changed canonical or a sitemap that didn't load; or the crawl hasn't reported for staleHours (two missed nights). Intended removals go in the website's content/plan/removed.txt. Not built yet (factory#313): the 5xx rate and contact-form failures, which need Cloudflare analytics.",
+		"enabled": true,
+		"repo": "Performant-Web/website",
+		"staleHours": 50
 	}
 }
