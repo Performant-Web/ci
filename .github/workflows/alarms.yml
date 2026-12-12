@@ -7,8 +7,9 @@ name: alarms
 # to Mike. It comments only when the evidence changes, and closes the issue
 # when the rule clears. Rules: main red over 2 h; the developer failing or
 # idle with work ready; a keep-list path merged without Mike; a release
-# failed or stuck; a secret or critical security alert. Rule 6 (the website)
-# is a follow-up. Cancelled runs count as neither pass nor fail.
+# failed or stuck; a secret or critical security alert; the nightly crawl
+# (crawl.yml) found a page missing or failing on the live site. Cancelled runs
+# count as neither pass nor fail.
 #
 # Reads and writes go through the agent app (every repo; issues on the
 # factory only). Security alerts need permissions the app doesn't have yet
@@ -33,6 +34,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: read
+      actions: read # the newest crawl's result (rule 6)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -83,8 +85,21 @@ jobs:
           permission-secret-scanning-alerts: read
           permission-security-events: read
 
+      # Rule 6 reads the newest successful crawl's result. None yet (or the
+      # artifact expired): the rule stays quiet and the summary says so.
+      - name: The newest crawl result
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh run list -R "$GITHUB_REPOSITORY" --workflow crawl.yml --status success --limit 1 --json databaseId -q '.[0].databaseId // empty')
+          if [ -n "$id" ]; then
+            gh run download "$id" -R "$GITHUB_REPOSITORY" -n site-crawl -D crawl-last
+          fi
+
       - name: Check the rules
         env:
+          CRAWL_RESULT: crawl-last/result.json
           READ_TOKEN: ${{ steps.read.outputs.token }}
           WRITE_TOKEN: ${{ steps.write.outputs.token }}
           SECURITY_TOKEN: ${{ steps.security.outputs.token }}
