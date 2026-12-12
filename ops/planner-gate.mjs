@@ -1,0 +1,163 @@
+// The planner's script gate (factory#328 step 2: "AI only for judgement").
+// Runs first in planner.yml and decides whether the model runs at all:
+//
+// 1. For every queue in planner.rules.json, counts the unclaimed `ready`
+//    issues (open, labelled ready, not agent-working) against its depth.
+// 2. On every open `proposed` issue, reads Mike's latest comment since it was
+//    proposed. A plain "yes" (rules.yes) accepts the recommended answers as
+//    written: this script removes proposed and needs-human, adds ready, and
+//    says so in a comment. Any other answer of his is judgement: the model
+//    folds it into the issue's Decisions block ("fold").
+// 3. Work for the model = a queue below depth, or an answer to fold. Nothing
+//    to do → `work=false` and the job ends before the model starts.
+//
+// Output: facts.json and facts.md (what the model gets), `work`, `repos`
+// (the short names, for the token) and `count` on GITHUB_OUTPUT, and a step
+// summary. Pure functions above, I/O in run(); planner-gate.test.mjs replays
+// recorded API responses (ops/fixtures/).
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+import { makeApi } from './alarms.mjs';
+
+export const RULES = JSON.parse( readFileSync( new URL( './planner.rules.json', import.meta.url ), 'utf8' ) );
+
+const has = ( issue, name ) => ( issue.labels || [] ).some( ( l ) => ( l.name ?? l ) === name );
+const isIssue = ( x ) => ! x.pull_request;
+
+// Mike's answer on a proposed issue: 'yes', 'fold' (something else to work
+// in), or null (no comment of his since the issue was proposed / last planned).
+export function answerOf( comments, { approvers = RULES.approvers, yes = RULES.yes, since = null } = {} ) {
+	const sinceAt = since ? Date.parse( since ) : 0;
+	const his = comments.filter( ( c ) => approvers.includes( c.user?.login ) && Date.parse( c.created_at ) > sinceAt );
+	const last = his[ his.length - 1 ];
+	if ( ! last ) {
+		return null;
+	}
+	const word = String( last.body || '' ).trim().toLowerCase().replace( /[.!,\s]+$/g, '' ).replace( /\s+/g, ' ' );
+	return yes.includes( word ) ? 'yes' : 'fold';
+}
+
+// When the issue was last proposed: the newest `labeled proposed` event, else
+// the issue's creation. Comments before that answered an earlier draft.
+export function proposedAt( issue, events = [] ) {
+	const adds = events.filter( ( e ) => e.event === 'labeled' && e.label?.name === 'proposed' );
+	return adds.length ? adds[ adds.length - 1 ].created_at : issue.created_at;
+}
+
+// One queue's state and what to do about it.
+export function queueState( { repo, depth, issues, answers } ) {
+	const open = issues.filter( isIssue ).filter( ( i ) => i.state === 'open' );
+	const ready = open.filter( ( i ) => has( i, 'ready' ) && ! has( i, 'agent-working' ) );
+	const claimed = open.filter( ( i ) => has( i, 'ready' ) && has( i, 'agent-working' ) );
+	const proposed = open.filter( ( i ) => has( i, 'proposed' ) );
+	const flips = proposed.filter( ( i ) => answers[ i.number ] === 'yes' ).map( ( i ) => i.number );
+	const fold = proposed.filter( ( i ) => answers[ i.number ] === 'fold' ).map( ( i ) => i.number );
+	const readyAfter = ready.length + flips.length;
+	return {
+		repo,
+		depth,
+		ready: ready.length,
+		claimed: claimed.length,
+		proposed: proposed.length,
+		waiting: proposed.length - flips.length - fold.length,
+		flips,
+		fold,
+		need: Math.max( 0, depth - readyAfter ),
+	};
+}
+
+// Whether the model has anything to do, and why.
+export function decide( states ) {
+	const reasons = [];
+	for ( const s of states ) {
+		if ( s.need > 0 ) {
+			reasons.push( `${ s.repo }: ${ s.ready + s.flips.length } ready of ${ s.depth }, needs ${ s.need }` );
+		}
+		if ( s.fold.length ) {
+			reasons.push( `${ s.repo }: answers to fold on #${ s.fold.join( ', #' ) }` );
+		}
+	}
+	return { work: reasons.length > 0, reasons };
+}
+
+// What the model reads. Facts only; the prompt (factory/prompts/planner.md) says what to do with them.
+export function factsMarkdown( states, now = new Date() ) {
+	const lines = [ `## This run (planner.yml, ${ now.toISOString().slice( 0, 10 ) })`, '' ];
+	for ( const s of states ) {
+		const url = `https://github.com/${ s.repo }`;
+		lines.push( `### ${ s.repo }`, '' );
+		lines.push( `- Queue: ${ s.ready } unclaimed \`ready\` (${ s.claimed } claimed), ${ s.proposed } \`proposed\` (${ s.waiting } still waiting for Mike). Depth ${ s.depth }.` );
+		if ( s.flips.length ) {
+			lines.push( `- Already moved to \`ready\` by the gate (Mike said yes; nothing to do): ${ s.flips.map( ( n ) => `${ url }/issues/${ n }` ).join( ', ' ) }` );
+		}
+		if ( s.fold.length ) {
+			lines.push( `- **Answers to fold** (Mike's latest comment; update the Decisions block, then label \`ready\`): ${ s.fold.map( ( n ) => `${ url }/issues/${ n }` ).join( ', ' ) }` );
+		}
+		lines.push( s.need > 0 ? `- **Draft ${ s.need } new issue(s)** from ROADMAP order. The repo is checked out read-only in repos/${ s.repo.split( '/' )[ 1 ] }/.` : '- The queue is full: draft nothing here.' );
+		lines.push( '' );
+	}
+	return lines.join( '\n' );
+}
+
+export async function collectRepo( { api, repo, depth, rules = RULES, now = new Date() } ) {
+	const issues = await api( `repos/${ repo }/issues?state=open&per_page=100`, { paginate: true } );
+	const answers = {};
+	for ( const i of issues.filter( isIssue ).filter( ( x ) => has( x, 'proposed' ) ) ) {
+		const [ events, comments ] = await Promise.all( [
+			api( `repos/${ repo }/issues/${ i.number }/events?per_page=100`, { paginate: true } ),
+			api( `repos/${ repo }/issues/${ i.number }/comments?per_page=100`, { paginate: true } ),
+		] );
+		const a = answerOf( comments, { approvers: rules.approvers, yes: rules.yes, since: proposedAt( i, events ) } );
+		if ( a ) {
+			answers[ i.number ] = a;
+		}
+	}
+	return queueState( { repo, depth, issues, answers, now } );
+}
+
+// Applies a plain yes: labels, and one comment saying what happened and why.
+export async function applyFlips( { api, state, runUrl } ) {
+	for ( const n of state.flips ) {
+		const base = `repos/${ state.repo }/issues/${ n }`;
+		for ( const name of [ 'proposed', 'needs-human' ] ) {
+			await api( `${ base }/labels/${ encodeURIComponent( name ) }`, { method: 'DELETE', allow404: true } );
+		}
+		await api( `${ base }/labels`, { method: 'POST', body: { labels: [ 'ready' ] } } );
+		await api( `${ base }/comments`, { method: 'POST', body: { body: `Planner gate: Mike said yes, so the recommended answers in the Decisions block stand as written and this is \`ready\`. ${ runUrl || '' }`.trim() } } );
+	}
+}
+
+export async function run( { api, rules = RULES, now = new Date(), runUrl = '', out = {} } ) {
+	const states = [];
+	for ( const [ repo, q ] of Object.entries( rules.queues ) ) {
+		const s = await collectRepo( { api, repo, depth: q.depth, rules, now } );
+		await applyFlips( { api, state: s, runUrl } );
+		states.push( s );
+	}
+	const d = decide( states );
+	const md = factsMarkdown( states, now );
+	if ( out.facts ) {
+		writeFileSync( `${ out.facts }.json`, JSON.stringify( { states, ...d, at: now.toISOString() }, null, '\t' ) );
+		writeFileSync( `${ out.facts }.md`, md );
+	}
+	if ( out.githubOutput ) {
+		const repos = states.filter( ( s ) => s.need > 0 || s.fold.length ).map( ( s ) => s.repo.split( '/' )[ 1 ] ).join( ',' );
+		appendFileSync( out.githubOutput, `work=${ d.work }\nrepos=${ repos }\ncount=${ states.reduce( ( n, s ) => n + s.need, 0 ) }\n` );
+	}
+	if ( out.summary ) {
+		appendFileSync( out.summary, `### Planner gate\n\n${ d.work ? `Work for the model:\n${ d.reasons.map( ( r ) => `- ${ r }` ).join( '\n' ) }` : 'Every queue is at depth and nothing to fold: the model does not run.' }\n\n${ md }\n` );
+	}
+	return { states, ...d, md };
+}
+
+async function main() {
+	const { GH_TOKEN, FACTS, GITHUB_OUTPUT, GITHUB_STEP_SUMMARY, RUN_URL } = process.env;
+	const r = await run( { api: makeApi( GH_TOKEN ), runUrl: RUN_URL, out: { facts: FACTS, githubOutput: GITHUB_OUTPUT, summary: GITHUB_STEP_SUMMARY } } );
+	console.log( r.work ? `Work: ${ r.reasons.join( '; ' ) }` : 'No work: the model does not run.' );
+}
+
+if ( process.argv[ 1 ] && import.meta.url === new URL( `file://${ process.argv[ 1 ] }` ).href ) {
+	await main();
+}
+export const __file = fileURLToPath( import.meta.url );

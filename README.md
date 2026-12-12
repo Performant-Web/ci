@@ -201,6 +201,8 @@ The org's recurring jobs live here as workflows under `.github/workflows/` with 
 
 - **`alarms.yml`** (factory#313): every 30 minutes, `ops/alarms.mjs` checks five rules across the org (main red over 2 h; the developer failing or idle with `ready` work; a keep-list path merged without `mike-approved`; a release failed or stuck; a secret or critical security alert) and keeps one `alarm` issue per tripped rule and repo in the factory, assigned to Mike. It comments only when the evidence changes, and closes the issue when the rule clears. Thresholds, with a comment each: `ops/alarms.rules.json`. Cancelled and skipped runs are neither pass nor fail.
 
+- **`planner.yml`** (factory#328 step 2): daily. `ops/planner-gate.mjs` counts each plugin's unclaimed `ready` issues against its depth (`ops/planner.rules.json`) and applies Mike's plain "yes" on `proposed` issues itself. Only when a queue is below depth, or Mike's answer needs folding into an issue, does the second job run Opus with `factory/prompts/planner.md`; its run report lands on factory#334.
+
 The scripts are tested against recorded API responses in `ops/fixtures/` (`node --test ops`).
 
 ## Running the tests locally
