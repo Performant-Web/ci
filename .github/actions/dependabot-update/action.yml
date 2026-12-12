@@ -1,0 +1,57 @@
+name: dependabot-update
+description: >-
+  Classifies a Dependabot pull request (factory#248, row 65): `small` is true
+  only when every update is a semver patch or minor (a 0.x minor counts as
+  major) and none is a GitHub Actions or Docker bump. With `auto-merge: true`
+  it turns on squash auto-merge for a small one, so it merges itself once the
+  required checks pass, and turns it off for anything else, so a major waits
+  for review. Reads Dependabot's commit metadata (dependabot/fetch-metadata),
+  never the PR title.
+
+inputs:
+  github-token:
+    description: A token that can read the PR; with auto-merge, one that can enable it (contents and pull-requests write).
+    required: true
+  auto-merge:
+    description: Turn auto-merge on for a small update, off for anything else.
+    required: false
+    default: "false"
+
+outputs:
+  small:
+    description: '"true" for a patch or minor update that may merge itself.'
+    value: ${{ steps.classify.outputs.small }}
+  reason:
+    description: Why, in one line.
+    value: ${{ steps.classify.outputs.reason }}
+
+runs:
+  using: composite
+  steps:
+    - id: metadata
+      uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+      with:
+        github-token: ${{ inputs.github-token }}
+
+    - id: classify
+      shell: bash
+      env:
+        UPDATES: ${{ steps.metadata.outputs.updated-dependencies-json }}
+      run: node "$GITHUB_ACTION_PATH/classify.mjs"
+
+    - if: inputs.auto-merge == 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        PR_URL: ${{ github.event.pull_request.html_url }}
+        SMALL: ${{ steps.classify.outputs.small }}
+        REASON: ${{ steps.classify.outputs.reason }}
+      run: |
+        set -euo pipefail
+        if [ "$SMALL" = true ]; then
+          gh pr merge --auto --squash "$PR_URL"
+          echo "Auto-merge on: $REASON" >> "$GITHUB_STEP_SUMMARY"
+        else
+          gh pr merge --disable-auto "$PR_URL" 2>/dev/null || true
+          echo "Waits for review: $REASON" >> "$GITHUB_STEP_SUMMARY"
+        fi

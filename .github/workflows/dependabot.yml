@@ -1,0 +1,31 @@
+name: dependabot
+
+# Dependabot patch and minor updates merge themselves once CI is green;
+# majors, and GitHub Actions or Docker bumps, wait for review (factory#248,
+# DECISIONS row 65). Only Dependabot's own PRs from this repo; the
+# classification is the dependabot-update action's.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions: {}
+
+jobs:
+  auto-merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/actions/dependabot-update
+
+      - uses: ./.github/actions/dependabot-update  # zizmor: ignore[self-repository] this repo tests its own action
+        with:
+          github-token: ${{ github.token }}
+          auto-merge: "true"

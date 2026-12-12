@@ -10,6 +10,7 @@ Reusable GitHub Actions for testing WordPress plugins on production-like stacks.
 | [`failure-annotations`](#failure-annotations) | Turns a failed job's relevant log lines into error annotations, with credentials redacted |
 | [`ci-plan`](#ci-plan) | Decides what a plugin's CI runs for an event, so docs-only changes and quiet nights cost little |
 | [`wporg-readiness`](#wporg-readiness) | Checks a release zip for what a WordPress.org plugin reviewer would reject |
+| [`dependabot-update`](#dependabot-update) | Classifies a Dependabot PR: patch and minor updates merge themselves once CI is green; majors, Actions and Docker bumps wait for review |
 
 Licensed GPL-2.0-or-later. Security reports: see [SECURITY.md](SECURITY.md).
 
@@ -208,3 +209,28 @@ The live self-tests build real stacks on GitHub's runners: `wp-stack-selftest.ym
 ## Changes
 
 Every change here runs in other repos' CI, so every pull request needs the maintainer's approval (`mike-approved`) before it can merge. Contributions are welcome; workflows from forks run only after approval.
+
+## dependabot-update
+
+Classifies a Dependabot pull request (factory#248, DECISIONS row 65) from Dependabot's commit metadata ([`dependabot/fetch-metadata`](https://github.com/dependabot/fetch-metadata)), never the PR title. `small` is `true` only when every update is a semver patch or minor; a minor of a `0.x` version counts as major, and GitHub Actions and Docker bumps never count (they run with secrets). With `auto-merge: "true"` it turns squash auto-merge on for a small update, so it merges once the required checks pass, and off for anything else, so a major waits for review.
+
+```yaml
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+permissions: {}
+jobs:
+  auto-merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: Performant-Web/ci/.github/actions/dependabot-update@<commit SHA>
+        with:
+          github-token: ${{ github.token }}
+          auto-merge: "true"
+```
+
+A repo with risk-gate can also run it in the gate (without `auto-merge`) and rate a `small` update low.
