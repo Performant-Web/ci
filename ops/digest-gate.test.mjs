@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { parseModel } from './digest-compose.mjs';
-import { agentRuns, collect, contactHealth, decide, digestMarkdown, factsMarkdown, failedRuns, firstLine, forMikeAsks, forumItems, isSlot, mergedSince, previewOf, refsOf, rumViews, RULES, sitemapUpdates, statusUpdate, topicText, toronto, trafficLine, trafficWindows, trialApprovals, usageAlert, waiting, windowHours } from './digest-gate.mjs';
+import { agentRuns, collect, contactHealth, decide, digestMarkdown, factsMarkdown, failedRuns, firstLine, forMikeAsks, forumItems, isSlot, mergedSince, previewOf, refsOf, rumQuery, rumViews, RULES, sitemapUpdates, statusUpdate, topicText, toronto, trafficLine, trafficWindows, trialApprovals, usageAlert, waiting, windowHours } from './digest-gate.mjs';
 
 const fx = ( name ) => JSON.parse( readFileSync( new URL( `./fixtures/${ name }.json`, import.meta.url ), 'utf8' ) );
 const text = ( name ) => readFileSync( new URL( `./fixtures/${ name }`, import.meta.url ), 'utf8' );
@@ -274,6 +274,10 @@ test( 'digest.yml: the gate first and alone on a quiet day; the model reads only
 	assert.match( gather, /if: steps\.gate\.outputs\.slot == 'true' && steps\.gate\.outputs\.work != 'true'\n\s+name: Post the digest \(no model needed\)/ );
 	assert.match( gather, /if: steps\.gate\.outputs\.slot == 'true'\n\s+name: Refresh STATUS\.md/, 'the DST twin touches nothing' );
 	assert.deepEqual( [ ...on.matchAll( /cron: "([^"]+)"/g ) ].map( ( m ) => m[ 1 ] ).sort(), [ '38 12 * * *', '38 13 * * *' ], '08:38 Toronto in both DST states' );
+	// The scheduler Worker dispatches both slots with no inputs: force must default to false,
+	// or the gate is skipped and the brief posts twice a day.
+	assert.match( on, /force:\n(?: {8}.*\n)*? {8}default: false\n/ );
+	assert.doesNotMatch( on, /default: true/ );
 	const draft = job( 'draft' );
 	assert.match( draft, /^ {4}if: needs\.gather\.outputs\.work == 'true'$/m );
 	assert.match( draft, /AGENT_MODEL: claude-sonnet-5-5/ );
@@ -343,6 +347,12 @@ test( 'request indexing: lastmod on or after the window\'s date, URLs without la
 test( 'traffic: Cloudflare Web Analytics page loads, this week vs the week before; a failed query is reported, not fatal', async () => {
 	assert.deepEqual( trafficWindows( Date.parse( '2026-12-12T13:38:00Z' ) ), { cur: [ '2026-12-05', '2026-12-11' ], prev: [ '2026-11-28', '2026-12-04' ] } );
 	const answer = ( count, visits ) => ( { data: { viewer: { accounts: [ { rumPageloadEventsAdaptiveGroups: [ { count, sum: { visits } } ] } ] } } } );
+	const q = rumQuery( { account: 'a'.repeat( 32 ), site: 'b'.repeat( 32 ), from: '2026-12-05', to: '2026-12-11' } );
+	assert.match( q, /accountTag: "a{32}"/ );
+	assert.match( q, /date_geq: "2026-12-05", date_leq: "2026-12-11", siteTag: "b{32}"/ );
+	assert.doesNotMatch( q, /\$/, 'no variables, so no scalar type names to get wrong' );
+	assert.throws( () => rumQuery( { account: 'x" } evil', site: 'b'.repeat( 32 ), from: '2026-12-05', to: '2026-12-11' } ), /32 hex/ );
+	assert.throws( () => rumQuery( { account: 'a'.repeat( 32 ), site: 'b'.repeat( 32 ), from: 'today', to: '2026-12-11' } ), /YYYY-MM-DD/ );
 	assert.deepEqual( rumViews( answer( 120, 80 ) ), { views: 120, visits: 80 } );
 	assert.deepEqual( rumViews( { data: { viewer: { accounts: [ { rumPageloadEventsAdaptiveGroups: [] } ] } } } ), { views: 0, visits: 0 } );
 	assert.throws( () => rumViews( { errors: [ { message: 'not authorized' } ] } ), /not authorized/ );

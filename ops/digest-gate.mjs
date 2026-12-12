@@ -293,7 +293,20 @@ export function sitemapUpdates( xml, { sinceDate } ) {
 // Traffic (Mike, 12-12): Cloudflare Web Analytics page loads, the cookieless
 // beacon real browsers run (SITE-PLAN "Analytics and privacy"), this week vs the
 // week before. Search Console's clicks and queries join with search-console-mcp#1.
-export const RUM_QUERY = 'query($account: String!, $site: String!, $from: Date!, $to: Date!) { viewer { accounts(filter: { accountTag: $account }) { rumPageloadEventsAdaptiveGroups(limit: 1, filter: { date_geq: $from, date_leq: $to, siteTag: $site }) { count sum { visits } } } } }';
+// Literal values, each checked, so the query declares no variable types
+// (Cloudflare's schema names its scalars its own way) and nothing unchecked
+// reaches the query text.
+export function rumQuery( { account, site, from, to } ) {
+	const hex = /^[0-9a-f]{32}$/;
+	const day = /^\d{4}-\d{2}-\d{2}$/;
+	if ( ! hex.test( account ) || ! hex.test( site ) ) {
+		throw new Error( 'the Cloudflare account id and site tag are 32 hex characters' );
+	}
+	if ( ! day.test( from ) || ! day.test( to ) ) {
+		throw new Error( 'dates are YYYY-MM-DD' );
+	}
+	return `{ viewer { accounts(filter: { accountTag: "${ account }" }) { rumPageloadEventsAdaptiveGroups(limit: 1, filter: { date_geq: "${ from }", date_leq: "${ to }", siteTag: "${ site }" }) { count sum { visits } } } } }`;
+}
 
 export function rumViews( json ) {
 	if ( json?.errors?.length ) {
@@ -573,7 +586,7 @@ async function main() {
 			const res = await fetch( 'https://api.cloudflare.com/client/v4/graphql', {
 				method: 'POST',
 				headers: { Authorization: `Bearer ${ CF_API_TOKEN }`, 'Content-Type': 'application/json' },
-				body: JSON.stringify( { query: RUM_QUERY, variables: { account: CF_ACCOUNT_ID, site: CF_SITE_TAG, from, to } } ),
+				body: JSON.stringify( { query: rumQuery( { account: CF_ACCOUNT_ID, site: CF_SITE_TAG, from, to } ) } ),
 				signal: AbortSignal.timeout( 20000 ),
 			} );
 			if ( ! res.ok ) {

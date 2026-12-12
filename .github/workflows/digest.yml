@@ -31,10 +31,13 @@ on:
     - cron: "38 12 * * *" # summer (EDT)
   workflow_dispatch:
     inputs:
+      # Default false: the scheduler Worker dispatches both DST slots with no
+      # inputs, and the gate must pick the one that is 08:xx in Toronto. A hand
+      # run outside that hour passes force=true.
       force:
-        description: "Run now even though it is not 08:xx in Toronto"
+        description: "Run now even though it is not 08:xx in Toronto (tick for a hand run)"
         type: boolean
-        default: true
+        default: false
 
 permissions: {}
 
