@@ -1,0 +1,239 @@
+name: digest
+
+# The daily digest (factory#328 step 2; DECISIONS row 66): Mike's morning
+# check-in as a comment on factory#336, and the STATUS.md refresh. Here in the
+# public ci repo (free minutes), reading every repo through the agent app.
+#
+# Three jobs, so the model runs only when there is judgement to do:
+#   gather : a script (ops/digest-gate.mjs) collects every fact, writes the
+#            digest, refreshes STATUS.md through a low-risk PR, and decides.
+#            Nothing to draft and nothing waiting → it posts the digest itself
+#            and the run ends: no model, no cost.
+#   draft  : Sonnet with factory/prompts/daily-digest.md: the 3-line summary
+#            and at most two forum reply drafts, from the facts and the topic
+#            texts the script fetched. Read, Grep and Glob only; it writes
+#            nothing anywhere. Its only output is one json block.
+#   post   : composes the comment from the digest and the model's json and
+#            posts it. The only job after the model that holds a write token.
+
+on:
+  schedule:
+    - cron: "41 12 * * *" # 07:41 Toronto in winter (08:41 in summer)
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: digest
+  cancel-in-progress: false
+
+jobs:
+  gather:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      work: ${{ steps.gate.outputs.work }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: ops
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      # Read-only across the org: the digest reports on every repo.
+      - id: read
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.AGENT_APP_ID }}
+          private-key: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }} # zizmor: ignore[github-app]
+          permission-contents: read
+          permission-issues: read
+          permission-pull-requests: read
+          permission-actions: read
+
+      # The factory only: the STATUS.md branch and PR, and the digest comment.
+      - id: write
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.AGENT_APP_ID }}
+          private-key: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: factory
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: write
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.repository_owner }}/factory
+          token: ${{ steps.write.outputs.token }}
+          path: _factory
+          persist-credentials: true
+          sparse-checkout: STATUS.md
+          sparse-checkout-cone-mode: false
+
+      - id: gate
+        env:
+          GH_TOKEN: ${{ steps.read.outputs.token }}
+          OUT: ${{ runner.temp }}/digest
+          STATUS_PATH: _factory/STATUS.md
+        run: node ops/digest-gate.mjs
+
+      # STATUS.md: a low-risk PR (docs only) that merges itself (RISK.md).
+      - name: Refresh STATUS.md
+        env:
+          GH_TOKEN: ${{ steps.write.outputs.token }}
+          DATE: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          cd _factory
+          git diff --quiet -- STATUS.md && { echo "STATUS.md unchanged"; exit 0; }
+          bot="$(gh api /app --jq .slug 2>/dev/null || echo performant-agent)[bot]"
+          git config user.name "$bot"
+          git config user.email "$bot@users.noreply.github.com"
+          branch="status/$(date -u +%Y-%m-%d)-$DATE"
+          git checkout -q -b "$branch"
+          git add STATUS.md
+          git commit -q -m "STATUS.md: the daily digest's refresh ($(date -u +%Y-%m-%d))"
+          git push -q origin "$branch"
+          url=$(gh pr create -B main -H "$branch" -t "STATUS.md: the daily digest's refresh ($(date -u +%Y-%m-%d))" -b "The digest (ci digest.yml, factory#328) stamped Last updated and dropped In flight rows whose PRs merged. Docs only, low risk: merges itself.")
+          gh pr merge --auto --squash "$url" || true
+          echo "$url"
+
+      - if: steps.gate.outputs.work != 'true'
+        name: Post the digest (no model needed)
+        env:
+          GH_TOKEN: ${{ steps.write.outputs.token }}
+          OUT: ${{ runner.temp }}/digest
+          ISSUE: Performant-Web/factory#336
+        run: gh issue comment "${ISSUE#*#}" -R "${ISSUE%#*}" --body-file "$OUT/digest.md"
+
+      - if: steps.gate.outputs.work == 'true'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: digest
+          path: ${{ runner.temp }}/digest
+          retention-days: 1
+
+  draft:
+    needs: gather
+    if: needs.gather.outputs.work == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: {}
+    env:
+      AGENT_MODEL: claude-sonnet-5-5
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          name: digest
+          path: digest
+
+      - id: factory
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.AGENT_APP_ID }}
+          private-key: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: factory
+          permission-contents: read
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.repository_owner }}/factory
+          token: ${{ steps.factory.outputs.token }}
+          path: _factory
+          persist-credentials: false
+          sparse-checkout: |
+            .github/agent
+            .github/scripts/agent-report.mjs
+            prompts
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Install Claude Code
+        run: _factory/.github/agent/setup.sh
+
+      - name: Draft
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          sudo _factory/.github/agent/egress.sh "$$"
+          {
+            cat _factory/prompts/daily-digest.md
+            printf '\n'
+            cat digest/facts.md
+            printf -- '\n- The topic texts are under %s/digest/topics/. You have Read, Grep and Glob only; no GitHub, no network.\n' "$PWD"
+          } > "$RUNNER_TEMP/prompt.md"
+          mkdir -p artifacts
+          _factory/.github/agent/run.sh "$RUNNER_TEMP/prompt.md" 20 "Read,Grep,Glob" artifacts/transcript.jsonl
+          jq -rs 'map(select(.type == "result")) | last | .result // ""' artifacts/transcript.jsonl > digest/model.md
+          test -s digest/model.md
+          node /opt/agent-post/agent-report.mjs artifacts/transcript.jsonl "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > digest/run-report.md || true
+
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: drafted
+          path: |
+            digest/model.md
+            digest/run-report.md
+          retention-days: 1
+
+  post:
+    needs: [gather, draft]
+    if: needs.gather.outputs.work == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          name: digest
+          path: digest
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          name: drafted
+          path: digest
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: ops
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - id: write
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.AGENT_APP_ID }}
+          private-key: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: factory
+          permission-issues: write
+
+      - name: Compose and post
+        env:
+          GH_TOKEN: ${{ steps.write.outputs.token }}
+          ISSUE: Performant-Web/factory#336
+        run: |
+          set -euo pipefail
+          {
+            node ops/digest-compose.mjs digest/facts.json digest/model.md
+            if [ -s digest/run-report.md ]; then
+              printf '\n<details><summary>Run report</summary>\n\n'
+              cat digest/run-report.md
+              printf '\n</details>\n'
+            fi
+          } > digest/final.md
+          gh issue comment "${ISSUE#*#}" -R "${ISSUE%#*}" --body-file digest/final.md

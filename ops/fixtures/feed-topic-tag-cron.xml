@@ -1,0 +1,1089 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	xmlns:slash="http://purl.org/rss/1.0/modules/slash/"
+	>
+
+<channel>
+	<title>Topic Tag: cron &#124; WordPress.org</title>
+	<atom:link href="https://wordpress.org/support/topic-tag/cron/feed/" rel="self" type="application/rss+xml" />
+	<link>https://wordpress.org/support</link>
+	<description></description>
+	<lastBuildDate>Thu, 10 Dec 2026 06:50:33 +0000</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>
+	hourly	</sy:updatePeriod>
+	<sy:updateFrequency>
+	1	</sy:updateFrequency>
+	<generator>https://wordpress.org/?v=7.3-alpha-66005</generator>
+
+<image>
+	<url>https://s.w.org/favicon.ico?2</url>
+	<title>Topic Tag: cron &#124; WordPress.org</title>
+	<link>https://wordpress.org/support</link>
+	<width>32</width>
+	<height>32</height>
+</image> 
+<site xmlns="com-wordpress:feed-additions:1">151909983</site>	<item>
+		<title>Handover webhook stores full WC_Order in cron, causing fatal error</title>
+		<link>https://wordpress.org/support/topic/handover-webhook-stores-full-wc_order-in-cron-causing-fatal-error/</link>
+		
+		<dc:creator><![CDATA[userallegiant]]></dc:creator>
+		<pubDate>Thu, 10 Dec 2026 06:50:33 +0000</pubDate>
+				<guid isPermaLink="false">https://wordpress.org/support/topic/handover-webhook-stores-full-wc_order-in-cron-causing-fatal-error/</guid>
+
+					<description><![CDATA[Hi Trustap team, Our WooCommerce site went down with a &#8220;critical error&#8221; caused by the Trustap plugin. Problem: The scheduled event ta_delayed_confirm_handover_webhook stores the full [&#8230;]]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Hi Trustap team,</p>
+
+
+
+<p class="wp-block-paragraph">Our WooCommerce site went down with a &#8220;critical error&#8221; caused by the Trustap plugin.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Problem:</strong> The scheduled event <code>ta_delayed_confirm_handover_webhook</code> stores the <strong>full WooCommerce order object</strong> in its arguments (args: transaction_id, order) instead of only the order ID. WordPress saves this in the <code>cron</code> option. When another plugin (Advanced Custom Fields) reads the cron array before WooCommerce has loaded, PHP cannot unserialize the order object and the whole site crashes:</p>
+
+
+
+<pre class="wp-block-code"><code>PHP Fatal error: Uncaught Error: Class "WC_Order" not found in wp-content/plugins/woocommerce/src/Admin/Overrides/Order.php:19
+#2 wp-includes/functions.php(655): unserialize(...)
+#3 wp-includes/option.php(256): maybe_unserialize(...)
+#4 wp-includes/cron.php(1262): get_option('cron')</code></pre>
+
+
+
+<p class="wp-block-paragraph"><strong>Temporary fix:</strong> We deleted the <code>cron</code> option to bring the site back, which also removed the pending handover event.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Request:</strong></p>
+
+
+
+<ol>
+<li>Please pass only the order ID (an integer) as the event argument, not the WC_Order object, so the cron array never contains serialized objects.</li>
+
+
+
+<li>Please advise how to complete a handover confirmation whose scheduled event was lost.</li>
+</ol>
+
+
+
+<p class="wp-block-paragraph"><strong>Environment:</strong> WordPress (latest), WooCommerce 11.3.1, Trustap Payment Gateway (latest from WordPress.org), Advanced Custom Fields.</p>
+
+
+
+<p class="wp-block-paragraph">Thanks!</p>
+]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">19094051</post-id>	</item>
+		<item>
+		<title>Weekly Activity Report skips upcoming Monday when scheduled on Sunday</title>
+		<link>https://wordpress.org/support/topic/weekly-activity-report-skips-upcoming-monday-when-scheduled-on-sunday/</link>
+		
+		<dc:creator><![CDATA[Akshar Makwana]]></dc:creator>
+		<pubDate>Sun, 06 Dec 2026 16:05:34 +0000</pubDate>
+				<guid isPermaLink="false">https://wordpress.org/support/topic/weekly-activity-report-skips-upcoming-monday-when-scheduled-on-sunday/</guid>
+
+					<description><![CDATA[Hello Wordfence Team, I identified a potential weekly Activity Report scheduling issue in Wordfence Security 9.2.0 and reproduced the behavior in WordPress Playground. Steps to [&#8230;]]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Hello Wordfence Team,</p>
+
+
+
+<p class="wp-block-paragraph">I identified a potential weekly Activity Report scheduling issue in Wordfence Security 9.2.0 and reproduced the behavior in WordPress Playground.</p>
+
+
+
+<figure class="wp-block-image size-large"><img data-recalc-dims="1" decoding="async" alt="" src="https://i0.wp.com/i.postimg.cc/vBj0xjHh/Screenshot-342.png?ssl=1"></figure>
+
+
+
+<p class="wp-block-paragraph"><strong>Steps to reproduce:</strong></p>
+
+
+
+<ol start="1">
+<li>Install and activate Wordfence Security 9.2.0.</li>
+
+
+
+<li>Set the WordPress timezone to UTC.</li>
+
+
+
+<li>On Sunday, December 6, 2026, enable the weekly email summary.</li>
+
+
+
+<li>Save the settings.</li>
+
+
+
+<li>Navigate to Wordfence → Tools → Diagnostics → Cron Jobs.</li>
+
+
+
+<li>Locate <code>wordfence_email_activity_report</code>.</li>
+</ol>
+
+
+
+<p class="wp-block-paragraph"><strong>Expected behavior:</strong><br>The next report would be scheduled for Monday, December 7, 2026, at 16:00 UTC, assuming the intended behavior is to send it on the next available Monday.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Actual behavior:</strong><br>The cron event is scheduled for Monday, December 14, 2026, at 16:00 UTC.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Affected file:</strong> <code>lib/wfActivityReport.php</code></p>
+
+
+
+<p class="wp-block-paragraph"><strong>Affected method:</strong> <code>_getReportDateRange()</code></p>
+
+
+
+<p class="wp-block-paragraph">The weekly date calculation appears to advance the schedule by an additional seven days.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Testing environment:</strong></p>
+
+
+
+<ul>
+<li>WordPress Playground</li>
+
+
+
+<li>Wordfence Security 9.2.0</li>
+
+
+
+<li>UTC timezone</li>
+
+
+
+<li>Cron scheduling verified through Wordfence Diagnostics</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">Could you confirm whether skipping the upcoming Monday is intentional or a scheduling defect?</p>
+
+
+
+<p class="wp-block-paragraph">Screenshot evidence is available. Actual email delivery has not been tested.</p>
+
+
+
+<p class="wp-block-paragraph">Thank you.</p>
+]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">19090770</post-id>	</item>
+		<item>
+		<title>Three overdue cron events – help identifying their purpose</title>
+		<link>https://wordpress.org/support/topic/three-overdue-cron-events-help-identifying-their-purpose/</link>
+		
+		<dc:creator><![CDATA[farrugiafamily2026]]></dc:creator>
+		<pubDate>Sun, 29 Nov 2026 07:44:23 +0000</pubDate>
+				<guid isPermaLink="false">https://wordpress.org/support/topic/three-overdue-cron-events-help-identifying-their-purpose/</guid>
+
+					<description><![CDATA[Hello, I would appreciate your assistance in investigating three overdue cron events displayed in WP Crontrol on my WordPress website. The website is hosted by [&#8230;]]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Hello,</p>
+
+
+
+<p class="wp-block-paragraph">I would appreciate your assistance in investigating three overdue cron events displayed in WP Crontrol on my WordPress website.</p>
+
+
+
+<p class="wp-block-paragraph">The website is hosted by Namecheap EasyWP. I contacted Namecheap support, who confirmed that WP Crontrol was installed separately as a third-party plugin. They were unable to investigate the events and referred me to your support team.</p>
+
+
+
+<p class="wp-block-paragraph">The three events displayed under Custom Events are:</p>
+
+
+
+<p class="wp-block-paragraph"><strong>1. control/metrics</strong></p>
+
+
+
+<ul>
+<li>Schedule: Hourly</li>
+
+
+
+<li>Arguments: Empty</li>
+
+
+
+<li>Last Run: Not recorded</li>
+
+
+
+<li>Next Run: 27 November 2026 at 18:07</li>
+
+
+
+<li>Status: Overdue</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph"><strong>2. control/maintenance</strong></p>
+
+
+
+<ul>
+<li>Schedule: Once Daily</li>
+
+
+
+<li>Arguments: Empty</li>
+
+
+
+<li>Last Run: Not recorded</li>
+
+
+
+<li>Next Run: 28 November 2026 at 16:07</li>
+
+
+
+<li>Status: Overdue</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph"><strong>3. wpnc_easywp_autoupdates</strong></p>
+
+
+
+<ul>
+<li>Schedule: Hourly</li>
+
+
+
+<li>Arguments: Empty</li>
+
+
+
+<li>Last Run: Displayed as approximately 1 day and 12 hours ago</li>
+
+
+
+<li>Next Run: 27 November 2026 at 18:16</li>
+
+
+
+<li>Status: Overdue</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">I would be grateful if you could clarify:</p>
+
+
+
+<ol>
+<li>Which plugin or component registered each of these three events?</li>
+
+
+
+<li>What functions do the two control/ events perform?</li>
+
+
+
+<li>Is wpnc_easywp_autoupdates associated with Namecheap EasyWP automatic updates?</li>
+
+
+
+<li>What could cause these events to become overdue?</li>
+
+
+
+<li>Does their overdue status indicate that WP-Cron is not functioning correctly, or can individual events become overdue without affecting other scheduled tasks?</li>
+
+
+
+<li>Could any of these events affect website maintenance, automatic updates, monitoring, security or general functionality?</li>
+
+
+
+<li>What corrective action, if any, would you recommend?</li>
+</ol>
+
+
+
+<p class="wp-block-paragraph">I have deliberately not edited, deleted, paused or manually executed any of these events because I do not want to interfere with potentially important website functionality.</p>
+
+
+
+<p class="wp-block-paragraph">I would appreciate your guidance in identifying the cause and establishing whether any action is necessary.</p>
+
+
+
+<p class="wp-block-paragraph">Thank you for your assistance.</p>
+
+
+
+<p class="wp-block-paragraph">Kind regards,</p>
+
+
+
+<p class="wp-block-paragraph">Philip Farrugia &#8211; philipfarrugia@yahoo.com</p>
+
+
+
+<p class="wp-block-paragraph"></p>
+]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">19084589</post-id>	</item>
+		<item>
+		<title>Wordfence Standard Scan repeatedly stops – scan stop requests</title>
+		<link>https://wordpress.org/support/topic/wordfence-standard-scan-repeatedly-stops-scan-stop-requests/</link>
+		
+		<dc:creator><![CDATA[aaspaasbharat]]></dc:creator>
+		<pubDate>Wed, 04 Nov 2026 16:45:58 +0000</pubDate>
+				<guid isPermaLink="false">https://wordpress.org/support/topic/wordfence-standard-scan-repeatedly-stops-scan-stop-requests/</guid>
+
+					<description><![CDATA[Hello Wordfence Support Team, I need technical assistance with a persistent Wordfence Standard Malware Scan failure on my WordPress website. Website: https://aaspaasbharat.comHosting: Hostinger Cloud HostingWordfence [&#8230;]]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Hello Wordfence Support Team,</p>
+
+
+
+<p class="wp-block-paragraph">I need technical assistance with a persistent Wordfence Standard Malware Scan failure on my WordPress website.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Website:</strong> <a href="https://aaspaasbharat.com">https://aaspaasbharat.com</a><br><strong>Hosting:</strong> Hostinger Cloud Hosting<br><strong>Wordfence version:</strong> 9.0.2<br><strong>Scan type:</strong> Standard Scan<br><strong>Issue duration:</strong> Approximately four days</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Problem:</strong></p>
+
+
+
+<p class="wp-block-paragraph">The Wordfence Standard Scan starts indexing and analyzing files but repeatedly fails to complete. On some attempts, Wordfence displays:</p>
+
+
+
+<p class="wp-block-paragraph">&#8220;An unexpected error occurred during the request. Please try again or reload the page.&#8221;</p>
+
+
+
+<p class="wp-block-paragraph">The Full Activity Log from November 4, 2026, shows:</p>
+
+
+
+<ul>
+<li>Approximately 17,031 files indexed.</li>
+
+
+
+<li>At 17:21, approximately 2,800 files analyzed (70.2 MB).</li>
+
+
+
+<li>At 19:25, &#8220;Scan stop request received.&#8221;</li>
+
+
+
+<li>At 19:25:53, &#8220;Contacting Wordfence to initiate scan.&#8221;</li>
+
+
+
+<li>At 19:32, another &#8220;Scan stop request received.&#8221;</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">The log&#8217;s timezone has not yet been independently confirmed.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Hosting investigation:</strong></p>
+
+
+
+<p class="wp-block-paragraph">Hostinger Support identified Action Scheduler &#8220;Commands out of sync&#8221; errors and cron scheduling errors. However, they have not confirmed whether these errors are responsible for the Wordfence scan failure.</p>
+
+
+
+<p class="wp-block-paragraph">Cloudflare and ModSecurity are enabled. Wordfence Firewall and two-factor authentication are also configured.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>My questions:</strong></p>
+
+
+
+<ol start="1">
+<li>What can trigger &#8220;Scan stop request received&#8221; without a successfully completed scan?</li>
+
+
+
+<li>Could WordPress cron, loopback/AJAX requests, Action Scheduler errors, or server restrictions cause this behavior?</li>
+
+
+
+<li>Which Wordfence diagnostics or logs should I provide to identify the exact cause?</li>
+
+
+
+<li>How can I safely restore successful Standard Malware Scans without disabling Cloudflare or ModSecurity?</li>
+</ol>
+
+
+
+<p class="wp-block-paragraph">I have spent four days investigating this problem and would appreciate specific diagnostic steps and a safe solution.</p>
+
+
+
+<p class="wp-block-paragraph">Please advise before I make any configuration changes.</p>
+
+
+
+<p class="wp-block-paragraph">Thank you.</p>
+]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">19064208</post-id>	</item>
+		<item>
+		<title>False retention failure warning when no records need purging</title>
+		<link>https://wordpress.org/support/topic/false-retention-failure-warning-when-no-records-need-purging/</link>
+		
+		<dc:creator><![CDATA[MediaArt]]></dc:creator>
+		<pubDate>Wed, 04 Nov 2026 07:39:21 +0000</pubDate>
+				<guid isPermaLink="false">https://wordpress.org/support/topic/false-retention-failure-warning-when-no-records-need-purging/</guid>
+
+					<description><![CDATA[Hello&#60;span style=&#8221;font-size: inherit;&#8221;&#62;SlimStat incorrectly reports a retention maintenance failure when there are no records older than the configured retention period.The scheduled &#60;code dir=&#8221;ltr&#8221;&#62;wp_slimstat_purge cron event [&#8230;]]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Hello<br>&lt;span style=&#8221;font-size: inherit;&#8221;&gt;SlimStat incorrectly reports a retention maintenance failure when there are no records older than the configured retention period.The scheduled &lt;code dir=&#8221;ltr&#8221;&gt;wp_slimstat_purge</code> cron event executes successfully, but the &lt;code dir=&#8221;ltr&#8221;&gt;slimstat_last_purge_ok</code> option is not updated.After two missed success timestamps (24 hours), SlimStat displays:&lt;/span&gt;<blockquote><p class="isSelectedEnd">Retention has not completed recently.</p></blockquote><p class="isSelectedEnd"><strong>Root cause:</strong>In &lt;code dir=&#8221;ltr&#8221;&gt;wp-slimstat.php</code>, the &lt;code dir=&#8221;ltr&#8221;&gt;wp_slimstat_purge()</code> method contains:&lt;code dir=&#8221;ltr&#8221;&gt;if (!$has_work) {<br>    return;<br>}</code>When neither &lt;code dir=&#8221;ltr&#8221;&gt;slim_stats</code> nor &lt;code dir=&#8221;ltr&#8221;&gt;slim_events</code> contains records older than the retention threshold, the function returns immediately.However, &lt;code dir=&#8221;ltr&#8221;&gt;LAST_PURGE_OK_OPTION</code> is only updated at the end of the function, so successful no-op executions are never recorded.Consequently, &lt;code dir=&#8221;ltr&#8221;&gt;purge_is_stale()</code> incorrectly interprets normal operation as a maintenance failure.<strong>Suggested fix:</strong>Update the success timestamp before returning when there is nothing to purge:&lt;code dir=&#8221;ltr&#8221;&gt;if (!$has_work) {<br>    self::update_option(self::LAST_PURGE_OK_OPTION, self::now(), false);<br>    return;<br>}</code><strong>Verification:</strong>Tested on a live WordPress installation with a 30-day retention period and archive mode enabled.<li>&lt;code dir=&#8221;ltr&#8221;&gt;slim_stats</code>: 0 records eligible for purging.&lt;code dir=&#8221;ltr&#8221;&gt;slim_events</code>: 0 records eligible for purging.WP-Cron executed successfully.The original implementation did not update &lt;code dir=&#8221;ltr&#8221;&gt;slimstat_last_purge_ok</code>.After applying the suggested fix, the timestamp updated correctly.The retention failure warning disappeared from the WordPress administration interface.</li><strong>Conclusion:</strong>A successful retention check with no eligible records should be treated as a successful maintenance run, not as a failure.</p><p>The proposed fix resolves the false warning without changing the existing retention or archiving behavior.</p><br>Kind regards<br>MediaArt</p>
+]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">19063569</post-id>	</item>
+		<item>
+		<title>Recurring Action Scheduler timeouts leave Google Shopping feeds stuck in process</title>
+		<link>https://wordpress.org/support/topic/recurring-action-scheduler-timeouts-leave-google-shopping-feeds-stuck-in-process/</link>
+		
+		<dc:creator><![CDATA[gab81]]></dc:creator>
+		<pubDate>Fri, 16 Oct 2026 06:59:58 +0000</pubDate>
+				<guid isPermaLink="false">https://wordpress.org/support/topic/recurring-action-scheduler-timeouts-leave-google-shopping-feeds-stuck-in-process/</guid>
+
+					<description><![CDATA[Hello AdTribes Team, We&#8217;re experiencing recurring issues with Product Feed PRO for WooCommerce, where scheduled Google Shopping feeds intermittently become stuck in &#8220;processing&#8221; and fail [&#8230;]]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Hello AdTribes Team,</p>
+
+
+
+<p class="wp-block-paragraph">We&#8217;re experiencing recurring issues with Product Feed PRO for WooCommerce, where scheduled Google Shopping feeds intermittently become stuck in &#8220;processing&#8221; and fail to complete.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Environment and setup</strong></p>
+
+
+
+<ul>
+<li>Plugin: Product Feed PRO for WooCommerce, free version</li>
+
+
+
+<li>PHP: 8.4</li>
+
+
+
+<li>Hosting: CloudLinux / LiteSpeed</li>
+
+
+
+<li>WooCommerce with 14 Google Shopping feeds</li>
+
+
+
+<li>Approximately 278 products per feed</li>
+
+
+
+<li>Feeds scheduled sequentially overnight, approximately 25 minutes apart</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph"><strong>Problem</strong></p>
+
+
+
+<p class="wp-block-paragraph">Different feeds fail on different nights. Sometimes all 14 complete successfully, but on other nights between one and three feeds remain stuck in &#8220;processing&#8221;.</p>
+
+
+
+<p class="wp-block-paragraph">Manual refreshes don&#8217;t consistently work either. The same feed may require two or three restarts before completing, without any changes to the products or configuration.</p>
+
+
+
+<p class="wp-block-paragraph">On October 16, Japan, Norway and Sweden required manual intervention.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Action Scheduler errors</strong></p>
+
+
+
+<p class="wp-block-paragraph">The affected hook is:</p>
+
+
+
+<p class="wp-block-paragraph"><code>adt_pfp_as_generate_product_feed_batch</code></p>
+
+
+
+<p class="wp-block-paragraph">We&#8217;ve repeatedly encountered:</p>
+
+
+
+<p class="wp-block-paragraph">&#8220;action was in-progress for at least 300 seconds without completing and has been marked as failed.&#8221;</p>
+
+
+
+<p class="wp-block-paragraph">Two examples:</p>
+
+
+
+<ul>
+<li>Singapore, action 12032, October 11, started via Async Request and later marked failed.</li>
+
+
+
+<li>Sweden, action 12398, October 15, started via Async Request and later marked failed.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph"><strong>Troubleshooting completed</strong></p>
+
+
+
+<ul>
+<li>Tested manual batch sizes of 100 and 150 products.</li>
+
+
+
+<li>Returned to automatic batching.</li>
+
+
+
+<li>Tested additional overnight WP CLI Action Scheduler runners, without reliably preventing failures.</li>
+
+
+
+<li>Verified that PHP CLI has no PHP execution time limit.</li>
+
+
+
+<li>Confirmed that scheduled feeds can succeed via WP Cron and WP CLI, while intermittent asynchronous failures continue.</li>
+
+
+
+<li>Enabled Product Feed Pro logging to capture further diagnostics.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">We have removed the additional CLI runners and retained our original feed schedules.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Could your developers please advise:</strong></p>
+
+
+
+<ol start="1">
+<li>Is this a known Action Scheduler or background generation issue?</li>
+
+
+
+<li>Why would the same feed fail repeatedly and then succeed without configuration changes?</li>
+
+
+
+<li>Can we reliably generate complete feeds using WP CLI without depending on asynchronous HTTP requests?</li>
+
+
+
+<li>Are there recommended settings for recovering failed batches or preventing feeds from remaining stuck in &#8220;processing&#8221;?</li>
+
+
+
+<li>What additional logs or diagnostic information would help identify the root cause?</li>
+</ol>
+
+
+
+<p class="wp-block-paragraph">We would appreciate a technical solution that allows all 14 feeds to refresh reliably without manual intervention or excessive server overhead.</p>
+
+
+
+<p class="wp-block-paragraph">Thank you for your assistance.</p>
+]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">19046623</post-id>	</item>
+		<item>
+		<title>Cron emails not sending</title>
+		<link>https://wordpress.org/support/topic/cron-emails-not-sending/</link>
+		
+		<dc:creator><![CDATA[glowmike]]></dc:creator>
+		<pubDate>Mon, 12 Oct 2026 08:51:55 +0000</pubDate>
+				<guid isPermaLink="false">https://wordpress.org/support/topic/cron-emails-not-sending/</guid>
+
+					<description><![CDATA[Weekly reports never send unless someone visits the site. How can I run scheduled tasks reliably?]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Weekly reports never send unless someone visits the site. How can I run scheduled tasks reliably?</p>
+]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">19042477</post-id>	</item>
+		<item>
+		<title>otal Upkeep&#8217;s cron test/rewrite process wipes the entire system crontab</title>
+		<link>https://wordpress.org/support/topic/otal-upkeeps-cron-test-rewrite-process-wipes-the-entire-system-crontab/</link>
+		
+		<dc:creator><![CDATA[cjglynn]]></dc:creator>
+		<pubDate>Sun, 27 Sep 2026 03:08:31 +0000</pubDate>
+				<guid isPermaLink="false">https://wordpress.org/support/topic/otal-upkeeps-cron-test-rewrite-process-wipes-the-entire-system-crontab/</guid>
+
+					<description><![CDATA[Title:&#160;Total Upkeep&#8217;s cron test/rewrite process wipes the entire system crontab, including unrelated third-party cron entries (confirmed via SSH) — PHP 8.5 Environment: Total Upkeep version: [&#8230;]]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph"><strong>Title:</strong>&nbsp;Total Upkeep&#8217;s cron test/rewrite process wipes the entire system crontab, including unrelated third-party cron entries (confirmed via SSH) — PHP 8.5</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Environment:</strong></p>
+
+
+
+<ul>
+<li>Total Upkeep version: 1.17.4</li>
+
+
+
+<li>WordPress version: 7.1.2</li>
+
+
+
+<li>PHP version: 8.5.10 (LiteSpeed SAPI, cPanel/EasyApache build <code>ea-php85</code>)</li>
+
+
+
+<li>Host: Bluehost shared hosting (cPanel)</li>
+
+
+
+<li>Cron method: System Cron (not WP-Cron) — selected in Total Upkeep → Dashboard → Backup Schedule</li>
+
+
+
+<li>Server timezone: America/Boise (MDT, UTC-6), matches WordPress site timezone</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph"><strong>Summary:</strong></p>
+
+
+
+<p class="wp-block-paragraph">After upgrading PHP from a prior version to 8.5.10, Total Upkeep&#8217;s automated Cron Timezone Test (part of the Preflight Check / cron detection process) repeatedly overwrites the&nbsp;<em>entire</em>&nbsp;system crontab for the hosting account — not just its own three job entries. This has now happened at least three times, and I have direct SSH evidence, including one case where it wiped a manually-added cron line that had nothing to do with Total Upkeep, proving the plugin is doing a full crontab overwrite rather than a targeted read-modify-write of its own lines.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Timeline and evidence:</strong></p>
+
+
+
+<ol>
+<li><strong>PHP 8.5.10 upgrade performed.</strong> WordPress subsequently sent a fatal-error notification pointing to Total Upkeep and <code>/wp-admin/admin-ajax.php</code>.</li>
+
+
+
+<li><strong>Preflight Check initially showed:</strong>
+<ul>
+<li>&#8220;PHP ZipArchive available? No&#8221;</li>
+
+
+
+<li>&#8220;Cron jobs:&#8221; field blank</li>
+
+
+
+<li>&#8220;WP Cron jobs:&#8221; field blank</li>
+
+
+
+<li>Cron timezone test stuck &#8220;in progress&#8221;</li>
+</ul>
+</li>
+
+
+
+<li><strong>Verified via SSH (<code>crontab -l</code>) that no real backup cron jobs existed at all</strong> — only a single leftover line: <code># Total Upkeep Test Entry [epoch] (You can delete this line).</code></li>
+
+
+
+<li><strong>Verified via phpinfo() that ZipArchive is in fact enabled</strong> (Zip 1.22.8, Libzip 1.11.4) — Preflight&#8217;s &#8220;No&#8221; result for ZipArchive is a false negative on the plugin&#8217;s part, unrelated to the cron issue but worth fixing separately.</li>
+
+
+
+<li><strong>Configured backup schedule</strong> via Total Upkeep → Dashboard → &#8220;Fix this.&#8221; Confirmed via SSH immediately after that three real, correctly-formed cron jobs were written:</li>
+</ol>
+
+
+
+<pre class="wp-block-code"><code>   03 2 * * 0 php -d register_argc_argv="1" -qf ".../boldgrid-backup-cron.php" mode=backup ...
+   */10 * * * * php -d register_argc_argv="1" -qf ".../cron/run-jobs.php" ...
+   */15 * * * * php -d register_argc_argv="1" -qf ".../cli/bgbkup-cli.php" check ...</code></pre>
+
+
+
+<ol start="6">
+<li><strong>Within roughly an hour, with no action taken on my end, <code>crontab -l</code> showed the three real jobs gone</strong>, replaced again by only a stale test-entry comment.</li>
+
+
+
+<li><strong>Re-saved the schedule a second time.</strong> Confirmed via SSH the three jobs were restored.</li>
+
+
+
+<li><strong>To isolate whether Total Upkeep was clearing only its own entries or the whole crontab, I manually added an unrelated, independent cron line</strong> via <code>crontab -e</code>:</li>
+</ol>
+
+
+
+<pre class="wp-block-code"><code>   * * * * * date &gt;&gt; /home1/cjglynnp/cron_heartbeat.log</code></pre>
+
+
+
+<p class="wp-block-paragraph">This line has no relation to Total Upkeep and would only be removed by something rewriting the entire crontab file.</p>
+
+
+
+<ol start="9">
+<li><strong>The heartbeat line ran successfully and logged a timestamp every minute for approximately 50 minutes</strong>(6:06 PM–8:56 PM MDT), confirmed by repeated <code>cat</code> checks against server time — proving the system cron daemon itself was healthy and never the problem.</li>
+
+
+
+<li><strong>At approximately 8:57 PM MDT, both the three real Total Upkeep cron jobs AND the unrelated heartbeat line disappeared simultaneously.</strong> <code>crontab -l</code> at that point showed only a single new line: <code># Total Upkeep Test Entry [new epoch] (You can delete this line).</code> The heartbeat log file stopped growing at the same moment (last entry 8:56:01 PM, confirmed via <code>date</code> showing 8:58:26 PM with no new entries).</li>
+</ol>
+
+
+
+<p class="wp-block-paragraph"><strong>Why this rules out other causes:</strong></p>
+
+
+
+<ul>
+<li><strong>Not a server/cron-daemon issue:</strong> the heartbeat line proves system cron was executing correctly throughout, including in the same minute-by-minute window as the wipe.</li>
+
+
+
+<li><strong>Not a PHP 8.5 permissions/exec issue:</strong> <code>exec</code>, <code>shell_exec</code>, <code>proc_open</code> are all available and functional (confirmed via phpinfo and via Total Upkeep&#8217;s own Preflight test), and crontab writes succeed — Total Upkeep can clearly write to crontab, since it does so both correctly (steps 5, 7) and destructively (steps 6, 10).</li>
+
+
+
+<li><strong>Not a job-count/hosting limit:</strong> total job count never exceeded 5 lines including comments.</li>
+
+
+
+<li><strong>Not a duplicate-plugin conflict:</strong> confirmed via <code>find /home1/cjglynnp/public_html -iname "boldgrid-backup" -type d</code> that only one Total Upkeep installation exists on this account.</li>
+
+
+
+<li><strong>Not a WP-Cron/database issue:</strong> Total Upkeep is configured to use System Cron, not WP-Cron, and this crontab is managed entirely outside the <code>wp_options</code> table.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph"><strong>Conclusion:</strong>&nbsp;Something in Total Upkeep&#8217;s cron test / cron registration process — most likely the recurring &#8220;Cron Timezone Test&#8221; that schedules and re-checks test entries — is performing a full overwrite of the crontab (something equivalent to piping a new file to&nbsp;<code>crontab -</code>&nbsp;) instead of reading the existing crontab, modifying/adding only its own recognized lines, and writing the merged result back. This destroys any other cron entries present, including the plugin&#8217;s own real backup schedule and any unrelated jobs belonging to the same hosting account (which, on shared hosting, is a single crontab shared across every application the account runs).</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Impact:</strong>&nbsp;Users can lose scheduled backups silently — the dashboard eventually reports &#8220;Scheduled Backups not configured&#8221; after a wipe, but there&#8217;s a window where backups are simply not running with no clear warning, and on shared hosting this could also silently destroy cron jobs belonging to entirely unrelated applications sharing the same account.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Requested fix:</strong>&nbsp;The cron-writing routine (wherever it constructs the crontab command, likely in the class handling&nbsp;<code>crontab -l</code>&nbsp;/&nbsp;<code>crontab -</code>&nbsp;operations) should always read the current crontab first, strip only lines matching Total Upkeep&#8217;s own signature/comment markers, append the current desired job set, and write the merged result back — never a blind full replacement.</p>
+
+
+
+<p class="wp-block-paragraph">Happy to provide further logs, debug output, or test on request.</p>
+
+
+
+<p class="wp-block-paragraph"></p>
+
+
+
+<p class="wp-block-paragraph">BTW, manual backup through T-U dashboard on WP completes fine.</p>
+]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">19030270</post-id>	</item>
+		<item>
+		<title>WP-CLI cron re-queues sent mails – possible global scope issue</title>
+		<link>https://wordpress.org/support/topic/wp-cli-cron-re-queues-sent-mails-possible-global-scope-issue/</link>
+		
+		<dc:creator><![CDATA[bitkurier]]></dc:creator>
+		<pubDate>Tue, 15 Sep 2026 06:15:16 +0000</pubDate>
+				<guid isPermaLink="false">https://wordpress.org/support/topic/wp-cli-cron-re-queues-sent-mails-possible-global-scope-issue/</guid>
+
+					<description><![CDATA[Hi WDM team, we noticed an issue with Mail Queue 1.6.1 when WordPress cron jobs are executed via WP-CLI instead of the regular HTTP/pseudo-cron mechanism. [&#8230;]]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">Hi WDM team,</p>
+
+
+
+<p class="wp-block-paragraph">we noticed an issue with <strong>Mail Queue 1.6.1</strong> when WordPress cron jobs are executed via <strong>WP-CLI</strong> instead of the regular HTTP/pseudo-cron mechanism.</p>
+
+
+
+<p class="wp-block-paragraph">In our setup, the WordPress cron is triggered by a real system cron using WP-CLI.</p>
+
+
+
+<p class="wp-block-paragraph">The cron itself runs correctly and the queued mail is processed. However, we noticed the following behavior:</p>
+
+
+
+<p class="wp-block-paragraph">The original queue item is marked as <code>sent</code> in the log, but at the same time the same mail is added to the queue again. On the next cron run, this newly queued mail is processed again.</p>
+
+
+
+<p class="wp-block-paragraph">After looking through the plugin source, we believe this may be related to the handling of the <code>pre_wp_mail</code> filter priority.</p>
+
+
+
+<p class="wp-block-paragraph">The filter is initially registered with:</p>
+
+
+
+<pre class="wp-block-code"><code>$wdm_wpma_pre_wp_mail_priority = 99999;
+
+add_filter(
+    'pre_wp_mail',
+    'wdm_wpma_prewpmail',
+    $wdm_wpma_pre_wp_mail_priority,
+    2
+);</code></pre>
+
+
+
+<p class="wp-block-paragraph">Before actually sending a queued mail, the plugin temporarily removes its own <code>pre_wp_mail</code> interceptor inside <code>wdm_wpma_really_send_mail()</code>:</p>
+
+
+
+<pre class="wp-block-code"><code>global $wpdb, $wdm_wpma_pre_wp_mail_priority;
+
+remove_filter(
+    'pre_wp_mail',
+    'wdm_wpma_prewpmail',
+    $wdm_wpma_pre_wp_mail_priority
+);
+
+$sendstatus = wp_mail(...);
+
+add_filter(
+    'pre_wp_mail',
+    'wdm_wpma_prewpmail',
+    $wdm_wpma_pre_wp_mail_priority,
+    2
+);</code></pre>
+
+
+
+<p class="wp-block-paragraph">Our assumption is that, in a WP-CLI context, <code>$wdm_wpma_pre_wp_mail_priority</code> does not always end up in the global scope.</p>
+
+
+
+<p class="wp-block-paragraph">Interestingly, the plugin already seems to account for a similar WP-CLI scope issue for <code>$wdm_wpma_options</code>:</p>
+
+
+
+<pre class="wp-block-code"><code>// Always returns the settings array, repopulating the global if a
+// function-scope include (e.g. WP-CLI) left it unset.</code></pre>
+
+
+
+<p class="wp-block-paragraph">If <code>$wdm_wpma_pre_wp_mail_priority</code> is not available in the global scope inside <code>wdm_wpma_really_send_mail()</code>, the <code>remove_filter()</code> call does not remove the interceptor registered with priority <code>99999</code>.</p>
+
+
+
+<p class="wp-block-paragraph">The following internal <code>wp_mail()</code> call is therefore intercepted by <code>wdm_wpma_prewpmail()</code> again.</p>
+
+
+
+<p class="wp-block-paragraph">This seems to result in the following sequence:</p>
+
+
+
+<ol>
+<li>Existing queue item is processed.</li>
+
+
+
+<li>The <code>pre_wp_mail</code> interceptor is not removed.</li>
+
+
+
+<li>The internal <code>wp_mail()</code> call gets intercepted again.</li>
+
+
+
+<li>The mail is added to the queue again.</li>
+
+
+
+<li>The original queue item is marked as <code>sent</code>.</li>
+
+
+
+<li>The newly created queue item is processed again on the next cron run.</li>
+</ol>
+
+
+
+<p class="wp-block-paragraph">We were able to fix the behavior in our environment with a small MU plugin:</p>
+
+
+
+<pre class="wp-block-code"><code>if (defined('WP_CLI') &amp;&amp; WP_CLI) {
+    $GLOBALS&#091;'wdm_wpma_pre_wp_mail_priority'] = 99999;
+}</code></pre>
+
+
+
+<p class="wp-block-paragraph">With this in place, mails processed by our WP-CLI cron are sent correctly and are no longer added back to the queue.</p>
+
+
+
+<p class="wp-block-paragraph">As a possible long-term solution, it might also be worth considering not storing the filter priority in a mutable global variable.</p>
+
+
+
+<p class="wp-block-paragraph">Since the priority appears to be a fixed value, it could for example be defined as a constant:</p>
+
+
+
+<pre class="wp-block-code"><code>define('WDM_WPMA_PRE_WP_MAIL_PRIORITY', 99999);</code></pre>
+
+
+
+<p class="wp-block-paragraph">or alternatively returned by a small helper function.</p>
+
+
+
+<p class="wp-block-paragraph">This would ensure that <code>add_filter()</code> and <code>remove_filter()</code> always use exactly the same priority, regardless of the PHP include/global scope and whether WordPress is running through a regular web request or WP-CLI.</p>
+
+
+
+<p class="wp-block-paragraph">Of course, this is just a technical suggestion based on our debugging. We mainly wanted to report the WP-CLI edge case, as the workaround above reliably resolves the issue in our environment.</p>
+
+
+
+<p class="wp-block-paragraph"></p>
+]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">19020282</post-id>	</item>
+		<item>
+		<title>Wordfence scans stall after 200 files on LiteSpeed/CloudLinux hosting</title>
+		<link>https://wordpress.org/support/topic/wordfence-scans-stall-after-200-files-on-litespeed-cloudlinux-hosting/</link>
+		
+		<dc:creator><![CDATA[Lindsey Epps Tucker]]></dc:creator>
+		<pubDate>Fri, 11 Sep 2026 15:07:27 +0000</pubDate>
+				<guid isPermaLink="false">https://wordpress.org/support/topic/wordfence-scans-stall-after-200-files-on-litespeed-cloudlinux-hosting/</guid>
+
+					<description><![CDATA[I installed and optimized Wordfence on realcraftcocktails.com. The WAF is in Extended Protection / Learning Mode and Diagnostics confirms both Wordfence connectivity and the site [&#8230;]]]></description>
+										<content:encoded><![CDATA[
+<p class="wp-block-paragraph">I installed and optimized Wordfence on <code>realcraftcocktails.com</code>. The WAF is in Extended Protection / Learning Mode and Diagnostics confirms both Wordfence connectivity and the site loopback test are OK.</p>
+
+
+
+<p class="wp-block-paragraph">Manual scans repeatedly fail with: “The current scan looks like it has failed. Its last status update was more than 5 minutes ago.”</p>
+
+
+
+<p class="wp-block-paragraph">Details:</p>
+
+
+
+<ul>
+<li>Low-resource scanning enabled</li>
+
+
+
+<li>Scan indexes 6,691 files, then stops after analyzing 200 files / 12.71 MB</li>
+
+
+
+<li>No scan findings are reported before it stalls</li>
+
+
+
+<li>PHP: 8.3.33; WordPress: 7.1</li>
+
+
+
+<li><code>WP_MEMORY_LIMIT</code>: 40M; admin limit: 256M</li>
+
+
+
+<li><code>DISABLE_WP_CRON</code> is enabled, with a working cPanel <code>wp-cron.php</code> job (we tested more frequent runs; it did not change the failure)</li>
+
+
+
+<li>cPanel Resource Usage shows no recent CPU, memory, process, or I/O limit faults</li>
+
+
+
+<li>No current account-level PHP/web-server errors were found</li>
+
+
+
+<li>The Wordfence Diagnostics cron list shows normal Wordfence jobs, but no queued continuation job for the stalled manual scan.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">Could you advise what diagnostic or scanner setting is appropriate next, and whether this behavior is known with LiteSpeed/CloudLinux PHP Selector?</p>
+]]></content:encoded>
+					
+		
+		
+		<post-id xmlns="com-wordpress:feed-additions:1">19017809</post-id>	</item>
+	</channel>
+</rss>

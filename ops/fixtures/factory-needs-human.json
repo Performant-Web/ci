@@ -1,0 +1,237 @@
+[
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/200",
+		"html_url": "https://github.com/Performant-Web/factory/issues/200",
+		"id": 6909582721,
+		"number": 200,
+		"title": "Issue #200 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"labels": [
+			{
+				"name": "needs-human"
+			}
+		],
+		"state": "open",
+		"locked": false,
+		"comments": 1,
+		"created_at": "2026-12-10T01:11:32Z",
+		"updated_at": "2026-12-12T04:16:24Z",
+		"closed_at": null,
+		"author_association": "MEMBER",
+		"issue_field_values": [],
+		"type": null,
+		"status": {
+			"id": 2,
+			"name": "Backlog",
+			"category": "backlog"
+		},
+		"sub_issues_summary": {
+			"total": 0,
+			"completed": 0,
+			"percent_completed": 0
+		},
+		"issue_dependencies_summary": {
+			"blocked_by": 0,
+			"total_blocked_by": 0,
+			"blocking": 0,
+			"total_blocking": 0
+		},
+		"body": "Issue #200 body removed.",
+		"state_reason": null,
+		"pinned_comment": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/191",
+		"html_url": "https://github.com/Performant-Web/factory/issues/191",
+		"id": 6908876305,
+		"number": 191,
+		"title": "Issue #191 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"labels": [
+			{
+				"name": "needs-human"
+			},
+			{
+				"name": "mike-approved"
+			}
+		],
+		"state": "open",
+		"locked": false,
+		"comments": 0,
+		"created_at": "2026-12-10T00:19:10Z",
+		"updated_at": "2026-12-10T13:31:17Z",
+		"closed_at": null,
+		"author_association": "MEMBER",
+		"issue_field_values": [],
+		"type": null,
+		"status": {
+			"id": 2,
+			"name": "Backlog",
+			"category": "backlog"
+		},
+		"sub_issues_summary": {
+			"total": 0,
+			"completed": 0,
+			"percent_completed": 0
+		},
+		"issue_dependencies_summary": {
+			"blocked_by": 0,
+			"total_blocked_by": 0,
+			"blocking": 0,
+			"total_blocking": 0
+		},
+		"body": "Issue #191 body removed.",
+		"state_reason": null,
+		"pinned_comment": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/48",
+		"html_url": "https://github.com/Performant-Web/factory/issues/48",
+		"id": 6836947506,
+		"number": 48,
+		"title": "Issue #48 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"labels": [
+			{
+				"name": "needs-human"
+			},
+			{
+				"name": "mike-approved"
+			},
+			{
+				"name": "for-ide"
+			}
+		],
+		"state": "open",
+		"locked": false,
+		"comments": 4,
+		"created_at": "2026-12-07T02:51:35Z",
+		"updated_at": "2026-12-10T14:31:32Z",
+		"closed_at": null,
+		"author_association": "MEMBER",
+		"issue_field_values": [],
+		"type": null,
+		"status": {
+			"id": 2,
+			"name": "Backlog",
+			"category": "backlog"
+		},
+		"sub_issues_summary": {
+			"total": 0,
+			"completed": 0,
+			"percent_completed": 0
+		},
+		"issue_dependencies_summary": {
+			"blocked_by": 0,
+			"total_blocked_by": 0,
+			"blocking": 0,
+			"total_blocking": 0
+		},
+		"body": "Issue #48 body removed.",
+		"state_reason": null,
+		"pinned_comment": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/47",
+		"html_url": "https://github.com/Performant-Web/factory/issues/47",
+		"id": 6836794728,
+		"number": 47,
+		"title": "Issue #47 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"labels": [
+			{
+				"name": "needs-human"
+			},
+			{
+				"name": "infra"
+			}
+		],
+		"state": "open",
+		"locked": false,
+		"comments": 0,
+		"created_at": "2026-12-07T02:38:35Z",
+		"updated_at": "2026-12-07T02:38:35Z",
+		"closed_at": null,
+		"author_association": "MEMBER",
+		"issue_field_values": [],
+		"type": null,
+		"status": {
+			"id": 2,
+			"name": "Backlog",
+			"category": "backlog"
+		},
+		"sub_issues_summary": {
+			"total": 0,
+			"completed": 0,
+			"percent_completed": 0
+		},
+		"issue_dependencies_summary": {
+			"blocked_by": 0,
+			"total_blocked_by": 0,
+			"blocking": 0,
+			"total_blocking": 0
+		},
+		"body": "Issue #47 body removed.",
+		"state_reason": null,
+		"pinned_comment": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/19",
+		"html_url": "https://github.com/Performant-Web/factory/issues/19",
+		"id": 6827660069,
+		"number": 19,
+		"title": "Issue #19 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"labels": [
+			{
+				"name": "needs-human"
+			},
+			{
+				"name": "infra"
+			}
+		],
+		"state": "open",
+		"locked": false,
+		"comments": 0,
+		"created_at": "2026-12-06T13:46:15Z",
+		"updated_at": "2026-12-06T13:46:34Z",
+		"closed_at": null,
+		"author_association": "MEMBER",
+		"issue_field_values": [],
+		"type": null,
+		"status": {
+			"id": 2,
+			"name": "Backlog",
+			"category": "backlog"
+		},
+		"sub_issues_summary": {
+			"total": 0,
+			"completed": 0,
+			"percent_completed": 0
+		},
+		"issue_dependencies_summary": {
+			"blocked_by": 0,
+			"total_blocked_by": 0,
+			"blocking": 0,
+			"total_blocking": 0
+		},
+		"body": "Issue #19 body removed.",
+		"state_reason": null,
+		"pinned_comment": null
+	}
+]

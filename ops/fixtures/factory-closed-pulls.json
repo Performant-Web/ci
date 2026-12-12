@@ -1,0 +1,1535 @@
+[
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/326",
+		"id": 5787266868,
+		"html_url": "https://github.com/Performant-Web/factory/pull/326",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/326",
+		"number": 326,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #326 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"body": "PR #326 body removed.",
+		"created_at": "2026-12-12T03:27:33Z",
+		"updated_at": "2026-12-12T04:26:46Z",
+		"closed_at": "2026-12-12T04:26:44Z",
+		"merged_at": "2026-12-12T04:26:44Z",
+		"merge_commit_sha": "e11d07b098cdef08250273b2f5386965d854e1f8",
+		"labels": [
+			{
+				"name": "risk:high"
+			},
+			{
+				"name": "mike-approved"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "fix/picker-one-repo",
+			"sha": "96b5a613cb08921f6a2b8a31c73fa0f98a5bb4c6",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "MEMBER"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/320",
+		"id": 5787136033,
+		"html_url": "https://github.com/Performant-Web/factory/pull/320",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/320",
+		"number": 320,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #320 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"body": "PR #320 body removed.",
+		"created_at": "2026-12-12T03:12:53Z",
+		"updated_at": "2026-12-12T04:26:34Z",
+		"closed_at": "2026-12-12T04:26:32Z",
+		"merged_at": "2026-12-12T04:26:32Z",
+		"merge_commit_sha": "df27a8c99b48cb1b04dc3fc9087e565058a42e0b",
+		"labels": [
+			{
+				"name": "risk:high"
+			},
+			{
+				"name": "mike-approved"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "deps/security-alerts",
+			"sha": "73fcfab45b22606d47d209cc5093ce4a5b6cf377",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "MEMBER"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/309",
+		"id": 5786697957,
+		"html_url": "https://github.com/Performant-Web/factory/pull/309",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/309",
+		"number": 309,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #309 (private: title removed)",
+		"user": {
+			"login": "dependabot[bot]",
+			"type": "Bot"
+		},
+		"body": "PR #309 body removed.",
+		"created_at": "2026-12-12T02:27:25Z",
+		"updated_at": "2026-12-12T04:26:34Z",
+		"closed_at": "2026-12-12T04:26:34Z",
+		"merged_at": null,
+		"merge_commit_sha": "8f708c409e519c0a43239d8551c17a1fb0816fff",
+		"labels": [
+			{
+				"name": "dependencies"
+			},
+			{
+				"name": "javascript"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "dependabot/npm_and_yarn/tools/plugin-scout/minor-and-patch-31971777f5",
+			"sha": "05bb46d3fe3fd430e7ee1cafd856225d7463959f",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "NONE"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/312",
+		"id": 5786980944,
+		"html_url": "https://github.com/Performant-Web/factory/pull/312",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/312",
+		"number": 312,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #312 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"body": "PR #312 body removed.",
+		"created_at": "2026-12-12T02:56:36Z",
+		"updated_at": "2026-12-12T04:26:27Z",
+		"closed_at": "2026-12-12T04:26:26Z",
+		"merged_at": "2026-12-12T04:26:26Z",
+		"merge_commit_sha": "28fa2008fc965b10de9beb2aa0f61708b4bb911b",
+		"labels": [
+			{
+				"name": "risk:high"
+			},
+			{
+				"name": "mike-approved"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "ide/handover-hygiene",
+			"sha": "9a9ab05844e3537c8abb527d0c9026230a8bfa87",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "MEMBER"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/323",
+		"id": 5787195335,
+		"html_url": "https://github.com/Performant-Web/factory/pull/323",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/323",
+		"number": 323,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #323 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"body": "PR #323 body removed.",
+		"created_at": "2026-12-12T03:19:37Z",
+		"updated_at": "2026-12-12T04:24:41Z",
+		"closed_at": "2026-12-12T04:24:39Z",
+		"merged_at": "2026-12-12T04:24:39Z",
+		"merge_commit_sha": "7188a860f180770de1010012308717e88abb62c4",
+		"labels": [
+			{
+				"name": "risk:medium"
+			},
+			{
+				"name": "mike-approved"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "ide/310-handover-hygiene",
+			"sha": "c3029bacc2fcb8f6715a4f976ed9aa0203643fb5",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "MEMBER"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/322",
+		"id": 5787194939,
+		"html_url": "https://github.com/Performant-Web/factory/pull/322",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/322",
+		"number": 322,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #322 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"body": "PR #322 body removed.",
+		"created_at": "2026-12-12T03:19:34Z",
+		"updated_at": "2026-12-12T04:23:28Z",
+		"closed_at": "2026-12-12T04:23:26Z",
+		"merged_at": "2026-12-12T04:23:26Z",
+		"merge_commit_sha": "a239fff95da1e994a6b777513dffdd7b74117d62",
+		"labels": [
+			{
+				"name": "risk:low"
+			},
+			{
+				"name": "risk:high"
+			},
+			{
+				"name": "mike-approved"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "ide/308-working-mode",
+			"sha": "c5c9a96c8d024e77e74f413beade7fc81dd0be96",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "MEMBER"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/315",
+		"id": 5787048649,
+		"html_url": "https://github.com/Performant-Web/factory/pull/315",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/315",
+		"number": 315,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #315 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"body": "PR #315 body removed.",
+		"created_at": "2026-12-12T03:03:20Z",
+		"updated_at": "2026-12-12T04:23:04Z",
+		"closed_at": "2026-12-12T04:23:02Z",
+		"merged_at": "2026-12-12T04:23:02Z",
+		"merge_commit_sha": "670c185ccde41fc369146084843d0a2556d44f36",
+		"labels": [
+			{
+				"name": "risk:high"
+			},
+			{
+				"name": "mike-approved"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "fix/selftest-proc",
+			"sha": "3d616a45b82f8235001feace7530eb8b6812835b",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "MEMBER"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/330",
+		"id": 5787440920,
+		"html_url": "https://github.com/Performant-Web/factory/pull/330",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/330",
+		"number": 330,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #330 (private: title removed)",
+		"user": {
+			"login": "performant-agent[bot]",
+			"type": "Bot"
+		},
+		"body": "PR #330 body removed.",
+		"created_at": "2026-12-12T03:48:04Z",
+		"updated_at": "2026-12-12T03:54:50Z",
+		"closed_at": "2026-12-12T03:54:49Z",
+		"merged_at": null,
+		"merge_commit_sha": "a4270702b72455f64d0940d0fcbaac18cf3688c9",
+		"labels": [
+			{
+				"name": "documentation"
+			},
+			{
+				"name": "needs-human"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "agent-selftest/gate-48927122102",
+			"sha": "cb351e08d5ba6e76adb8326edb4cd0671834c81a",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "NONE"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/327",
+		"id": 5787269425,
+		"html_url": "https://github.com/Performant-Web/factory/pull/327",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/327",
+		"number": 327,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #327 (private: title removed)",
+		"user": {
+			"login": "performant-agent[bot]",
+			"type": "Bot"
+		},
+		"body": "PR #327 body removed.",
+		"created_at": "2026-12-12T03:27:51Z",
+		"updated_at": "2026-12-12T03:34:35Z",
+		"closed_at": "2026-12-12T03:34:33Z",
+		"merged_at": null,
+		"merge_commit_sha": "996a90219cb555d5e1cd581bce982e7c209443f1",
+		"labels": [
+			{
+				"name": "documentation"
+			},
+			{
+				"name": "needs-human"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "agent-selftest/gate-48925206715",
+			"sha": "74d4061fb51e68de366d86072fed578403404ff2",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "NONE"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/325",
+		"id": 5787236265,
+		"html_url": "https://github.com/Performant-Web/factory/pull/325",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/325",
+		"number": 325,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #325 (private: title removed)",
+		"user": {
+			"login": "performant-agent[bot]",
+			"type": "Bot"
+		},
+		"body": "PR #325 body removed.",
+		"created_at": "2026-12-12T03:24:08Z",
+		"updated_at": "2026-12-12T03:24:49Z",
+		"closed_at": "2026-12-12T03:24:48Z",
+		"merged_at": null,
+		"merge_commit_sha": "c0a67a8ec32b6133485e287030abee6bd76b71c5",
+		"labels": [],
+		"draft": false,
+		"head": {
+			"ref": "agent-selftest/gate-48924860578",
+			"sha": "eab38a4a91ed0819dd88ef6290411d6447f99094",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "NONE"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/321",
+		"id": 5787168392,
+		"html_url": "https://github.com/Performant-Web/factory/pull/321",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/321",
+		"number": 321,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #321 (private: title removed)",
+		"user": {
+			"login": "performant-agent[bot]",
+			"type": "Bot"
+		},
+		"body": "PR #321 body removed.",
+		"created_at": "2026-12-12T03:16:36Z",
+		"updated_at": "2026-12-12T03:23:06Z",
+		"closed_at": "2026-12-12T03:23:04Z",
+		"merged_at": null,
+		"merge_commit_sha": "1922bc4ac7a9d0c3274066471d5a12645bb83ec0",
+		"labels": [
+			{
+				"name": "documentation"
+			},
+			{
+				"name": "needs-human"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "agent-selftest/gate-48923782727",
+			"sha": "4909010697ecbfb8285885d1cebb0a5a844ba11f",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "NONE"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/316",
+		"id": 5787109558,
+		"html_url": "https://github.com/Performant-Web/factory/pull/316",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/316",
+		"number": 316,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #316 (private: title removed)",
+		"user": {
+			"login": "performant-agent[bot]",
+			"type": "Bot"
+		},
+		"body": "PR #316 body removed.",
+		"created_at": "2026-12-12T03:09:50Z",
+		"updated_at": "2026-12-12T03:16:22Z",
+		"closed_at": "2026-12-12T03:16:20Z",
+		"merged_at": null,
+		"merge_commit_sha": "067afce78718fefe8de87976f46e6a062bfcb445",
+		"labels": [
+			{
+				"name": "documentation"
+			},
+			{
+				"name": "needs-human"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "agent-selftest/gate-48922849959",
+			"sha": "97df29160d75865b10cb6175ef1fa1690eefc686",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "NONE"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/314",
+		"id": 5787045209,
+		"html_url": "https://github.com/Performant-Web/factory/pull/314",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/314",
+		"number": 314,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #314 (private: title removed)",
+		"user": {
+			"login": "performant-agent[bot]",
+			"type": "Bot"
+		},
+		"body": "PR #314 body removed.",
+		"created_at": "2026-12-12T03:02:59Z",
+		"updated_at": "2026-12-12T03:09:29Z",
+		"closed_at": "2026-12-12T03:09:27Z",
+		"merged_at": null,
+		"merge_commit_sha": "c3b19459d6f6ba8b55069d838d9fbe324351d535",
+		"labels": [
+			{
+				"name": "documentation"
+			},
+			{
+				"name": "needs-human"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "agent-selftest/gate-48922189630",
+			"sha": "56828fae8688cc178a229cbbf03c0ba783b14127",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "NONE"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/311",
+		"id": 5786951164,
+		"html_url": "https://github.com/Performant-Web/factory/pull/311",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/311",
+		"number": 311,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #311 (private: title removed)",
+		"user": {
+			"login": "performant-agent[bot]",
+			"type": "Bot"
+		},
+		"body": "PR #311 body removed.",
+		"created_at": "2026-12-12T02:53:43Z",
+		"updated_at": "2026-12-12T03:01:38Z",
+		"closed_at": "2026-12-12T03:01:36Z",
+		"merged_at": null,
+		"merge_commit_sha": "fa73f6fd54157633f248e411225e336c5df8e252",
+		"labels": [
+			{
+				"name": "documentation"
+			},
+			{
+				"name": "needs-human"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "agent-selftest/gate-48921887160",
+			"sha": "fe9c7bb3da8b3606d4faac10c565b67adf872cc3",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "NONE"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/307",
+		"id": 5786643463,
+		"html_url": "https://github.com/Performant-Web/factory/pull/307",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/307",
+		"number": 307,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #307 (private: title removed)",
+		"user": {
+			"login": "performant-agent[bot]",
+			"type": "Bot"
+		},
+		"body": "PR #307 body removed.",
+		"created_at": "2026-12-12T02:21:29Z",
+		"updated_at": "2026-12-12T02:27:59Z",
+		"closed_at": "2026-12-12T02:27:57Z",
+		"merged_at": null,
+		"merge_commit_sha": "f0091fb738c13bfae669984138b2bda47fbed0bb",
+		"labels": [
+			{
+				"name": "documentation"
+			},
+			{
+				"name": "needs-human"
+			},
+			{
+				"name": "risk:high"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "agent-selftest/gate-48918649293",
+			"sha": "83533ccd912726fdb33d7eb8e58563ae86683942",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "NONE"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/306",
+		"id": 5786641324,
+		"html_url": "https://github.com/Performant-Web/factory/pull/306",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/306",
+		"number": 306,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #306 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"body": "PR #306 body removed.",
+		"created_at": "2026-12-12T02:21:14Z",
+		"updated_at": "2026-12-12T02:26:54Z",
+		"closed_at": "2026-12-12T02:26:18Z",
+		"merged_at": "2026-12-12T02:26:18Z",
+		"merge_commit_sha": "7018e0ab5ac945b7bbdc4b76851511ad7f1a7a5b",
+		"labels": [
+			{
+				"name": "risk:high"
+			},
+			{
+				"name": "mike-approved"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "feat/agent-dev-image",
+			"sha": "d3a383e9cee8a3c7210f7ffef18864e88920d8cf",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "MEMBER"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/304",
+		"id": 5786550223,
+		"html_url": "https://github.com/Performant-Web/factory/pull/304",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/304",
+		"number": 304,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #304 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"body": "PR #304 body removed.",
+		"created_at": "2026-12-12T02:11:16Z",
+		"updated_at": "2026-12-12T02:26:31Z",
+		"closed_at": "2026-12-12T02:26:29Z",
+		"merged_at": "2026-12-12T02:26:29Z",
+		"merge_commit_sha": "41babae97f013be22281f9a180880083dfa2a3a0",
+		"labels": [
+			{
+				"name": "risk:medium"
+			},
+			{
+				"name": "risk:high"
+			},
+			{
+				"name": "mike-approved"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "process/decisions-block",
+			"sha": "d654d3307d1ae7fb9c72cee38ed8d0f34fb13477",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "MEMBER"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/300",
+		"id": 5779587828,
+		"html_url": "https://github.com/Performant-Web/factory/pull/300",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/300",
+		"number": 300,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #300 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"body": "PR #300 body removed.",
+		"created_at": "2026-12-11T17:15:02Z",
+		"updated_at": "2026-12-11T17:38:21Z",
+		"closed_at": "2026-12-11T17:38:20Z",
+		"merged_at": "2026-12-11T17:38:19Z",
+		"merge_commit_sha": "3131612015b3988abefc19b9555164ff8825a8eb",
+		"labels": [
+			{
+				"name": "risk:high"
+			},
+			{
+				"name": "mike-approved"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "prompts/developer-short",
+			"sha": "de5527791df1bf1f058db36c9785e6b29e620068",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "MEMBER"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/298",
+		"id": 5779466611,
+		"html_url": "https://github.com/Performant-Web/factory/pull/298",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/298",
+		"number": 298,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #298 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"body": "PR #298 body removed.",
+		"created_at": "2026-12-11T17:07:36Z",
+		"updated_at": "2026-12-11T17:38:17Z",
+		"closed_at": "2026-12-11T17:38:15Z",
+		"merged_at": "2026-12-11T17:38:15Z",
+		"merge_commit_sha": "a45b76e646b2a55eb70df0a1196bbb646e9f4cdc",
+		"labels": [
+			{
+				"name": "risk:high"
+			},
+			{
+				"name": "mike-approved"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "tools/dev-pins",
+			"sha": "6bba57646d254658a784ebe70a4237022fa8abd6",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "MEMBER"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/294",
+		"id": 5778433636,
+		"html_url": "https://github.com/Performant-Web/factory/pull/294",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/294",
+		"number": 294,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #294 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"body": "PR #294 body removed.",
+		"created_at": "2026-12-11T16:03:49Z",
+		"updated_at": "2026-12-11T16:32:58Z",
+		"closed_at": "2026-12-11T16:32:56Z",
+		"merged_at": "2026-12-11T16:32:56Z",
+		"merge_commit_sha": "7a21c1022c462897c95a7f8e7eddba16bb01e61c",
+		"labels": [
+			{
+				"name": "risk:low"
+			},
+			{
+				"name": "risk:high"
+			},
+			{
+				"name": "mike-approved"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "prompts/lead-review-content-checklist",
+			"sha": "50f9d536820c0a4c5f19c2d7dc21c11dd16fae2a",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "MEMBER"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/289",
+		"id": 5769775642,
+		"html_url": "https://github.com/Performant-Web/factory/pull/289",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/289",
+		"number": 289,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #289 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"body": "PR #289 body removed.",
+		"created_at": "2026-12-11T06:22:26Z",
+		"updated_at": "2026-12-11T12:51:52Z",
+		"closed_at": "2026-12-11T12:51:50Z",
+		"merged_at": "2026-12-11T12:51:50Z",
+		"merge_commit_sha": "3ca408f94b81fb6996e6091d939acdd7d5f590e8",
+		"labels": [
+			{
+				"name": "risk:low"
+			},
+			{
+				"name": "risk:high"
+			},
+			{
+				"name": "mike-approved"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "digest/forum-watch",
+			"sha": "8c9e7de95d3c0de7dd8a83c1deb99eb939b46cda",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "MEMBER"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/291",
+		"id": 5775122786,
+		"html_url": "https://github.com/Performant-Web/factory/pull/291",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/291",
+		"number": 291,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #291 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"body": "PR #291 body removed.",
+		"created_at": "2026-12-11T12:42:42Z",
+		"updated_at": "2026-12-11T12:43:05Z",
+		"closed_at": "2026-12-11T12:43:04Z",
+		"merged_at": "2026-12-11T12:43:04Z",
+		"merge_commit_sha": "17fd302d2cc31780b8d99f028824eae12d49e497",
+		"labels": [
+			{
+				"name": "risk:low"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "status/2026-12-11",
+			"sha": "df8d627067bdf8532d55199335a16ff0a746a57a",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "MEMBER"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/288",
+		"id": 5769143023,
+		"html_url": "https://github.com/Performant-Web/factory/pull/288",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/288",
+		"number": 288,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #288 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"body": "PR #288 body removed.",
+		"created_at": "2026-12-11T05:27:23Z",
+		"updated_at": "2026-12-11T06:01:19Z",
+		"closed_at": "2026-12-11T06:01:17Z",
+		"merged_at": "2026-12-11T06:01:17Z",
+		"merge_commit_sha": "6ad845d7801b1665ffdc70acf8a10d708d715aaf",
+		"labels": [
+			{
+				"name": "risk:low"
+			},
+			{
+				"name": "risk:high"
+			},
+			{
+				"name": "mike-approved"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "digest/contact-health",
+			"sha": "cc7eb40149662ca998b5303e9c692c77ba4f58d7",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "MEMBER"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/286",
+		"id": 5766891439,
+		"html_url": "https://github.com/Performant-Web/factory/pull/286",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/286",
+		"number": 286,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #286 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"body": "PR #286 body removed.",
+		"created_at": "2026-12-11T02:04:31Z",
+		"updated_at": "2026-12-11T03:00:51Z",
+		"closed_at": "2026-12-11T03:00:49Z",
+		"merged_at": "2026-12-11T03:00:49Z",
+		"merge_commit_sha": "b7446800527b14c1ac1886ab560d3189b1a30c45",
+		"labels": [
+			{
+				"name": "risk:low"
+			},
+			{
+				"name": "risk:high"
+			},
+			{
+				"name": "mike-approved"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "legal/brevo-retention",
+			"sha": "7cda4a1c54f9bd112154ab798ab0f85979dc581f",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "MEMBER"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/285",
+		"id": 5766487435,
+		"html_url": "https://github.com/Performant-Web/factory/pull/285",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/285",
+		"number": 285,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #285 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"body": "PR #285 body removed.",
+		"created_at": "2026-12-11T01:29:09Z",
+		"updated_at": "2026-12-11T02:03:43Z",
+		"closed_at": "2026-12-11T02:03:41Z",
+		"merged_at": "2026-12-11T02:03:41Z",
+		"merge_commit_sha": "7e9449d233e07c85b5484569c4a515729059181f",
+		"labels": [
+			{
+				"name": "risk:low"
+			},
+			{
+				"name": "risk:high"
+			},
+			{
+				"name": "mike-approved"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "legal/contact-form-row",
+			"sha": "7c050b92535697bf70c1ace876adb9b8919cc4e4",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "MEMBER"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/283",
+		"id": 5765008914,
+		"html_url": "https://github.com/Performant-Web/factory/pull/283",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/283",
+		"number": 283,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #283 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"body": "PR #283 body removed.",
+		"created_at": "2026-12-10T23:21:33Z",
+		"updated_at": "2026-12-11T00:20:43Z",
+		"closed_at": "2026-12-11T00:20:41Z",
+		"merged_at": "2026-12-11T00:20:41Z",
+		"merge_commit_sha": "9999df355329a3def0347a94bcba10b37d2186a8",
+		"labels": [
+			{
+				"name": "risk:low"
+			},
+			{
+				"name": "risk:medium"
+			},
+			{
+				"name": "lead-approved"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "voice-personal-details",
+			"sha": "ad9e38a57b56dadac23b8285968b2f952562d21e",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "MEMBER"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/282",
+		"id": 5764812101,
+		"html_url": "https://github.com/Performant-Web/factory/pull/282",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/282",
+		"number": 282,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #282 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"body": "PR #282 body removed.",
+		"created_at": "2026-12-10T23:05:38Z",
+		"updated_at": "2026-12-10T23:07:45Z",
+		"closed_at": "2026-12-10T23:07:44Z",
+		"merged_at": "2026-12-10T23:07:44Z",
+		"merge_commit_sha": "0354ca155df1dff8a5e285702e621e2f7bd96bd1",
+		"labels": [
+			{
+				"name": "risk:low"
+			},
+			{
+				"name": "risk:medium"
+			},
+			{
+				"name": "mike-approved"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "voice-i-everywhere",
+			"sha": "1824d9bda4da29f67968229c77b46afdacb7fdc1",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "MEMBER"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/281",
+		"id": 5763636537,
+		"html_url": "https://github.com/Performant-Web/factory/pull/281",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/281",
+		"number": 281,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #281 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"body": "PR #281 body removed.",
+		"created_at": "2026-12-10T21:42:36Z",
+		"updated_at": "2026-12-10T23:02:11Z",
+		"closed_at": "2026-12-10T23:02:09Z",
+		"merged_at": "2026-12-10T23:02:09Z",
+		"merge_commit_sha": "20889c8ed90c3ca0b2faea847fcbc1451d2b0f68",
+		"labels": [
+			{
+				"name": "risk:low"
+			},
+			{
+				"name": "risk:medium"
+			},
+			{
+				"name": "mike-approved"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "voice-simplest-first",
+			"sha": "4dd3b0ec5c5b3ff622d802812ccb5baddc21583e",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "MEMBER"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/279",
+		"id": 5763024159,
+		"html_url": "https://github.com/Performant-Web/factory/pull/279",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/279",
+		"number": 279,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #279 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"body": "PR #279 body removed.",
+		"created_at": "2026-12-10T21:02:19Z",
+		"updated_at": "2026-12-10T21:21:18Z",
+		"closed_at": "2026-12-10T21:21:17Z",
+		"merged_at": "2026-12-10T21:21:17Z",
+		"merge_commit_sha": "bdf9a5792e88faeb62abb9ddfeeef30cf6e63726",
+		"labels": [
+			{
+				"name": "risk:low"
+			},
+			{
+				"name": "risk:medium"
+			},
+			{
+				"name": "lead-approved"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "276-purpose-by-type",
+			"sha": "2cfbafaba23f9a92c98e9fb150af00b679269fb6",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "MEMBER"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/277",
+		"id": 5761832771,
+		"html_url": "https://github.com/Performant-Web/factory/pull/277",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/277",
+		"number": 277,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #277 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"body": "PR #277 body removed.",
+		"created_at": "2026-12-10T19:46:31Z",
+		"updated_at": "2026-12-10T19:53:41Z",
+		"closed_at": "2026-12-10T19:53:39Z",
+		"merged_at": "2026-12-10T19:53:39Z",
+		"merge_commit_sha": "01b49e2e44f587a7ae32fd5f8f6388ed1a1e200a",
+		"labels": [
+			{
+				"name": "risk:low"
+			},
+			{
+				"name": "risk:medium"
+			},
+			{
+				"name": "mike-approved"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "276-content-earns",
+			"sha": "cb55ece78232fc070bf5a0bc6e2d86fbd60b937a",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "MEMBER"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/271",
+		"id": 5760684238,
+		"html_url": "https://github.com/Performant-Web/factory/pull/271",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/271",
+		"number": 271,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #271 (private: title removed)",
+		"user": {
+			"login": "performant-agent[bot]",
+			"type": "Bot"
+		},
+		"body": "PR #271 body removed.",
+		"created_at": "2026-12-10T18:34:53Z",
+		"updated_at": "2026-12-10T18:42:12Z",
+		"closed_at": "2026-12-10T18:42:09Z",
+		"merged_at": null,
+		"merge_commit_sha": "866a7962cd1d96d3dfe67dc80f8d2bb13b91f5d3",
+		"labels": [
+			{
+				"name": "documentation"
+			},
+			{
+				"name": "needs-human"
+			},
+			{
+				"name": "risk:high"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "agent-selftest/gate-48617824010",
+			"sha": "93103c02268fa4a10bd9f238d83d2911a1bb482a",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "NONE"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/274",
+		"id": 5760707028,
+		"html_url": "https://github.com/Performant-Web/factory/pull/274",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/274",
+		"number": 274,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #274 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"body": "PR #274 body removed.",
+		"created_at": "2026-12-10T18:36:15Z",
+		"updated_at": "2026-12-10T18:40:57Z",
+		"closed_at": "2026-12-10T18:40:55Z",
+		"merged_at": "2026-12-10T18:40:55Z",
+		"merge_commit_sha": "d3bf764f374ddec1459429f14dbba33d9689dc5b",
+		"labels": [
+			{
+				"name": "needs-human"
+			},
+			{
+				"name": "risk:low"
+			},
+			{
+				"name": "risk:medium"
+			},
+			{
+				"name": "risk:high"
+			},
+			{
+				"name": "mike-approved"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "ai-optional",
+			"sha": "947db34292c6972ca9c07aab5faac4ea4b9df685",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "MEMBER"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/270",
+		"id": 5760679100,
+		"html_url": "https://github.com/Performant-Web/factory/pull/270",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/270",
+		"number": 270,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #270 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"body": "PR #270 body removed.",
+		"created_at": "2026-12-10T18:34:34Z",
+		"updated_at": "2026-12-10T18:40:51Z",
+		"closed_at": "2026-12-10T18:40:48Z",
+		"merged_at": "2026-12-10T18:40:48Z",
+		"merge_commit_sha": "015857e4f6e64e2ef18d8cb39d3d30bff8cf5034",
+		"labels": [
+			{
+				"name": "risk:high"
+			},
+			{
+				"name": "mike-approved"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "ci-v1-comment",
+			"sha": "b884c50d5b2efde1ef6690ab3f57636f183f86e4",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "MEMBER"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/265",
+		"id": 5759996666,
+		"html_url": "https://github.com/Performant-Web/factory/pull/265",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/265",
+		"number": 265,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #265 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"body": "PR #265 body removed.",
+		"created_at": "2026-12-10T17:53:18Z",
+		"updated_at": "2026-12-10T18:34:04Z",
+		"closed_at": "2026-12-10T18:34:02Z",
+		"merged_at": "2026-12-10T18:34:02Z",
+		"merge_commit_sha": "8f43fbbc3b03d5e6dee5f49de943457787af68e3",
+		"labels": [
+			{
+				"name": "risk:medium"
+			},
+			{
+				"name": "risk:high"
+			},
+			{
+				"name": "mike-approved"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "263-use-public-ci",
+			"sha": "7f34841ea7c00ed2705043ffaeb57627f6ebb741",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "MEMBER"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/269",
+		"id": 5760549499,
+		"html_url": "https://github.com/Performant-Web/factory/pull/269",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/269",
+		"number": 269,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #269 (private: title removed)",
+		"user": {
+			"login": "performant-agent[bot]",
+			"type": "Bot"
+		},
+		"body": "PR #269 body removed.",
+		"created_at": "2026-12-10T18:26:27Z",
+		"updated_at": "2026-12-10T18:33:41Z",
+		"closed_at": "2026-12-10T18:33:38Z",
+		"merged_at": null,
+		"merge_commit_sha": "f82f932aacbf393ee8b0a2c4118568009efc91e7",
+		"labels": [
+			{
+				"name": "documentation"
+			},
+			{
+				"name": "needs-human"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "agent-selftest/gate-48614707619",
+			"sha": "d0438887443c1b3700f4a4fbe6c58bdcc95572d6",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "NONE"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/267",
+		"id": 5760426466,
+		"html_url": "https://github.com/Performant-Web/factory/pull/267",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/267",
+		"number": 267,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #267 (private: title removed)",
+		"user": {
+			"login": "performant-agent[bot]",
+			"type": "Bot"
+		},
+		"body": "PR #267 body removed.",
+		"created_at": "2026-12-10T18:18:48Z",
+		"updated_at": "2026-12-10T18:26:10Z",
+		"closed_at": "2026-12-10T18:26:08Z",
+		"merged_at": null,
+		"merge_commit_sha": "097f875175162d810ba08b1457341753ea0ec410",
+		"labels": [
+			{
+				"name": "documentation"
+			},
+			{
+				"name": "needs-human"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "agent-selftest/gate-48614652020",
+			"sha": "fad47af4ededcb77f1880a23b3b3a05383820c80",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "NONE"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/266",
+		"id": 5760002035,
+		"html_url": "https://github.com/Performant-Web/factory/pull/266",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/266",
+		"number": 266,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #266 (private: title removed)",
+		"user": {
+			"login": "performant-agent[bot]",
+			"type": "Bot"
+		},
+		"body": "PR #266 body removed.",
+		"created_at": "2026-12-10T17:53:38Z",
+		"updated_at": "2026-12-10T18:00:53Z",
+		"closed_at": "2026-12-10T18:00:50Z",
+		"merged_at": null,
+		"merge_commit_sha": "7e03f8661de4dd9b936d7a22b977db2be6cf2465",
+		"labels": [
+			{
+				"name": "documentation"
+			},
+			{
+				"name": "needs-human"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "agent-selftest/gate-48609605030",
+			"sha": "e3e77c92c2bf422374a1af42a53a36b32ab5cfae",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "NONE"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/262",
+		"id": 5759196103,
+		"html_url": "https://github.com/Performant-Web/factory/pull/262",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/262",
+		"number": 262,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #262 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"body": "PR #262 body removed.",
+		"created_at": "2026-12-10T17:01:18Z",
+		"updated_at": "2026-12-10T17:04:02Z",
+		"closed_at": "2026-12-10T17:04:00Z",
+		"merged_at": "2026-12-10T17:04:00Z",
+		"merge_commit_sha": "1a59dddc92007ded8521f1d4c4595ffac07edbcf",
+		"labels": [
+			{
+				"name": "risk:low"
+			},
+			{
+				"name": "risk:high"
+			},
+			{
+				"name": "mike-approved"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "259-community-wording",
+			"sha": "3f79710a7710cea027ad4e58f798597315c461ed",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "MEMBER"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/261",
+		"id": 5758835691,
+		"html_url": "https://github.com/Performant-Web/factory/pull/261",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/261",
+		"number": 261,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #261 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"body": "PR #261 body removed.",
+		"created_at": "2026-12-10T16:41:07Z",
+		"updated_at": "2026-12-10T16:59:56Z",
+		"closed_at": "2026-12-10T16:59:54Z",
+		"merged_at": "2026-12-10T16:59:54Z",
+		"merge_commit_sha": "3a0b1c1a090e5d9466b64427725453c0fed8b3e3",
+		"labels": [
+			{
+				"name": "risk:low"
+			},
+			{
+				"name": "risk:high"
+			},
+			{
+				"name": "mike-approved"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "259-outsiders-prompts",
+			"sha": "19b1103563aa1ca3c720fb8e2d688e77c2e9dc81",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "MEMBER"
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/pulls/258",
+		"id": 5757761897,
+		"html_url": "https://github.com/Performant-Web/factory/pull/258",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/258",
+		"number": 258,
+		"state": "closed",
+		"locked": false,
+		"title": "PR #258 (private: title removed)",
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"body": "PR #258 body removed.",
+		"created_at": "2026-12-10T15:41:22Z",
+		"updated_at": "2026-12-10T15:52:18Z",
+		"closed_at": "2026-12-10T15:52:15Z",
+		"merged_at": "2026-12-10T15:52:15Z",
+		"merge_commit_sha": "0799ae81db76d824347d99c0aa985c1075616235",
+		"labels": [
+			{
+				"name": "risk:low"
+			},
+			{
+				"name": "risk:medium"
+			},
+			{
+				"name": "mike-approved"
+			}
+		],
+		"draft": false,
+		"head": {
+			"ref": "46-decisions-public-repos",
+			"sha": "0f41f5c949ddd64ac4b99c7ec5bcf0add42d2ef5",
+			"repo": {
+				"full_name": "Performant-Web/factory"
+			}
+		},
+		"author_association": "MEMBER"
+	}
+]

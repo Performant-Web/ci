@@ -1,0 +1,1562 @@
+[
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7610119008",
+		"html_url": "https://github.com/Performant-Web/factory/issues/287#issuecomment-7610119008",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/287",
+		"id": 7610119008,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-11T04:43:59Z",
+		"updated_at": "2026-12-11T04:43:59Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7613162464",
+		"html_url": "https://github.com/Performant-Web/factory/pull/289#issuecomment-7613162464",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/289",
+		"id": 7613162464,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-11T07:19:23Z",
+		"updated_at": "2026-12-11T07:19:26Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7621348332",
+		"html_url": "https://github.com/Performant-Web/factory/issues/275#issuecomment-7621348332",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/275",
+		"id": 7621348332,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-11T13:03:32Z",
+		"updated_at": "2026-12-11T13:03:32Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7622215739",
+		"html_url": "https://github.com/Performant-Web/factory/issues/292#issuecomment-7622215739",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/292",
+		"id": 7622215739,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-11T13:37:13Z",
+		"updated_at": "2026-12-11T13:37:13Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7622216371",
+		"html_url": "https://github.com/Performant-Web/factory/issues/275#issuecomment-7622216371",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/275",
+		"id": 7622216371,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-11T13:37:14Z",
+		"updated_at": "2026-12-11T13:37:14Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7623694364",
+		"html_url": "https://github.com/Performant-Web/factory/issues/292#issuecomment-7623694364",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/292",
+		"id": 7623694364,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-11T14:31:19Z",
+		"updated_at": "2026-12-11T14:31:19Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7623808290",
+		"html_url": "https://github.com/Performant-Web/factory/issues/292#issuecomment-7623808290",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/292",
+		"id": 7623808290,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-11T14:35:21Z",
+		"updated_at": "2026-12-11T14:35:21Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7623944035",
+		"html_url": "https://github.com/Performant-Web/factory/issues/287#issuecomment-7623944035",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/287",
+		"id": 7623944035,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-11T14:40:12Z",
+		"updated_at": "2026-12-11T14:40:12Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7624116435",
+		"html_url": "https://github.com/Performant-Web/factory/issues/292#issuecomment-7624116435",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/292",
+		"id": 7624116435,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-11T14:46:20Z",
+		"updated_at": "2026-12-11T14:46:20Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7624191418",
+		"html_url": "https://github.com/Performant-Web/factory/issues/287#issuecomment-7624191418",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/287",
+		"id": 7624191418,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-11T14:49:02Z",
+		"updated_at": "2026-12-11T14:49:02Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7624233898",
+		"html_url": "https://github.com/Performant-Web/factory/issues/287#issuecomment-7624233898",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/287",
+		"id": 7624233898,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-11T14:50:35Z",
+		"updated_at": "2026-12-11T14:50:35Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7624478422",
+		"html_url": "https://github.com/Performant-Web/factory/issues/292#issuecomment-7624478422",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/292",
+		"id": 7624478422,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-11T14:59:16Z",
+		"updated_at": "2026-12-11T14:59:16Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7624551239",
+		"html_url": "https://github.com/Performant-Web/factory/issues/276#issuecomment-7624551239",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/276",
+		"id": 7624551239,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-11T15:01:38Z",
+		"updated_at": "2026-12-11T15:01:38Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7625863299",
+		"html_url": "https://github.com/Performant-Web/factory/issues/287#issuecomment-7625863299",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/287",
+		"id": 7625863299,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-11T15:42:46Z",
+		"updated_at": "2026-12-11T15:42:46Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7626692135",
+		"html_url": "https://github.com/Performant-Web/factory/issues/292#issuecomment-7626692135",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/292",
+		"id": 7626692135,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-11T16:09:21Z",
+		"updated_at": "2026-12-11T16:09:21Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7626692692",
+		"html_url": "https://github.com/Performant-Web/factory/issues/287#issuecomment-7626692692",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/287",
+		"id": 7626692692,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-11T16:09:22Z",
+		"updated_at": "2026-12-11T16:09:22Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7626975366",
+		"html_url": "https://github.com/Performant-Web/factory/issues/287#issuecomment-7626975366",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/287",
+		"id": 7626975366,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-11T16:19:56Z",
+		"updated_at": "2026-12-11T16:19:56Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7627335708",
+		"html_url": "https://github.com/Performant-Web/factory/issues/296#issuecomment-7627335708",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/296",
+		"id": 7627335708,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-11T16:33:40Z",
+		"updated_at": "2026-12-11T16:33:40Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7627336237",
+		"html_url": "https://github.com/Performant-Web/factory/issues/297#issuecomment-7627336237",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/297",
+		"id": 7627336237,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-11T16:33:41Z",
+		"updated_at": "2026-12-11T16:33:41Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7627375364",
+		"html_url": "https://github.com/Performant-Web/factory/issues/296#issuecomment-7627375364",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/296",
+		"id": 7627375364,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-11T16:35:10Z",
+		"updated_at": "2026-12-11T16:35:10Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7627560028",
+		"html_url": "https://github.com/Performant-Web/factory/issues/292#issuecomment-7627560028",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/292",
+		"id": 7627560028,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-11T16:42:12Z",
+		"updated_at": "2026-12-11T16:42:12Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7627625019",
+		"html_url": "https://github.com/Performant-Web/factory/issues/292#issuecomment-7627625019",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/292",
+		"id": 7627625019,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-11T16:44:41Z",
+		"updated_at": "2026-12-11T16:44:41Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7628517186",
+		"html_url": "https://github.com/Performant-Web/factory/issues/292#issuecomment-7628517186",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/292",
+		"id": 7628517186,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-11T17:15:31Z",
+		"updated_at": "2026-12-11T17:15:31Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7629219712",
+		"html_url": "https://github.com/Performant-Web/factory/issues/292#issuecomment-7629219712",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/292",
+		"id": 7629219712,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-11T17:40:05Z",
+		"updated_at": "2026-12-12T02:22:26Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7638889569",
+		"html_url": "https://github.com/Performant-Web/factory/issues/301#issuecomment-7638889569",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/301",
+		"id": 7638889569,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-11T23:36:51Z",
+		"updated_at": "2026-12-11T23:36:51Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7638978898",
+		"html_url": "https://github.com/Performant-Web/factory/issues/301#issuecomment-7638978898",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/301",
+		"id": 7638978898,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-11T23:40:41Z",
+		"updated_at": "2026-12-11T23:40:41Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7639237834",
+		"html_url": "https://github.com/Performant-Web/factory/issues/275#issuecomment-7639237834",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/275",
+		"id": 7639237834,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-11T23:52:06Z",
+		"updated_at": "2026-12-11T23:52:06Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7640006729",
+		"html_url": "https://github.com/Performant-Web/factory/issues/301#issuecomment-7640006729",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/301",
+		"id": 7640006729,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T00:27:08Z",
+		"updated_at": "2026-12-12T00:27:08Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7640023215",
+		"html_url": "https://github.com/Performant-Web/factory/issues/188#issuecomment-7640023215",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/188",
+		"id": 7640023215,
+		"user": {
+			"login": "github-actions[bot]",
+			"type": "Bot"
+		},
+		"created_at": "2026-12-12T00:27:54Z",
+		"updated_at": "2026-12-12T00:27:54Z",
+		"body": "**Actions usage**\n\n- **The month is on track to cost $NN.NN**, past the budget. Details removed (private).\n\n<!-- usage-alert:budget:2026-12:100 -->",
+		"author_association": "NONE",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7640294746",
+		"html_url": "https://github.com/Performant-Web/factory/issues/297#issuecomment-7640294746",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/297",
+		"id": 7640294746,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T00:40:39Z",
+		"updated_at": "2026-12-12T00:40:39Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7640493583",
+		"html_url": "https://github.com/Performant-Web/factory/issues/297#issuecomment-7640493583",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/297",
+		"id": 7640493583,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T00:50:21Z",
+		"updated_at": "2026-12-12T00:50:21Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7640575100",
+		"html_url": "https://github.com/Performant-Web/factory/issues/275#issuecomment-7640575100",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/275",
+		"id": 7640575100,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T00:54:26Z",
+		"updated_at": "2026-12-12T00:54:26Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7640583776",
+		"html_url": "https://github.com/Performant-Web/factory/issues/301#issuecomment-7640583776",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/301",
+		"id": 7640583776,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T00:54:52Z",
+		"updated_at": "2026-12-12T00:54:52Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7640777490",
+		"html_url": "https://github.com/Performant-Web/factory/issues/301#issuecomment-7640777490",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/301",
+		"id": 7640777490,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T01:03:57Z",
+		"updated_at": "2026-12-12T01:03:57Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7641004875",
+		"html_url": "https://github.com/Performant-Web/factory/issues/301#issuecomment-7641004875",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/301",
+		"id": 7641004875,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T01:15:09Z",
+		"updated_at": "2026-12-12T01:15:09Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7641123529",
+		"html_url": "https://github.com/Performant-Web/factory/issues/301#issuecomment-7641123529",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/301",
+		"id": 7641123529,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T01:21:19Z",
+		"updated_at": "2026-12-12T01:21:19Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7641368268",
+		"html_url": "https://github.com/Performant-Web/factory/issues/301#issuecomment-7641368268",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/301",
+		"id": 7641368268,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T01:34:15Z",
+		"updated_at": "2026-12-12T01:34:15Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7641536329",
+		"html_url": "https://github.com/Performant-Web/factory/issues/301#issuecomment-7641536329",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/301",
+		"id": 7641536329,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T01:43:01Z",
+		"updated_at": "2026-12-12T01:43:01Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7641654162",
+		"html_url": "https://github.com/Performant-Web/factory/issues/301#issuecomment-7641654162",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/301",
+		"id": 7641654162,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T01:49:24Z",
+		"updated_at": "2026-12-12T01:49:24Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7641847081",
+		"html_url": "https://github.com/Performant-Web/factory/issues/301#issuecomment-7641847081",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/301",
+		"id": 7641847081,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T01:59:42Z",
+		"updated_at": "2026-12-12T01:59:42Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7641893017",
+		"html_url": "https://github.com/Performant-Web/factory/issues/296#issuecomment-7641893017",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/296",
+		"id": 7641893017,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T02:02:12Z",
+		"updated_at": "2026-12-12T02:02:12Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7641935634",
+		"html_url": "https://github.com/Performant-Web/factory/issues/296#issuecomment-7641935634",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/296",
+		"id": 7641935634,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T02:04:23Z",
+		"updated_at": "2026-12-12T02:04:23Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7641936546",
+		"html_url": "https://github.com/Performant-Web/factory/issues/275#issuecomment-7641936546",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/275",
+		"id": 7641936546,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T02:04:25Z",
+		"updated_at": "2026-12-12T02:04:25Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7641951482",
+		"html_url": "https://github.com/Performant-Web/factory/issues/296#issuecomment-7641951482",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/296",
+		"id": 7641951482,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T02:05:11Z",
+		"updated_at": "2026-12-12T02:05:11Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7641972182",
+		"html_url": "https://github.com/Performant-Web/factory/issues/296#issuecomment-7641972182",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/296",
+		"id": 7641972182,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T02:06:17Z",
+		"updated_at": "2026-12-12T02:06:17Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7642035909",
+		"html_url": "https://github.com/Performant-Web/factory/issues/301#issuecomment-7642035909",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/301",
+		"id": 7642035909,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T02:09:47Z",
+		"updated_at": "2026-12-12T02:09:47Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7642246083",
+		"html_url": "https://github.com/Performant-Web/factory/issues/301#issuecomment-7642246083",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/301",
+		"id": 7642246083,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T02:21:17Z",
+		"updated_at": "2026-12-12T02:21:17Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7642272160",
+		"html_url": "https://github.com/Performant-Web/factory/issues/305#issuecomment-7642272160",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/305",
+		"id": 7642272160,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T02:22:44Z",
+		"updated_at": "2026-12-12T02:22:44Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7642278284",
+		"html_url": "https://github.com/Performant-Web/factory/issues/305#issuecomment-7642278284",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/305",
+		"id": 7642278284,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T02:23:05Z",
+		"updated_at": "2026-12-12T02:23:05Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7642346193",
+		"html_url": "https://github.com/Performant-Web/factory/pull/306#issuecomment-7642346193",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/306",
+		"id": 7642346193,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T02:26:54Z",
+		"updated_at": "2026-12-12T02:26:54Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7642353474",
+		"html_url": "https://github.com/Performant-Web/factory/issues/305#issuecomment-7642353474",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/305",
+		"id": 7642353474,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T02:27:19Z",
+		"updated_at": "2026-12-12T02:27:19Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7642366414",
+		"html_url": "https://github.com/Performant-Web/factory/issues/305#issuecomment-7642366414",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/305",
+		"id": 7642366414,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T02:28:06Z",
+		"updated_at": "2026-12-12T02:28:06Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7642440242",
+		"html_url": "https://github.com/Performant-Web/factory/issues/296#issuecomment-7642440242",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/296",
+		"id": 7642440242,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T02:32:16Z",
+		"updated_at": "2026-12-12T02:32:16Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7642637248",
+		"html_url": "https://github.com/Performant-Web/factory/issues/46#issuecomment-7642637248",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/46",
+		"id": 7642637248,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T02:43:49Z",
+		"updated_at": "2026-12-12T02:43:49Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7642651797",
+		"html_url": "https://github.com/Performant-Web/factory/issues/305#issuecomment-7642651797",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/305",
+		"id": 7642651797,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T02:44:38Z",
+		"updated_at": "2026-12-12T02:44:38Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7642676941",
+		"html_url": "https://github.com/Performant-Web/factory/issues/305#issuecomment-7642676941",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/305",
+		"id": 7642676941,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T02:46:02Z",
+		"updated_at": "2026-12-12T02:46:02Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7642834563",
+		"html_url": "https://github.com/Performant-Web/factory/issues/263#issuecomment-7642834563",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/263",
+		"id": 7642834563,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T02:54:53Z",
+		"updated_at": "2026-12-12T02:54:53Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7642841813",
+		"html_url": "https://github.com/Performant-Web/factory/issues/275#issuecomment-7642841813",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/275",
+		"id": 7642841813,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T02:55:20Z",
+		"updated_at": "2026-12-12T02:55:20Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7642921959",
+		"html_url": "https://github.com/Performant-Web/factory/issues/256#issuecomment-7642921959",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/256",
+		"id": 7642921959,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T03:00:00Z",
+		"updated_at": "2026-12-12T03:00:00Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7643002615",
+		"html_url": "https://github.com/Performant-Web/factory/issues/248#issuecomment-7643002615",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/248",
+		"id": 7643002615,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T03:04:26Z",
+		"updated_at": "2026-12-12T03:04:26Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7643067442",
+		"html_url": "https://github.com/Performant-Web/factory/issues/305#issuecomment-7643067442",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/305",
+		"id": 7643067442,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T03:08:00Z",
+		"updated_at": "2026-12-12T03:08:00Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7643073627",
+		"html_url": "https://github.com/Performant-Web/factory/issues/305#issuecomment-7643073627",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/305",
+		"id": 7643073627,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T03:08:19Z",
+		"updated_at": "2026-12-12T03:08:19Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7643154080",
+		"html_url": "https://github.com/Performant-Web/factory/issues/317#issuecomment-7643154080",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/317",
+		"id": 7643154080,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T03:12:37Z",
+		"updated_at": "2026-12-12T03:12:37Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7643190947",
+		"html_url": "https://github.com/Performant-Web/factory/issues/317#issuecomment-7643190947",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/317",
+		"id": 7643190947,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T03:14:45Z",
+		"updated_at": "2026-12-12T03:14:45Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7643199059",
+		"html_url": "https://github.com/Performant-Web/factory/issues/317#issuecomment-7643199059",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/317",
+		"id": 7643199059,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T03:15:13Z",
+		"updated_at": "2026-12-12T03:15:13Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7643225461",
+		"html_url": "https://github.com/Performant-Web/factory/issues/305#issuecomment-7643225461",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/305",
+		"id": 7643225461,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T03:16:46Z",
+		"updated_at": "2026-12-12T03:16:46Z",
+		"body": "**For Mike:** approve the linked PR, or say what to change (ask text removed, private).",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7643225742",
+		"html_url": "https://github.com/Performant-Web/factory/issues/248#issuecomment-7643225742",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/248",
+		"id": 7643225742,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T03:16:47Z",
+		"updated_at": "2026-12-12T03:16:47Z",
+		"body": "**For Mike:** approve the linked PR, or say what to change (ask text removed, private).",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7643226075",
+		"html_url": "https://github.com/Performant-Web/factory/issues/310#issuecomment-7643226075",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/310",
+		"id": 7643226075,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T03:16:48Z",
+		"updated_at": "2026-12-12T03:16:48Z",
+		"body": "**For Mike:** approve the linked PR, or say what to change (ask text removed, private).",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7643274775",
+		"html_url": "https://github.com/Performant-Web/factory/issues/308#issuecomment-7643274775",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/308",
+		"id": 7643274775,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T03:19:46Z",
+		"updated_at": "2026-12-12T03:19:46Z",
+		"body": "**For Mike:** approve the linked PR, or say what to change (ask text removed, private).",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7643275057",
+		"html_url": "https://github.com/Performant-Web/factory/issues/310#issuecomment-7643275057",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/310",
+		"id": 7643275057,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T03:19:47Z",
+		"updated_at": "2026-12-12T03:19:47Z",
+		"body": "IDE: done (text removed, private).",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7643295375",
+		"html_url": "https://github.com/Performant-Web/factory/pull/309#issuecomment-7643295375",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/309",
+		"id": 7643295375,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T03:21:00Z",
+		"updated_at": "2026-12-12T03:21:00Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7643295584",
+		"html_url": "https://github.com/Performant-Web/factory/pull/320#issuecomment-7643295584",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/320",
+		"id": 7643295584,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T03:21:01Z",
+		"updated_at": "2026-12-12T03:21:01Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7643295832",
+		"html_url": "https://github.com/Performant-Web/factory/pull/315#issuecomment-7643295832",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/315",
+		"id": 7643295832,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T03:21:01Z",
+		"updated_at": "2026-12-12T03:21:01Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7643296028",
+		"html_url": "https://github.com/Performant-Web/factory/pull/312#issuecomment-7643296028",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/312",
+		"id": 7643296028,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T03:21:02Z",
+		"updated_at": "2026-12-12T03:21:02Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7643379020",
+		"html_url": "https://github.com/Performant-Web/factory/issues/305#issuecomment-7643379020",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/305",
+		"id": 7643379020,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T03:25:59Z",
+		"updated_at": "2026-12-12T03:25:59Z",
+		"body": "IDE: done (text removed, private).",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7643406102",
+		"html_url": "https://github.com/Performant-Web/factory/issues/305#issuecomment-7643406102",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/305",
+		"id": 7643406102,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T03:27:39Z",
+		"updated_at": "2026-12-12T03:27:39Z",
+		"body": "IDE: done (text removed, private).\n\n**For Mike:** approve the linked PR, or say what to change (ask text removed, private).",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7643562829",
+		"html_url": "https://github.com/Performant-Web/factory/issues/305#issuecomment-7643562829",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/305",
+		"id": 7643562829,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T03:36:47Z",
+		"updated_at": "2026-12-12T03:36:47Z",
+		"body": "IDE: done (text removed, private).",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7643734031",
+		"html_url": "https://github.com/Performant-Web/factory/issues/328#issuecomment-7643734031",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/328",
+		"id": 7643734031,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T03:47:09Z",
+		"updated_at": "2026-12-12T03:47:09Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7643751312",
+		"html_url": "https://github.com/Performant-Web/factory/issues/328#issuecomment-7643751312",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/328",
+		"id": 7643751312,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T03:48:09Z",
+		"updated_at": "2026-12-12T03:48:09Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7643760963",
+		"html_url": "https://github.com/Performant-Web/factory/issues/328#issuecomment-7643760963",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/328",
+		"id": 7643760963,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T03:48:44Z",
+		"updated_at": "2026-12-12T03:48:44Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7643779386",
+		"html_url": "https://github.com/Performant-Web/factory/issues/328#issuecomment-7643779386",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/328",
+		"id": 7643779386,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T03:49:51Z",
+		"updated_at": "2026-12-12T03:49:51Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7643798344",
+		"html_url": "https://github.com/Performant-Web/factory/issues/275#issuecomment-7643798344",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/275",
+		"id": 7643798344,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T03:50:58Z",
+		"updated_at": "2026-12-12T03:50:58Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7644000480",
+		"html_url": "https://github.com/Performant-Web/factory/issues/331#issuecomment-7644000480",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/331",
+		"id": 7644000480,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T04:03:25Z",
+		"updated_at": "2026-12-12T04:03:25Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7644019889",
+		"html_url": "https://github.com/Performant-Web/factory/issues/313#issuecomment-7644019889",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/313",
+		"id": 7644019889,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T04:04:38Z",
+		"updated_at": "2026-12-12T04:04:38Z",
+		"body": "IDE: done (text removed, private).",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7644020664",
+		"html_url": "https://github.com/Performant-Web/factory/issues/328#issuecomment-7644020664",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/328",
+		"id": 7644020664,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T04:04:41Z",
+		"updated_at": "2026-12-12T04:04:41Z",
+		"body": "IDE: done (text removed, private).",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7644020999",
+		"html_url": "https://github.com/Performant-Web/factory/issues/305#issuecomment-7644020999",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/305",
+		"id": 7644020999,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T04:04:42Z",
+		"updated_at": "2026-12-12T04:04:42Z",
+		"body": "IDE: done (text removed, private).",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7644077717",
+		"html_url": "https://github.com/Performant-Web/factory/issues/332#issuecomment-7644077717",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/332",
+		"id": 7644077717,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T04:08:11Z",
+		"updated_at": "2026-12-12T04:08:11Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7644132069",
+		"html_url": "https://github.com/Performant-Web/factory/issues/305#issuecomment-7644132069",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/305",
+		"id": 7644132069,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T04:11:26Z",
+		"updated_at": "2026-12-12T04:11:26Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7644213902",
+		"html_url": "https://github.com/Performant-Web/factory/issues/200#issuecomment-7644213902",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/200",
+		"id": 7644213902,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T04:16:24Z",
+		"updated_at": "2026-12-12T04:16:24Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7644230412",
+		"html_url": "https://github.com/Performant-Web/factory/issues/328#issuecomment-7644230412",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/328",
+		"id": 7644230412,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T04:17:25Z",
+		"updated_at": "2026-12-12T04:17:25Z",
+		"body": "IDE: done (text removed, private).",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7644234518",
+		"html_url": "https://github.com/Performant-Web/factory/pull/323#issuecomment-7644234518",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/323",
+		"id": 7644234518,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T04:17:40Z",
+		"updated_at": "2026-12-12T04:17:40Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7644266676",
+		"html_url": "https://github.com/Performant-Web/factory/pull/323#issuecomment-7644266676",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/323",
+		"id": 7644266676,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T04:19:41Z",
+		"updated_at": "2026-12-12T04:19:41Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7644333080",
+		"html_url": "https://github.com/Performant-Web/factory/issues/333#issuecomment-7644333080",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/333",
+		"id": 7644333080,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T04:23:46Z",
+		"updated_at": "2026-12-12T04:23:46Z",
+		"body": "IDE: done (text removed, private).",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7644333385",
+		"html_url": "https://github.com/Performant-Web/factory/issues/313#issuecomment-7644333385",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/313",
+		"id": 7644333385,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T04:23:47Z",
+		"updated_at": "2026-12-12T04:23:47Z",
+		"body": "IDE: done (text removed, private).\n\n**For Mike:** approve the linked PR, or say what to change (ask text removed, private).",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7644387990",
+		"html_url": "https://github.com/Performant-Web/factory/issues/305#issuecomment-7644387990",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/305",
+		"id": 7644387990,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T04:27:18Z",
+		"updated_at": "2026-12-12T04:27:18Z",
+		"body": "IDE: done (text removed, private).\n\n**For Mike:** approve the linked PR, or say what to change (ask text removed, private).",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7644429895",
+		"html_url": "https://github.com/Performant-Web/factory/issues/328#issuecomment-7644429895",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/328",
+		"id": 7644429895,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T04:29:57Z",
+		"updated_at": "2026-12-12T04:29:57Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7644480771",
+		"html_url": "https://github.com/Performant-Web/factory/issues/328#issuecomment-7644480771",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/328",
+		"id": 7644480771,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T04:33:11Z",
+		"updated_at": "2026-12-12T04:33:11Z",
+		"body": "comment (text removed, private)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	},
+	{
+		"url": "https://api.github.com/repos/Performant-Web/factory/issues/comments/7644504700",
+		"html_url": "https://github.com/Performant-Web/factory/issues/328#issuecomment-7644504700",
+		"issue_url": "https://api.github.com/repos/Performant-Web/factory/issues/328",
+		"id": 7644504700,
+		"user": {
+			"login": "Mike-pw",
+			"type": "User"
+		},
+		"created_at": "2026-12-12T04:34:42Z",
+		"updated_at": "2026-12-12T04:34:42Z",
+		"body": "IDE: done (text removed, private).\n\n(mentions <!-- agent-run --> in prose, without a report)",
+		"author_association": "MEMBER",
+		"pin": null,
+		"minimized": null
+	}
+]

@@ -1,0 +1,32 @@
+{
+	"_": "The daily digest's script gate (factory#328 step 2). What it gathers, where it posts, and the forum feeds it watches.",
+	"home": "Performant-Web/factory",
+	"_issue": "The comment thread Mike reads: one comment per morning.",
+	"issue": "Performant-Web/factory#336",
+	"_usageIssue": "The pinned Actions-usage issue; a new <!-- usage-alert --> comment in the window is reported under Spend.",
+	"usageIssue": "Performant-Web/factory#188",
+	"approvers": [ "Mike-pw" ],
+	"_ideMarker": "The IDE agent posts through Mike's account (#308); a comment of his starting with this is the agent's, not an answer.",
+	"ideMarker": "IDE:",
+	"_askDays": "How far back to look for open **For Mike:** asks (#308).",
+	"askDays": 14,
+	"_trialUntil": "Trial approvals (DECISIONS row 60) are listed until this date.",
+	"trialUntil": "2026-12-23",
+	"_contact": "The website's contact-form health endpoint (website lib/contact-handler.ts): { enabled, brevo }.",
+	"contact": "https://performantweb.com/api/contact",
+	"_feeds": "wordpress.org support feeds (factory#287), public and allowed by its robots.txt. titleMatch: only threads whose title matches, for feeds too broad to take whole.",
+	"feeds": [
+		{ "name": "WP Crontrol", "url": "https://wordpress.org/support/plugin/wp-crontrol/feed/", "ours": false },
+		{ "name": "Action Scheduler", "url": "https://wordpress.org/support/plugin/action-scheduler/feed/", "ours": false },
+		{ "name": "Topic tag: cron", "url": "https://wordpress.org/support/topic-tag/cron/feed/", "ours": true },
+		{ "name": "WooCommerce", "url": "https://wordpress.org/support/plugin/woocommerce/feed/", "ours": false, "titleMatch": "past[- ]due|scheduled action|action scheduler|\\bcron\\b" }
+	],
+	"_feedUserAgent": "Sent with every feed and topic request, 2 s apart.",
+	"feedUserAgent": "performant-digest/1.0 (+https://performantweb.com)",
+	"_maxDrafts": "How many threads the model drafts a reply for, the clearest cron questions first.",
+	"maxDrafts": 2,
+	"_aliases": "How STATUS.md names other repos' numbers: `ci#2`, `cm#118`. A bare #n is the factory.",
+	"aliases": { "ci": "Performant-Web/ci", "cm": "Performant-Web/performant-cron-manager", "website": "Performant-Web/website", "factory": "Performant-Web/factory" },
+	"_skipWorkflows": "Runs on main from these workflows are not failures of main.",
+	"skipWorkflows": [ "risk-gate", "risk-gate-labels" ]
+}
