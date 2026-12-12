@@ -1,0 +1,186 @@
+name: planner
+
+# The planner (factory#328 step 2; DECISIONS rows 78, 81): keeps each plugin's
+# `ready` queue at its depth so the developer never idles. Daily, here in the
+# public ci repo (free minutes), acting on the plugin repos through the agent
+# app. Nothing private is checked out but factory/prompts and the agent's
+# runner scripts, read-only.
+#
+# Two jobs, so the model runs only when there is judgement to do:
+#   gate : a script (ops/planner-gate.mjs) counts every queue against its depth
+#          (ops/planner.rules.json) and applies Mike's plain "yes" on proposed
+#          issues itself. No work → the job ends here; no model, no cost.
+#   plan : Opus with factory/prompts/planner.md and the gate's facts: drafts the
+#          missing issues from ROADMAP order and folds Mike's other answers
+#          into the Decisions blocks. Bash is for gh only; the plugin repos
+#          are clones it reads. Its run report goes on the log issue
+#          (rules.log) in the <!-- agent-run --> form the digest reads.
+
+on:
+  schedule:
+    - cron: "53 11 * * *" # 06:53 Toronto in winter (07:53 in summer)
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: planner
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      work: ${{ steps.gate.outputs.work }}
+      repos: ${{ steps.gate.outputs.repos }}
+      count: ${{ steps.gate.outputs.count }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: ops
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      # Issues on the queue repos: read, and write only for the label flip a
+      # plain "yes" from Mike asks for. The list matches planner.rules.json
+      # (planner-gate.test.mjs checks).
+      - id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.AGENT_APP_ID }}
+          private-key: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: performant-cron-manager
+          permission-issues: write
+
+      - id: gate
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          FACTS: ${{ runner.temp }}/facts
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node ops/planner-gate.mjs
+
+      - if: steps.gate.outputs.work == 'true'
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: facts
+          path: ${{ runner.temp }}/facts.*
+          retention-days: 1
+
+  plan:
+    needs: gate
+    if: needs.gate.outputs.work == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions: {}
+    env:
+      AGENT_MODEL: claude-opus-5-5
+      LOG_ISSUE: Performant-Web/factory#334
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          name: facts
+          path: facts
+
+      # The factory's rules, the prompt and the agent runner, read-only.
+      - id: factory
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.AGENT_APP_ID }}
+          private-key: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: factory
+          permission-contents: read
+          permission-issues: write
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.repository_owner }}/factory
+          token: ${{ steps.factory.outputs.token }}
+          path: _factory
+          persist-credentials: false
+          sparse-checkout: |
+            .github/agent
+            .github/scripts/agent-report.mjs
+            prompts
+            PRINCIPLES.md
+            AGENTS.md
+            RISK.md
+            DECISIONS.md
+            STANDARDS.md
+            QUALITY.md
+
+      # The model's GitHub token: issues on the queue repos only. Never
+      # contents: it writes issues and labels, nothing else.
+      - id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.AGENT_APP_ID }}
+          private-key: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: performant-cron-manager
+          permission-issues: write
+
+      # The queue repos that need work, public, read-only clones (ROADMAP,
+      # SPEC, src/ for the "files expected" line).
+      - name: Clone the queue repos
+        env:
+          REPOS: ${{ needs.gate.outputs.repos }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          mkdir -p repos
+          IFS=, read -ra list <<< "$REPOS"
+          for r in "${list[@]}"; do
+            [ -n "$r" ] || continue
+            git clone -q --depth 1 "https://github.com/$OWNER/$r" "repos/$r"
+          done
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Install Claude Code
+        run: _factory/.github/agent/setup.sh
+
+      - name: Plan
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          set -euo pipefail
+          sudo _factory/.github/agent/egress.sh "$$"
+          {
+            cat _factory/prompts/planner.md
+            printf '\n'
+            cat facts/facts.md
+            printf -- '- The factory'"'"'s rules are in _factory/ (read-only). Your gh token writes issues and labels on the repos above and nothing else.\n'
+          } > "$RUNNER_TEMP/prompt.md"
+          mkdir -p artifacts
+          _factory/.github/agent/run.sh "$RUNNER_TEMP/prompt.md" 60 "Bash,Read,Grep,Glob" artifacts/transcript.jsonl
+          jq -r 'select(.type=="result") | "\(.subtype): \(.num_turns) turns, \(.duration_ms / 60000 | floor) min"' artifacts/transcript.jsonl
+
+      # The run report (the <!-- agent-run --> comment the digest reads) with
+      # the model's closing summary, on the log issue.
+      - name: Run report
+        if: always()
+        env:
+          GH_TOKEN: ${{ steps.factory.outputs.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TARGET: planner
+        run: |
+          set -euo pipefail
+          [ -f /opt/agent-post/agent-report.mjs ] && [ -f artifacts/transcript.jsonl ] || exit 0
+          {
+            node /opt/agent-post/agent-report.mjs artifacts/transcript.jsonl "$RUN_URL"
+            printf '\n**Planner:**\n\n'
+            jq -rs 'map(select(.type == "result")) | last | .result // "(no closing summary)"' artifacts/transcript.jsonl
+          } > "$RUNNER_TEMP/run-report.md"
+          cat "$RUNNER_TEMP/run-report.md" >> "$GITHUB_STEP_SUMMARY"
+          gh issue comment "${LOG_ISSUE#*#}" -R "${LOG_ISSUE%#*}" --body-file "$RUNNER_TEMP/run-report.md"

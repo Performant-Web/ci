@@ -1,0 +1,187 @@
+// Tests for the planner's script gate (factory#328): the queue count, Mike's
+// answers, the decision to run the model or not, and one whole pass over the
+// recorded cm issues (ops/fixtures/cm-open-issues.json, 2026-12-12). Also the
+// contract planner.yml keeps. Run: node --test ops
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+
+import { answerOf, collectRepo, decide, factsMarkdown, proposedAt, queueState, RULES, run } from './planner-gate.mjs';
+
+const fixture = ( name ) => JSON.parse( readFileSync( new URL( `./fixtures/${ name }.json`, import.meta.url ), 'utf8' ) );
+const CM = 'Performant-Web/performant-cron-manager';
+const ISSUES = fixture( 'cm-open-issues' );
+const label = ( ...names ) => names.map( ( name ) => ( { name } ) );
+const comment = ( login, body, created_at = '2026-12-12T01:00:00Z' ) => ( { user: { login }, body, created_at } );
+
+test( 'rules: one queue per repo with a depth, approvers, the yes words, the log issue', () => {
+	assert.ok( Object.keys( RULES.queues ).length >= 1 );
+	for ( const [ repo, q ] of Object.entries( RULES.queues ) ) {
+		assert.match( repo, /^Performant-Web\/[a-z0-9-]+$/ );
+		assert.ok( Number.isInteger( q.depth ) && q.depth > 0, repo );
+	}
+	assert.deepEqual( RULES.approvers, [ 'Mike-pw' ] );
+	assert.ok( RULES.yes.includes( 'yes' ) );
+	assert.match( RULES.log, /^Performant-Web\/factory#\d+$/ );
+} );
+
+test( 'the recorded cm queue: 3 unclaimed ready, 2 claimed, none proposed, needs 7', () => {
+	const s = queueState( { repo: CM, depth: 10, issues: ISSUES, answers: {} } );
+	assert.equal( s.ready, 3, '#51, #34, #6' );
+	assert.equal( s.claimed, 2, '#7, #3' );
+	assert.equal( s.proposed, 0 );
+	assert.equal( s.need, 7 );
+	assert.deepEqual( s.flips, [] );
+	assert.deepEqual( s.fold, [] );
+	assert.ok( ISSUES.some( ( i ) => i.pull_request ), 'the issues endpoint lists PRs too; they are skipped' );
+	const withPr = [ ...ISSUES, { number: 999, state: 'open', labels: label( 'ready' ), pull_request: { url: 'x' } } ];
+	assert.equal( queueState( { repo: CM, depth: 10, issues: withPr, answers: {} } ).ready, 3, 'a PR labelled ready is not an issue' );
+} );
+
+test( 'answerOf: Mike\'s latest comment since the issue was proposed; a bare yes flips, anything else folds, nobody else counts', () => {
+	assert.equal( answerOf( [ comment( 'Mike-pw', 'Yes.' ) ] ), 'yes' );
+	assert.equal( answerOf( [ comment( 'Mike-pw', '  go ahead! ' ) ] ), 'yes' );
+	assert.equal( answerOf( [ comment( 'Mike-pw', 'yes, but keep the old route too' ) ] ), 'fold' );
+	assert.equal( answerOf( [ comment( 'Mike-pw', 'No: use options, not a table.' ) ] ), 'fold' );
+	assert.equal( answerOf( [ comment( 'performant-agent[bot]', 'yes' ) ] ), null, 'an agent cannot answer for Mike' );
+	assert.equal( answerOf( [ comment( 'someone', 'yes' ) ] ), null );
+	assert.equal( answerOf( [] ), null );
+	assert.equal( answerOf( [ comment( 'Mike-pw', 'yes', '2026-12-10T00:00:00Z' ) ], { since: '2026-12-11T00:00:00Z' } ), null, 'an answer to an earlier draft does not carry over' );
+	assert.equal( answerOf( [ comment( 'Mike-pw', 'no', '2026-12-12T01:00:00Z' ), comment( 'Mike-pw', 'yes', '2026-12-12T02:00:00Z' ) ] ), 'yes', 'the latest decides' );
+	assert.equal( answerOf( [ comment( 'Mike-pw', 'yes', '2026-12-12T01:00:00Z' ), comment( 'Mike-pw', 'wait', '2026-12-12T02:00:00Z' ) ] ), 'fold' );
+} );
+
+test( 'proposedAt: the newest proposed label, else the issue\'s creation', () => {
+	const issue = { created_at: '2026-12-01T00:00:00Z' };
+	assert.equal( proposedAt( issue, [] ), '2026-12-01T00:00:00Z' );
+	const ev = ( at ) => ( { event: 'labeled', label: { name: 'proposed' }, created_at: at } );
+	assert.equal( proposedAt( issue, [ ev( '2026-12-05T00:00:00Z' ), { event: 'labeled', label: { name: 'ready' }, created_at: '2026-12-09T00:00:00Z' }, ev( '2026-12-10T00:00:00Z' ) ] ), '2026-12-10T00:00:00Z' );
+} );
+
+test( 'decide: a full queue with nothing to fold means no model run', () => {
+	const full = queueState( { repo: CM, depth: 3, issues: ISSUES, answers: {} } );
+	assert.equal( full.need, 0 );
+	assert.deepEqual( decide( [ full ] ), { work: false, reasons: [] } );
+	const d = decide( [ queueState( { repo: CM, depth: 10, issues: ISSUES, answers: {} } ) ] );
+	assert.equal( d.work, true );
+	assert.deepEqual( d.reasons, [ `${ CM }: 3 ready of 10, needs 7` ] );
+} );
+
+// The recorded issues with #37 (needs-human, triage) re-labelled as a proposed
+// draft: once with a plain yes from Mike, once with a real answer.
+const proposed37 = ( ...extra ) => ISSUES.map( ( i ) => ( i.number === 37 ? { ...i, labels: label( 'proposed', 'needs-human', ...extra ) } : i ) );
+
+test( 'a yes counts toward the depth and flips; a real answer folds and does not count yet', () => {
+	const yes = queueState( { repo: CM, depth: 4, issues: proposed37(), answers: { 37: 'yes' } } );
+	assert.deepEqual( yes.flips, [ 37 ] );
+	assert.equal( yes.need, 0, '3 ready + 1 flipped = 4' );
+	assert.equal( yes.waiting, 0 );
+	assert.deepEqual( decide( [ yes ] ), { work: false, reasons: [] }, 'the gate did the whole job itself' );
+	const fold = queueState( { repo: CM, depth: 4, issues: proposed37(), answers: { 37: 'fold' } } );
+	assert.deepEqual( fold.fold, [ 37 ] );
+	assert.equal( fold.need, 1 );
+	assert.deepEqual( decide( [ fold ] ).reasons, [ `${ CM }: 3 ready of 4, needs 1`, `${ CM }: answers to fold on #37` ] );
+	const silent = queueState( { repo: CM, depth: 3, issues: proposed37(), answers: {} } );
+	assert.equal( silent.waiting, 1 );
+	assert.equal( decide( [ silent ] ).work, false, 'a proposed issue waiting for Mike is not work for the model' );
+} );
+
+test( 'the facts the model reads name the repo, the counts, the issues to fold and how many to draft', () => {
+	const md = factsMarkdown( [ queueState( { repo: CM, depth: 10, issues: proposed37(), answers: { 37: 'fold' } } ) ], new Date( '2026-12-12T11:53:00Z' ) );
+	assert.match( md, /^## This run \(planner\.yml, 2026-12-12\)/ );
+	assert.match( md, /3 unclaimed `ready` \(2 claimed\), 1 `proposed` \(0 still waiting for Mike\)\. Depth 10\./ );
+	assert.match( md, /\*\*Answers to fold\*\*.*issues\/37/ );
+	assert.match( md, /\*\*Draft 7 new issue\(s\)\*\* from ROADMAP order\. The repo is checked out read-only in repos\/performant-cron-manager\// );
+	const full = factsMarkdown( [ queueState( { repo: CM, depth: 3, issues: ISSUES, answers: {} } ) ] );
+	assert.match( full, /The queue is full: draft nothing here\./ );
+} );
+
+// A fake api over the fixtures, recording writes.
+function fakeApi( issues, { comments = {}, events = {} } = {}, log = [] ) {
+	return async ( path, { method = 'GET', body } = {} ) => {
+		log.push( { method, path, body } );
+		if ( method !== 'GET' ) {
+			return {};
+		}
+		if ( /\/issues\?state=open/.test( path ) ) {
+			return issues;
+		}
+		const m = path.match( /\/issues\/(\d+)\/(events|comments)/ );
+		if ( m ) {
+			return ( m[ 2 ] === 'events' ? events : comments )[ m[ 1 ] ] || [];
+		}
+		throw new Error( `no fixture for ${ path }` );
+	};
+}
+
+test( 'collectRepo on the recorded cm: no proposed issue, so no comment is read; needs 7', async () => {
+	const log = [];
+	const s = await collectRepo( { api: fakeApi( ISSUES, {}, log ), repo: CM, depth: 10 } );
+	assert.equal( s.need, 7 );
+	assert.equal( log.length, 1, 'one request: the issues page' );
+} );
+
+test( 'run: a yes is applied (labels and one comment), a fold is left to the model, outputs say so', async () => {
+	const log = [];
+	const comments = { 37: [ comment( 'Mike-pw', 'Yes' ) ] };
+	const api = fakeApi( proposed37(), { comments }, log );
+	const r = await run( { api, rules: { ...RULES, queues: { [ CM ]: { depth: 4 } } }, runUrl: 'https://x/run/1' } );
+	assert.equal( r.work, false );
+	const writes = log.filter( ( l ) => l.method !== 'GET' );
+	assert.deepEqual( writes.map( ( w ) => `${ w.method } ${ w.path.replace( `repos/${ CM }/issues/37/`, '' ) }` ), [ 'DELETE labels/proposed', 'DELETE labels/needs-human', 'POST labels', 'POST comments' ] );
+	assert.deepEqual( writes[ 2 ].body, { labels: [ 'ready' ] } );
+	assert.match( writes[ 3 ].body.body, /^Planner gate: Mike said yes.*https:\/\/x\/run\/1$/ );
+
+	const log2 = [];
+	const r2 = await run( { api: fakeApi( proposed37(), { comments: { 37: [ comment( 'Mike-pw', 'Yes, but the table name is wrong' ) ] } }, log2 ), rules: { ...RULES, queues: { [ CM ]: { depth: 4 } } } } );
+	assert.equal( r2.work, true );
+	assert.deepEqual( r2.states[ 0 ].fold, [ 37 ] );
+	assert.equal( log2.filter( ( l ) => l.method !== 'GET' ).length, 0, 'the gate changes nothing the model must judge' );
+} );
+
+test( 'an answer from before the issue was (re)proposed is ignored', async () => {
+	const comments = { 37: [ comment( 'Mike-pw', 'yes', '2026-12-10T00:00:00Z' ) ] };
+	const events = { 37: [ { event: 'labeled', label: { name: 'proposed' }, created_at: '2026-12-11T00:00:00Z' } ] };
+	const s = await collectRepo( { api: fakeApi( proposed37(), { comments, events } ), repo: CM, depth: 10 } );
+	assert.deepEqual( s.flips, [] );
+	assert.equal( s.waiting, 1 );
+} );
+
+// planner.yml: schedule and dispatch only, the gate before the model, the
+// token's repos equal to the rules' queues, read-only checkouts, no secret in the gate.
+const yml = readFileSync( new URL( '../.github/workflows/planner.yml', import.meta.url ), 'utf8' );
+const job = ( id ) => {
+	const at = yml.indexOf( `\n  ${ id }:\n` );
+	assert.ok( at >= 0, `a job ${ id }` );
+	const rest = yml.slice( at + 1 );
+	const next = rest.slice( 1 ).search( /\n {2}[A-Za-z0-9_-]+:\n/ );
+	return next < 0 ? rest : rest.slice( 0, next + 2 );
+};
+
+test( 'planner.yml: schedule + dispatch only, gate first, the model only when the gate found work', () => {
+	const on = yml.slice( yml.search( /^on:$/m ), yml.search( /^permissions:/m ) );
+	assert.match( on, /^ {2}schedule:$/m );
+	assert.match( on, /^ {2}workflow_dispatch:$/m );
+	assert.doesNotMatch( on, /pull_request|workflow_run|issue_comment|issues:|push:/ );
+	assert.match( yml, /^permissions: \{\}$/m );
+	const gate = job( 'gate' );
+	assert.match( gate, /run: node ops\/planner-gate\.mjs/ );
+	assert.doesNotMatch( gate, /CLAUDE_CODE_OAUTH_TOKEN|run\.sh|setup\.sh/, 'no model in the gate' );
+	const plan = job( 'plan' );
+	assert.match( plan, /^ {4}needs: gate$/m );
+	assert.match( plan, /^ {4}if: needs\.gate\.outputs\.work == 'true'$/m );
+	assert.match( plan, /AGENT_MODEL: claude-opus-5-5/ );
+	assert.match( plan, /run\.sh "\$RUNNER_TEMP\/prompt\.md" \d+ "Bash,Read,Grep,Glob" / );
+	assert.match( plan, /egress\.sh "\$\$"/ );
+	assert.match( plan, /cat _factory\/prompts\/planner\.md/ );
+} );
+
+test( 'planner.yml: the tokens name exactly the rules\' queue repos, and the model never gets contents: write', () => {
+	const want = Object.keys( RULES.queues ).map( ( r ) => r.split( '/' )[ 1 ] ).sort().join( ',' );
+	const lists = [ ...yml.matchAll( /^ {10}repositories: ([a-z0-9,-]+)$/gm ) ].map( ( m ) => m[ 1 ] ).filter( ( l ) => l !== 'factory' );
+	assert.ok( lists.length >= 2, 'the gate and the plan job each mint a token for the queue repos' );
+	for ( const l of lists ) {
+		assert.equal( l.split( ',' ).sort().join( ',' ), want );
+	}
+	assert.doesNotMatch( yml, /permission-contents: write|permission-workflows|permission-actions: write/ );
+} );
