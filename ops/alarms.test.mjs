@@ -77,6 +77,8 @@ test( 'rule 3: a keep-list merge without Mike fires; his label, a revert, Depend
 	assert.equal( evaluateGuardrail( { repo: REPO, prs: [ pr( { author: 'dependabot[bot]', files: [ 'package.json', 'package-lock.json' ] } ) ] }, NOW ), null, 'Dependabot, manifests only (rows 65, 85)' );
 	assert.ok( evaluateGuardrail( { repo: REPO, prs: [ pr( { author: 'dependabot[bot]', files: [ 'package.json', '.github/workflows/ci.yml' ] } ) ] }, NOW ), 'Dependabot touching a workflow is not exempt' );
 	assert.equal( evaluateGuardrail( { repo: REPO, prs: [ pr() ] }, NOW ), null, 'plain code' );
+	assert.equal( evaluateGuardrail( { repo: REPO, prs: [ pr( { author: 'Mike-pw', files: [ '.github/dependabot.yml' ] } ) ] }, NOW ), null, 'Mike\'s own PR needs no label (factory#333)' );
+	assert.ok( evaluateGuardrail( { repo: REPO, prs: [ pr( { author: 'performant-agent[bot]', files: [ '.github/dependabot.yml' ], events: [ labeled( 'mike-approved', 'Mike-pw' ), labeled( 'mike-approved', 'performant-agent[bot]', h( 1 ) ) ] } ) ] }, NOW ), 'but an agent PR still needs it' );
 	assert.equal( evaluateGuardrail( { repo: REPO, prs: [] }, NOW ), null );
 } );
 
@@ -170,7 +172,8 @@ function fixtureApi( routes, log = [] ) {
 // by hand, no release workflow, and two merged PRs added to the window: #112
 // (developer.yml, mike-approved by Mike-pw) and #113 (a test file).
 const CM = 'repos/Performant-Web/performant-cron-manager';
-const merged112 = { number: 112, title: 'developer.yml: the developer agent runs here', html_url: 'https://github.com/Performant-Web/performant-cron-manager/pull/112', merged_at: '2026-12-12T02:40:00Z', user: { login: 'Mike-pw' } };
+// Recorded as Mike's PR; replayed as the agent's so the keep-list rule looks at the label rather than the author.
+const merged112 = { number: 112, title: 'developer.yml: the developer agent runs here', html_url: 'https://github.com/Performant-Web/performant-cron-manager/pull/112', merged_at: '2026-12-12T02:40:00Z', user: { login: 'performant-agent[bot]' } };
 const merged113 = { number: 113, title: 'F6: SPEC §10 timing test', html_url: 'https://github.com/Performant-Web/performant-cron-manager/pull/113', merged_at: '2026-12-12T02:53:00Z', user: { login: 'performant-agent[bot]' } };
 const cmRoutes = ( over = [] ) => [
 	...over,
@@ -215,7 +218,7 @@ test( 'fixtures: the same cm with #112 unapproved, main red for hours and a crit
 	const r = await collectRepo( { api, sec, repo: 'Performant-Web/performant-cron-manager', now: T0 } );
 	assert.deepEqual( r.found.map( ( a ) => a.rule ).sort(), [ 'guardrail', 'main-red', 'security' ] );
 	assert.match( r.found.find( ( a ) => a.rule === 'main-red' ).body, /\*\*dev-check\*\*: failure/ );
-	assert.match( r.found.find( ( a ) => a.rule === 'guardrail' ).body, /pull\/112 by Mike-pw: \.github\/workflows\/developer\.yml; mike-approved was added by 'performant-agent\[bot\]'/ );
+	assert.match( r.found.find( ( a ) => a.rule === 'guardrail' ).body, /pull\/112 by performant-agent\[bot\]: \.github\/workflows\/developer\.yml; mike-approved was added by 'performant-agent\[bot\]'/ );
 	assert.equal( r.securityAccess, true, 'a 403 on code scanning alone still counts as access' );
 	const noSec = fixtureApi( [ [ /secret-scanning/, { status: '403' } ] ] );
 	const r2 = await collectRepo( { api, sec: noSec, repo: 'Performant-Web/performant-cron-manager', now: T0 } );

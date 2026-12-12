@@ -102,6 +102,10 @@ export function evaluateGuardrail( { repo, prs, reverts = [] }, now, cfg = RULES
 		if ( pr.author === 'dependabot[bot]' && pr.files.every( ( f ) => cfg.manifests.includes( f.split( '/' ).pop() ) ) ) {
 			continue;
 		}
+		// Mike's own PR is Mike's decision: the label would only repeat it (factory#333).
+		if ( approvers.includes( pr.author ) ) {
+			continue;
+		}
 		const adds = pr.events.filter( ( e ) => e.event === 'labeled' && e.label?.name === 'mike-approved' );
 		const last = adds[ adds.length - 1 ];
 		if ( last && approvers.includes( last.actor?.login ) ) {
