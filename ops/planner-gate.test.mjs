@@ -45,6 +45,13 @@ test( 'answerOf: Mike\'s latest comment since the issue was proposed; a bare yes
 	assert.equal( answerOf( [ comment( 'Mike-pw', 'No: use options, not a table.' ) ] ), 'fold' );
 	assert.equal( answerOf( [ comment( 'performant-agent[bot]', 'yes' ) ] ), null, 'an agent cannot answer for Mike' );
 	assert.equal( answerOf( [ comment( 'someone', 'yes' ) ] ), null );
+	// The IDE agent posts from Mike's account (#308): its marked comments are never an answer,
+	// and never hide the real one before them. The planning chat's delegated answer counts (row 89).
+	assert.equal( answerOf( [ comment( 'Mike-pw', 'IDE: yes' ) ] ), null, 'an IDE comment is not an answer' );
+	assert.equal( answerOf( [ comment( 'Mike-pw', '  IDE: **status** on this issue' ) ] ), null );
+	assert.equal( answerOf( [ comment( 'Mike-pw', 'yes' ), comment( 'Mike-pw', 'IDE: noted, the PR follows' ) ] ), 'yes', 'the answer before an IDE comment still counts' );
+	assert.equal( answerOf( [ comment( 'Mike-pw', 'Decided by the planning chat on Mike\'s delegation: use options, not a table.' ) ] ), 'fold' );
+	assert.equal( RULES.ideMarker, 'IDE:' );
 	assert.equal( answerOf( [] ), null );
 	assert.equal( answerOf( [ comment( 'Mike-pw', 'yes', '2026-12-10T00:00:00Z' ) ], { since: '2026-12-11T00:00:00Z' } ), null, 'an answer to an earlier draft does not carry over' );
 	assert.equal( answerOf( [ comment( 'Mike-pw', 'no', '2026-12-12T01:00:00Z' ), comment( 'Mike-pw', 'yes', '2026-12-12T02:00:00Z' ) ] ), 'yes', 'the latest decides' );
