@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { parseModel } from './digest-compose.mjs';
-import { agentRuns, collect, contactHealth, decide, digestMarkdown, factsMarkdown, failedRuns, forMikeAsks, forumItems, mergedSince, refsOf, RULES, statusUpdate, topicText, toronto, trialApprovals, usageAlert, waiting, windowHours } from './digest-gate.mjs';
+import { agentRuns, collect, contactHealth, decide, digestMarkdown, factsMarkdown, failedRuns, firstLine, forMikeAsks, forumItems, isSlot, mergedSince, previewOf, refsOf, RULES, sitemapUpdates, statusUpdate, topicText, toronto, trialApprovals, usageAlert, waiting, windowHours } from './digest-gate.mjs';
 
 const fx = ( name ) => JSON.parse( readFileSync( new URL( `./fixtures/${ name }.json`, import.meta.url ), 'utf8' ) );
 const text = ( name ) => readFileSync( new URL( `./fixtures/${ name }`, import.meta.url ), 'utf8' );
@@ -174,7 +174,7 @@ const fakeFetch = ( map ) => async ( url ) => {
 	}
 	throw new Error( `404 ${ url }` );
 };
-const FEEDS = Object.fromEntries( RULES.feeds.map( ( f ) => [ f.url, f.name === 'Topic tag: cron' ? text( 'feed-topic-tag-cron.xml' ) : f.name === 'WooCommerce' ? text( 'feed-woocommerce.xml' ) : '<rss><channel></channel></rss>' ] ) );
+const FEEDS = { ...Object.fromEntries( RULES.feeds.map( ( f ) => [ f.url, f.name === 'Topic tag: cron' ? text( 'feed-topic-tag-cron.xml' ) : f.name === 'WooCommerce' ? text( 'feed-woocommerce.xml' ) : '<rss><channel></channel></rss>' ] ) ), [ RULES.sitemap ]: text( 'sitemap.xml' ) };
 
 test( 'collect over the recording: the facts Mike would have read on the morning of 12-12, and no model needed for the forum, but yes for what waits', async () => {
 	const api = fakeApi();
@@ -196,7 +196,13 @@ test( 'collect over the recording: the facts Mike would have read on the morning
 	assert.doesNotMatch( d.reasons.join( ' ' ), /forum/ );
 	const md = digestMarkdown( f );
 	assert.match( md, /^\*\*Daily digest, 2026-12-11\*\* \(24 h\)/ );
+	assert.match( md, /\*\*Alarms:\*\*\n- \[factory#333\]/, 'alarms come first' );
 	assert.match( md, /\*\*Needs you:\*\*\n- \[factory#3(24|35)\]/ );
+	assert.ok( md.indexOf( '**Alarms:**' ) < md.indexOf( '**Needs you:**' ) && md.indexOf( '**Needs you:**' ) < md.indexOf( '**Shipped:**' ) && md.indexOf( '**Shipped:**' ) < md.indexOf( '**Broken:**' ) && md.indexOf( '**Broken:**' ) < md.indexOf( '**Spend:**' ), 'Mike\'s order' );
+	assert.match( md, /\*\*Request indexing\*\* \(paste into Search Console → URL inspection\):\n- https:\/\/performantweb\.com\// );
+	assert.deepEqual( f.indexing.map( ( u ) => u.lastmod ).filter( ( d ) => d < '2026-12-10' ), [], 'only lastmod on or after the window\'s Toronto date' );
+	assert.deepEqual( f.previews, [], 'no website PR in the recording' );
+	assert.doesNotMatch( md, /\*\*Content to preview:\*\*/ );
 	assert.match( md, /\*\*Shipped:\*\*\n- \[factory#/ );
 	assert.match( md, /\*\*Broken:\*\*\n- factory: agent-selftest failed on main \(\[run\]\(https:\/\/github\.com\/Performant-Web\/factory\/actions\/runs\/\d+\)\)/ );
 	assert.match( md, /<!-- digest date=2026-12-11 -->$/ );
@@ -216,7 +222,7 @@ test( 'collect: a quiet morning posts itself; a feed failure is reported, not fa
 	} );
 	const quiet = await collect( { api: quietApi, fetchText: fakeFetch( { ...FEEDS, [ RULES.contact ]: JSON.stringify( fx( 'contact' ) ) } ), now: NOW } );
 	assert.deepEqual( decide( quiet ), { work: false, reasons: [] } );
-	assert.match( digestMarkdown( quiet ), /\*\*Needs you:\*\*\n- Nothing needs you today\./ );
+	assert.match( digestMarkdown( quiet ), /\*\*Alarms:\*\*\n- none open\n\n\*\*Needs you:\*\*\n- Nothing needs you today\./ );
 
 	// A thread in the window (the clock moved to 12-10), a broken feed, a topic page.
 	const topicDir = new URL( './fixtures/', import.meta.url ).pathname + '../../' + 'node_modules/.tmp-digest-topics';
@@ -232,8 +238,8 @@ test( 'collect: a quiet morning posts itself; a feed failure is reported, not fa
 	assert.deepEqual( decide( f ), { work: true, reasons: [ '1 new forum thread(s)' ] } );
 	assert.match( factsMarkdown( f ), /Forum threads \(1\); draft for at most 2/ );
 	const md = digestMarkdown( f, { summary: 'Nothing needs you.\nOne new cron thread.\n', drafts: [ { link, reply: 'Hi,\nCheck WP_CRON.' } ] } );
-	assert.match( md, /\*\*Daily digest, 2026-12-10\*\* \(24 h\)\n\nNothing needs you\.\nOne new cron thread\.\n\n\*\*Needs you:\*\*/ );
-	assert.match( md, /\*\*Forum:\*\*\n- \[Handover webhook[^\]]*\]\(https:\/\/wordpress\.org\/support\/topic\/handover[^)]*\) \(Topic tag: cron\)\n\n {2}> Hi,\n {2}> Check WP_CRON\./ );
+	assert.match( md, /\*\*Daily digest, 2026-12-10\*\* \(24 h\)\n\nNothing needs you\.\nOne new cron thread\.\n\n\*\*Alarms:\*\*\n- none open\n\n\*\*Needs you:\*\*/ );
+	assert.match( md, /\*\*Forum replies to post:\*\*\n- \[Handover webhook[^\]]*\]\(https:\/\/wordpress\.org\/support\/topic\/handover[^)]*\) \(Topic tag: cron\)\n\n {2}> Hi,\n {2}> Check WP_CRON\./ );
 	assert.match( md, /\*\*Could not read:\*\* feed WP Crontrol: 503/ );
 } );
 
@@ -264,7 +270,9 @@ test( 'digest.yml: the gate first and alone on a quiet day; the model reads only
 	const gather = job( 'gather' );
 	assert.match( gather, /run: node ops\/digest-gate\.mjs/ );
 	assert.doesNotMatch( gather, /CLAUDE_CODE_OAUTH_TOKEN|run\.sh|setup\.sh/ );
-	assert.match( gather, /if: steps\.gate\.outputs\.work != 'true'\n\s+name: Post the digest \(no model needed\)/ );
+	assert.match( gather, /if: steps\.gate\.outputs\.slot == 'true' && steps\.gate\.outputs\.work != 'true'\n\s+name: Post the digest \(no model needed\)/ );
+	assert.match( gather, /if: steps\.gate\.outputs\.slot == 'true'\n\s+name: Refresh STATUS\.md/, 'the DST twin touches nothing' );
+	assert.deepEqual( [ ...on.matchAll( /cron: "([^"]+)"/g ) ].map( ( m ) => m[ 1 ] ).sort(), [ '38 12 * * *', '38 13 * * *' ], '08:38 Toronto in both DST states' );
 	const draft = job( 'draft' );
 	assert.match( draft, /^ {4}if: needs\.gather\.outputs\.work == 'true'$/m );
 	assert.match( draft, /AGENT_MODEL: claude-sonnet-5-5/ );
@@ -279,4 +287,45 @@ test( 'digest.yml: the gate first and alone on a quiet day; the model reads only
 		assert.match( j, /repositories: factory/ );
 	}
 	assert.equal( ( yml.match( /zizmor: ignore\[github-app\]/g ) || [] ).length, 1, 'one org-wide token, read-only, with its reason' );
+} );
+
+test( 'the 08:38 Toronto slot: 13:38 UTC in winter, 12:38 in summer; the twin cron does nothing; the recording time is not a slot', () => {
+	assert.equal( isSlot( Date.parse( '2026-12-12T13:38:00Z' ) ), true );
+	assert.equal( isSlot( Date.parse( '2026-12-12T12:38:00Z' ) ), false );
+	assert.equal( isSlot( Date.parse( '2026-07-14T12:38:00Z' ) ), true );
+	assert.equal( isSlot( Date.parse( '2026-07-14T13:38:00Z' ) ), false );
+	assert.equal( isSlot( NOW ), false );
+} );
+
+test( 'content to preview: the Cloudflare bot\'s Preview link and the PR body\'s first line', async () => {
+	const comments = fx( 'website-pr-comments' );
+	assert.equal( previewOf( comments ), 'https://ccf52b0b-performant-website.example.workers.dev' );
+	assert.equal( previewOf( [ comments[ 1 ] ] ), null, 'a person\'s comment is never a preview' );
+	assert.equal( previewOf( [ { user: { login: 'someone' }, body: comments[ 0 ].body } ] ), null, 'only the Cloudflare bot' );
+	assert.equal( firstLine( '<!-- note -->\n\n## What\n\nThe screenshots in [/guides/x](https://performantweb.com/guides/x) looked **fuzzy**.\n\nMore.' ), 'The screenshots in /guides/x looked fuzzy.' );
+	assert.equal( firstLine( 'x'.repeat( 200 ) ).length, 140 );
+	assert.equal( firstLine( null ), '' );
+	const pr = { number: 106, state: 'open', draft: false, title: 'Past-due guide: retina screenshots', html_url: 'https://github.com/Performant-Web/website/pull/106', body: 'The screenshots looked fuzzy on retina screens.\n\n## What changed', labels: [] };
+	const api = fakeApi( {
+		'^repos/Performant-Web/website/pulls\\?state=open': [ pr, { ...pr, number: 107, draft: true } ],
+		'^repos/Performant-Web/website/issues/106/comments': comments,
+		'^repos/Performant-Web/website/issues/107/comments': comments,
+	} );
+	const f = await collect( { api, fetchText: fakeFetch( { ...FEEDS, [ RULES.contact ]: JSON.stringify( fx( 'contact' ) ) } ), now: NOW } );
+	assert.deepEqual( f.previews, [ { repo: 'Performant-Web/website', number: 106, title: pr.title, url: pr.html_url, preview: 'https://ccf52b0b-performant-website.example.workers.dev', line: 'The screenshots looked fuzzy on retina screens.' } ], 'drafts are not previewed' );
+	const md = digestMarkdown( f );
+	assert.match( md, /\*\*Content to preview:\*\*\n- \[website#106\]\(https:\/\/github\.com\/Performant-Web\/website\/pull\/106\) Past-due guide: retina screenshots: \[preview\]\(https:\/\/ccf52b0b-performant-website\.example\.workers\.dev\) · The screenshots looked fuzzy on retina screens\./ );
+	assert.ok( md.indexOf( '**Needs you:**' ) < md.indexOf( '**Content to preview:**' ) && md.indexOf( '**Content to preview:**' ) < md.indexOf( '**Request indexing**' ) && md.indexOf( '**Request indexing**' ) < md.indexOf( '**Shipped:**' ) );
+} );
+
+test( 'request indexing: lastmod on or after the window\'s date, URLs without lastmod never; Shipped caps at maxShipped', () => {
+	const xml = '<urlset><url><loc>https://x.test/</loc></url><url><loc>https://x.test/a</loc><lastmod>2026-12-10</lastmod></url><url><loc> https://x.test/b </loc><lastmod>2026-12-11T05:00:00+00:00</lastmod></url><url><loc>https://x.test/c</loc><lastmod>2026-12-09</lastmod></url></urlset>';
+	assert.deepEqual( sitemapUpdates( xml, { sinceDate: '2026-12-10' } ), [ { loc: 'https://x.test/a', lastmod: '2026-12-10' }, { loc: 'https://x.test/b', lastmod: '2026-12-11' } ] );
+	assert.deepEqual( sitemapUpdates( xml, { sinceDate: '2026-12-12' } ), [] );
+	const many = Array.from( { length: RULES.maxShipped + 3 }, ( _, i ) => ( { repo: 'Performant-Web/factory', number: i + 1, title: `PR ${ i + 1 }`, url: `https://github.com/Performant-Web/factory/pull/${ i + 1 }` } ) );
+	const f = { date: '2026-12-12', windowHours: 24, alarms: [], waitingMike: [], needsHuman: [], forMike: [], p0: [], forum: [], previews: [], indexing: [], merged: many, failedMain: [], agentRuns: { count: 0, costUsd: 0, blocked: [] }, contact: { ok: true }, waitingLead: 0, usageAlert: null, trialApprovals: [], ideas: [], errors: [] };
+	const md = digestMarkdown( f );
+	assert.equal( ( md.match( /^- \[factory#\d+\]/gm ) || [] ).length, RULES.maxShipped );
+	assert.match( md, /^- \+3 more$/m );
+	assert.doesNotMatch( md, /Request indexing|Content to preview|Forum replies/ );
 } );

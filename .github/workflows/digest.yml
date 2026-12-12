@@ -6,7 +6,9 @@ name: digest
 #
 # Three jobs, so the model runs only when there is judgement to do:
 #   gather : a script (ops/digest-gate.mjs) collects every fact, writes the
-#            digest, refreshes STATUS.md through a low-risk PR, and decides.
+#            digest (Alarms · Needs you · Forum replies · Content to preview ·
+#            Request indexing · Shipped · Broken · Spend), refreshes STATUS.md
+#            through a low-risk PR, and decides.
 #            Nothing to draft and nothing waiting → it posts the digest itself
 #            and the run ends: no model, no cost.
 #   draft  : Sonnet with factory/prompts/daily-digest.md: the 3-line summary
@@ -18,8 +20,17 @@ name: digest
 
 on:
   schedule:
-    - cron: "41 12 * * *" # 07:41 Toronto in winter (08:41 in summer)
+    # 08:38 Toronto, for a 9:00 start (Mike, 12-12): two UTC crons, one per DST
+    # state. The gate runs only the one that is 08:xx in Toronto (ops/digest.rules.json
+    # slotHour); the other ends in a minute with nothing posted.
+    - cron: "38 13 * * *" # winter (EST)
+    - cron: "38 12 * * *" # summer (EDT)
   workflow_dispatch:
+    inputs:
+      force:
+        description: "Run now even though it is not 08:xx in Toronto"
+        type: boolean
+        default: true
 
 permissions: {}
 
@@ -35,6 +46,7 @@ jobs:
       contents: read
     outputs:
       work: ${{ steps.gate.outputs.work }}
+      slot: ${{ steps.gate.outputs.slot }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -83,10 +95,12 @@ jobs:
           GH_TOKEN: ${{ steps.read.outputs.token }}
           OUT: ${{ runner.temp }}/digest
           STATUS_PATH: _factory/STATUS.md
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force && 'true' || 'false' }}
         run: node ops/digest-gate.mjs
 
       # STATUS.md: a low-risk PR (docs only) that merges itself (RISK.md).
-      - name: Refresh STATUS.md
+      - if: steps.gate.outputs.slot == 'true'
+        name: Refresh STATUS.md
         env:
           GH_TOKEN: ${{ steps.write.outputs.token }}
           DATE: ${{ github.run_id }}
@@ -106,7 +120,7 @@ jobs:
           gh pr merge --auto --squash "$url" || true
           echo "$url"
 
-      - if: steps.gate.outputs.work != 'true'
+      - if: steps.gate.outputs.slot == 'true' && steps.gate.outputs.work != 'true'
         name: Post the digest (no model needed)
         env:
           GH_TOKEN: ${{ steps.write.outputs.token }}
