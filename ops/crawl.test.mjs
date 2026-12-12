@@ -134,7 +134,7 @@ test( "the crawl never follows the sitemap to another site", async () => {
 	const s = site( { ...healthy, '/sitemap.xml': [ 200, xml( '/' ) + '<url><loc>https://elsewhere.test/x</loc></url>' ] } );
 	const { result } = await crawl( { ...s, known: { urls: {} }, now: NOW, rules } );
 	assert.equal( result.listed, 1 );
-	assert.ok( s.asked.every( ( r ) => r.url.startsWith( SITE ) ) );
+	assert.ok( s.asked.every( ( r ) => new URL( r.url ).origin === SITE ), 'every request went to this site' );
 } );
 
 test( 'evaluate is pure: the same input gives the same result', () => {
