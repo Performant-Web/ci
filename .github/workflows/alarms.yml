@@ -1,0 +1,93 @@
+name: alarms
+
+# The alarm channel (factory#313, DECISIONS row 86; here because org-wide jobs
+# live in this public repo, factory#328). Every 30 minutes a plain script, no
+# AI, checks the rules in ops/alarms.rules.json across the org's repos and
+# keeps one `alarm` issue per tripped rule and repo in the factory, assigned
+# to Mike. It comments only when the evidence changes, and closes the issue
+# when the rule clears. Rules: main red over 2 h; the developer failing or
+# idle with work ready; a keep-list path merged without Mike; a release
+# failed or stuck; a secret or critical security alert. Rule 6 (the website)
+# is a follow-up. Cancelled runs count as neither pass nor fail.
+#
+# Reads and writes go through the agent app (every repo; issues on the
+# factory only). Security alerts need permissions the app doesn't have yet
+# (factory#200): that token step may fail, and rule 5 then says "no access"
+# in the run summary instead of alarming. `schedule` and `workflow_dispatch`
+# only: nothing an outsider writes reaches this job.
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: alarms
+  cancel-in-progress: false
+
+jobs:
+  alarms:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: ops
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      # Read-only, every repo the app is installed on.
+      - id: read
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.AGENT_APP_ID }}
+          private-key: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
+          # Every repo on purpose: the rules read the whole org. Read-only.
+          owner: ${{ github.repository_owner }} # zizmor: ignore[github-app]
+          permission-contents: read
+          permission-actions: read
+          permission-issues: read
+          permission-pull-requests: read
+          permission-checks: read
+          permission-metadata: read
+
+      # The alarm issues live in the factory.
+      - id: write
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.AGENT_APP_ID }}
+          private-key: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: factory
+          permission-issues: write
+
+      # Rule 5 only. Fails until the app has these read permissions (#200);
+      # the script then skips the rule and says so.
+      - id: security
+        continue-on-error: true
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.AGENT_APP_ID }}
+          private-key: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
+          # Every repo on purpose (rule 5 reads alerts org-wide). Read-only.
+          owner: ${{ github.repository_owner }} # zizmor: ignore[github-app]
+          permission-metadata: read
+          permission-vulnerability-alerts: read
+          permission-secret-scanning-alerts: read
+          permission-security-events: read
+
+      - name: Check the rules
+        env:
+          READ_TOKEN: ${{ steps.read.outputs.token }}
+          WRITE_TOKEN: ${{ steps.write.outputs.token }}
+          SECURITY_TOKEN: ${{ steps.security.outputs.token }}
+          ORG: ${{ github.repository_owner }}
+          HOME: ${{ github.repository_owner }}/factory
+        run: node ops/alarms.mjs

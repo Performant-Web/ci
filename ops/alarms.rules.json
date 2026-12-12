@@ -1,0 +1,43 @@
+{
+	"_note": "The alarm rules' thresholds (alarms.yml, .github/scripts/alarms.mjs; factory#313, DECISIONS row 86). One place to tune a noisy rule; the weekly scheduled-task review turns a false alarm into a change here. Adding a rule is Mike's call.",
+	"assignee": "Mike-pw",
+	"_approvers": "Whose mike-approved counts for the guardrail rule, as in risk-gate.",
+	"approvers": [ "Mike-pw" ],
+	"_repeatHours": "A tripped rule that is already open gets a new comment only when its evidence changed and the last comment is older than this.",
+	"repeatHours": 6,
+	"_skipRepos": "Repos the alarms never look at (archived ones are skipped anyway).",
+	"skipRepos": [],
+	"mainRed": {
+		"_": "Rule 1: a workflow on the head of main whose newest run failed, and has been red for this long. PR branches never count.",
+		"hours": 2
+	},
+	"developer": {
+		"_": "Rule 2: the developer workflow has failed this many runs in a row, or had no successful run for idleHours while `ready` issues are open. A workflow that is disabled by hand is not an alarm (the digest shows it).",
+		"repo": "Performant-Web/performant-cron-manager",
+		"workflow": "developer.yml",
+		"readyLabel": "ready",
+		"failStreak": 3,
+		"idleHours": 24
+	},
+	"guardrail": {
+		"_": "Rule 3: a PR merged in the last `days` days that touched a keep-list path (factory#305) without mike-approved last added by an approver. Dependabot PRs that touch only dependency manifests are exempt (rows 65, 85). Mike clears one by adding mike-approved after the fact, or by reverting it.",
+		"days": 7,
+		"prefixes": [ ".github/", "src/Pro/" ],
+		"rootFiles": [ "AGENTS.md", "CLAUDE.md", "SPEC.md", "ROADMAP.md", "uninstall.php", "readme.txt", ".distignore", "CODEOWNERS" ],
+		"manifests": [ "package.json", "package-lock.json", "composer.json", "composer.lock" ]
+	},
+	"release": {
+		"_": "Rule 4: the release workflow's newest run failed, or a v* tag older than stuckHours has no successful release run. Only in repos that have the workflow (the release gate, factory#302).",
+		"workflow": "release.yml",
+		"tagPattern": "^v\\d+\\.\\d+\\.\\d+",
+		"stuckHours": 2
+	},
+	"security": {
+		"_": "Rule 5: any open secret-scanning alert, or an open Dependabot or code-scanning alert of this severity. Needs the agent app's read access to those alerts (factory#200); without it the rule reports 'no access' and never alarms.",
+		"severity": "critical"
+	},
+	"website": {
+		"_": "Rule 6 (not built yet, factory#313): website 5xx above a threshold for 15 minutes, or contact-form send failures. Needs read access to Cloudflare analytics.",
+		"enabled": false
+	}
+}

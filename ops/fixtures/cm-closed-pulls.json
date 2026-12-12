@@ -1,0 +1,170 @@
+[
+  {
+    "number": 115,
+    "title": "Agent self-test 48921887160: the bot cannot approve (do not merge)",
+    "html_url": "https://github.com/Performant-Web/performant-cron-manager/pull/115",
+    "merged_at": null,
+    "closed_at": "2026-12-12T03:02:43Z",
+    "state": "closed",
+    "user": {
+      "login": "performant-agent[bot]"
+    },
+    "head": {
+      "sha": "245af5370c744481ab9af827a5f4dc7b56ed0dcf"
+    }
+  },
+  {
+    "number": 106,
+    "title": "[AB4 t2 S3] experiment",
+    "html_url": "https://github.com/Performant-Web/performant-cron-manager/pull/106",
+    "merged_at": null,
+    "closed_at": "2026-12-12T02:08:33Z",
+    "state": "closed",
+    "user": {
+      "login": "performant-agent[bot]"
+    },
+    "head": {
+      "sha": "6ddfa6777a5f1ee26179494ba01d79821cd3f579"
+    }
+  },
+  {
+    "number": 93,
+    "title": "[AB4 t2 S2] experiment",
+    "html_url": "https://github.com/Performant-Web/performant-cron-manager/pull/93",
+    "merged_at": null,
+    "closed_at": "2026-12-12T02:08:51Z",
+    "state": "closed",
+    "user": {
+      "login": "performant-agent[bot]"
+    },
+    "head": {
+      "sha": "55a1b22d9cba5cd2b1ac93214dbfc3d03f84f9ce"
+    }
+  },
+  {
+    "number": 95,
+    "title": "[AB4 t2 S1] experiment",
+    "html_url": "https://github.com/Performant-Web/performant-cron-manager/pull/95",
+    "merged_at": null,
+    "closed_at": "2026-12-12T02:08:48Z",
+    "state": "closed",
+    "user": {
+      "login": "performant-agent[bot]"
+    },
+    "head": {
+      "sha": "151ed71f473ad0a9a8b38e5c322b1ac6aafebd79"
+    }
+  },
+  {
+    "number": 98,
+    "title": "[AB4 t2 O2] experiment",
+    "html_url": "https://github.com/Performant-Web/performant-cron-manager/pull/98",
+    "merged_at": null,
+    "closed_at": "2026-12-12T02:08:43Z",
+    "state": "closed",
+    "user": {
+      "login": "performant-agent[bot]"
+    },
+    "head": {
+      "sha": "0ab337899bde92c248e37ea130d8459aaa36a22a"
+    }
+  },
+  {
+    "number": 99,
+    "title": "[AB4 t2 O1] experiment",
+    "html_url": "https://github.com/Performant-Web/performant-cron-manager/pull/99",
+    "merged_at": null,
+    "closed_at": "2026-12-12T02:08:41Z",
+    "state": "closed",
+    "user": {
+      "login": "performant-agent[bot]"
+    },
+    "head": {
+      "sha": "341e7d7636e7e091869cfefcec8a5ad564365711"
+    }
+  },
+  {
+    "number": 107,
+    "title": "[AB4 t2 H3] experiment",
+    "html_url": "https://github.com/Performant-Web/performant-cron-manager/pull/107",
+    "merged_at": null,
+    "closed_at": "2026-12-12T02:08:31Z",
+    "state": "closed",
+    "user": {
+      "login": "performant-agent[bot]"
+    },
+    "head": {
+      "sha": "642396482909b4b4b816aabc09f9afb089172c54"
+    }
+  },
+  {
+    "number": 97,
+    "title": "[AB4 t2 H2] experiment",
+    "html_url": "https://github.com/Performant-Web/performant-cron-manager/pull/97",
+    "merged_at": null,
+    "closed_at": "2026-12-12T02:08:45Z",
+    "state": "closed",
+    "user": {
+      "login": "performant-agent[bot]"
+    },
+    "head": {
+      "sha": "2e8e327b463b1388e7d180d476d6c990eda36522"
+    }
+  },
+  {
+    "number": 96,
+    "title": "[AB4 t2 H1] experiment",
+    "html_url": "https://github.com/Performant-Web/performant-cron-manager/pull/96",
+    "merged_at": null,
+    "closed_at": "2026-12-12T02:08:46Z",
+    "state": "closed",
+    "user": {
+      "login": "performant-agent[bot]"
+    },
+    "head": {
+      "sha": "7ac777121369fa8db8b0ccb2564c052068bee92d"
+    }
+  },
+  {
+    "number": 94,
+    "title": "[AB4 t1 S3] experiment",
+    "html_url": "https://github.com/Performant-Web/performant-cron-manager/pull/94",
+    "merged_at": null,
+    "closed_at": "2026-12-12T02:08:50Z",
+    "state": "closed",
+    "user": {
+      "login": "performant-agent[bot]"
+    },
+    "head": {
+      "sha": "fb2f6f21f6054c1a87918ddfcabf6f639b8b59f7"
+    }
+  },
+  {
+    "number": 91,
+    "title": "[AB4 t1 S2] experiment",
+    "html_url": "https://github.com/Performant-Web/performant-cron-manager/pull/91",
+    "merged_at": null,
+    "closed_at": "2026-12-12T02:08:55Z",
+    "state": "closed",
+    "user": {
+      "login": "performant-agent[bot]"
+    },
+    "head": {
+      "sha": "fd73de7fbb932451958356799d0693e380d8867b"
+    }
+  },
+  {
+    "number": 92,
+    "title": "[AB4 t1 S1] experiment",
+    "html_url": "https://github.com/Performant-Web/performant-cron-manager/pull/92",
+    "merged_at": null,
+    "closed_at": "2026-12-12T02:08:53Z",
+    "state": "closed",
+    "user": {
+      "login": "performant-agent[bot]"
+    },
+    "head": {
+      "sha": "1933194e94ec59282c8582e1d52e37ca3e7a1d48"
+    }
+  }
+]

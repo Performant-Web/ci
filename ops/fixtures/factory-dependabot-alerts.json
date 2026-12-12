@@ -1,0 +1,86 @@
+[
+  {
+    "number": 18,
+    "state": "open",
+    "html_url": "https://github.com/Performant-Web/factory/security/dependabot/18",
+    "security_advisory": {
+      "severity": "medium",
+      "summary": "@hono/node-server: `serveStatic` decodes the request path a second time, leading to bypass of middleware on static paths"
+    },
+    "dependency": {
+      "package": {
+        "name": "@hono/node-server"
+      }
+    }
+  },
+  {
+    "number": 17,
+    "state": "open",
+    "html_url": "https://github.com/Performant-Web/factory/security/dependabot/17",
+    "security_advisory": {
+      "severity": "high",
+      "summary": "MCP TypeScript SDK: HTTP server transports and handlers did not limit request body size or JSON-RPC batch length"
+    },
+    "dependency": {
+      "package": {
+        "name": "@modelcontextprotocol/sdk"
+      }
+    }
+  },
+  {
+    "number": 16,
+    "state": "open",
+    "html_url": "https://github.com/Performant-Web/factory/security/dependabot/16",
+    "security_advisory": {
+      "severity": "high",
+      "summary": "MCP TypeScript SDK: One HTTP request within the default size limit could exhaust server memory during validation"
+    },
+    "dependency": {
+      "package": {
+        "name": "@modelcontextprotocol/sdk"
+      }
+    }
+  },
+  {
+    "number": 15,
+    "state": "open",
+    "html_url": "https://github.com/Performant-Web/factory/security/dependabot/15",
+    "security_advisory": {
+      "severity": "medium",
+      "summary": "MCP TypeScript SDK: Server bearer authentication accepted tokens issued for another service"
+    },
+    "dependency": {
+      "package": {
+        "name": "@modelcontextprotocol/sdk"
+      }
+    }
+  },
+  {
+    "number": 14,
+    "state": "open",
+    "html_url": "https://github.com/Performant-Web/factory/security/dependabot/14",
+    "security_advisory": {
+      "severity": "high",
+      "summary": "MCP TypeScript SDK: Experimental tasks were not tied to the session that created them"
+    },
+    "dependency": {
+      "package": {
+        "name": "@modelcontextprotocol/sdk"
+      }
+    }
+  },
+  {
+    "number": 13,
+    "state": "open",
+    "html_url": "https://github.com/Performant-Web/factory/security/dependabot/13",
+    "security_advisory": {
+      "severity": "medium",
+      "summary": "MCP TypeScript client SDK: HTTP client transports and OAuth requests followed cross-origin redirects and re-sent custom headers and request bodies"
+    },
+    "dependency": {
+      "package": {
+        "name": "@modelcontextprotocol/sdk"
+      }
+    }
+  }
+]

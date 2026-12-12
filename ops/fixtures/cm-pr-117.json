@@ -1,0 +1,26 @@
+{
+  "number": 117,
+  "state": "open",
+  "draft": false,
+  "title": "developer.yml: every 30 minutes, one run at a time",
+  "html_url": "https://github.com/Performant-Web/performant-cron-manager/pull/117",
+  "author_association": "MEMBER",
+  "user": {
+    "login": "Mike-pw"
+  },
+  "head": {
+    "sha": "d0feafd66d3650e8c33d20afb50e5adbf634daa9",
+    "ref": "dev/30-min-cadence",
+    "repo": {
+      "full_name": "Performant-Web/performant-cron-manager"
+    }
+  },
+  "base": {
+    "ref": "main"
+  },
+  "labels": [
+    {
+      "name": "risk:high"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+[
+  {
+    "id": 39092030196,
+    "event": "auto_squash_enabled",
+    "created_at": "2026-12-12T02:26:57Z",
+    "actor": {
+      "login": "Mike-pw"
+    },
+    "label": null,
+    "performed_via_github_app": null
+  },
+  {
+    "id": 39092037050,
+    "event": "labeled",
+    "created_at": "2026-12-12T02:27:05Z",
+    "actor": {
+      "login": "github-actions[bot]"
+    },
+    "label": {
+      "name": "risk:high",
+      "color": "b60205"
+    },
+    "performed_via_github_app": null
+  },
+  {
+    "id": 39093165359,
+    "event": "labeled",
+    "created_at": "2026-12-12T02:48:30Z",
+    "actor": {
+      "login": "Mike-pw"
+    },
+    "label": {
+      "name": "mike-approved",
+      "color": "5319e7"
+    },
+    "performed_via_github_app": null
+  },
+  {
+    "id": 39093196187,
+    "event": "merged",
+    "created_at": "2026-12-12T02:49:08Z",
+    "actor": {
+      "login": "Mike-pw"
+    },
+    "label": null,
+    "performed_via_github_app": null
+  },
+  {
+    "id": 39093196299,
+    "event": "closed",
+    "created_at": "2026-12-12T02:49:08Z",
+    "actor": {
+      "login": "Mike-pw"
+    },
+    "label": null,
+    "performed_via_github_app": null
+  },
+  {
+    "id": 39093197474,
+    "event": "head_ref_deleted",
+    "created_at": "2026-12-12T02:49:09Z",
+    "actor": {
+      "login": "Mike-pw"
+    },
+    "label": null,
+    "performed_via_github_app": null
+  }
+]
