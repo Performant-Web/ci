@@ -1,22 +1,26 @@
 name: digest
 
 # The daily digest (factory#328 step 2; DECISIONS row 66): Mike's morning
-# check-in as a comment on factory#336, and the STATUS.md refresh. Here in the
-# public ci repo (free minutes), reading every repo through the agent app.
+# brief, written into the body of the pinned "Today" issue (factory#349; Mike,
+# 12-12) with a one-line comment that pings him, and the STATUS.md refresh.
+# Here in the public ci repo (free minutes), reading every repo through the
+# agent app.
 #
 # Three jobs, so the model runs only when there is judgement to do:
 #   gather : a script (ops/digest-gate.mjs) collects every fact, writes the
-#            digest (Alarms · Needs you · Forum replies · Content to preview ·
-#            Request indexing · Shipped · Broken · Spend), refreshes STATUS.md
+#            brief (Alarms · Needs you · Forum · Content to preview · Request
+#            indexing · Shipped · Broken · Traffic · Spend / minutes ·
+#            Scorecard; every section always present), refreshes STATUS.md
 #            through a low-risk PR, and decides.
-#            Nothing to draft and nothing waiting → it posts the digest itself
-#            and the run ends: no model, no cost.
+#            Nothing to draft and nothing waiting → it posts the brief itself
+#            (ops/brief-post.sh) and the run ends: no model, no cost.
 #   draft  : Sonnet with factory/prompts/daily-digest.md: the 3-line summary
 #            and at most two forum reply drafts, from the facts and the topic
 #            texts the script fetched. Read, Grep and Glob only; it writes
 #            nothing anywhere. Its only output is one json block.
-#   post   : composes the comment from the digest and the model's json and
-#            posts it. The only job after the model that holds a write token.
+#   post   : composes the brief from the digest and the model's json and
+#            posts it (ops/brief-post.sh). The only job after the model that
+#            holds a write token.
 
 on:
   schedule:
@@ -69,7 +73,7 @@ jobs:
           permission-pull-requests: read
           permission-actions: read
 
-      # The factory only: the STATUS.md branch and PR, and the digest comment.
+      # The factory only: the STATUS.md branch and PR, and the brief.
       - id: write
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
@@ -96,6 +100,11 @@ jobs:
           OUT: ${{ runner.temp }}/digest
           STATUS_PATH: _factory/STATUS.md
           FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force && 'true' || 'false' }}
+          # Traffic (Cloudflare Web Analytics, read-only token): the line says
+          # "not wired yet" until all three are set.
+          CF_API_TOKEN: ${{ secrets.CF_ANALYTICS_TOKEN }}
+          CF_ACCOUNT_ID: ${{ vars.CF_ACCOUNT_ID }}
+          CF_SITE_TAG: ${{ vars.CF_WEB_ANALYTICS_SITE_TAG }}
         run: node ops/digest-gate.mjs
 
       # STATUS.md: a low-risk PR (docs only) that merges itself (RISK.md).
@@ -125,8 +134,7 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.write.outputs.token }}
           OUT: ${{ runner.temp }}/digest
-          ISSUE: Performant-Web/factory#336
-        run: gh issue comment "${ISSUE#*#}" -R "${ISSUE%#*}" --body-file "$OUT/digest.md"
+        run: ops/brief-post.sh "$OUT/digest.md" "$(jq -r .date "$OUT/facts.json")"
 
       - if: steps.gate.outputs.work == 'true'
         uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
@@ -241,7 +249,6 @@ jobs:
       - name: Compose and post
         env:
           GH_TOKEN: ${{ steps.write.outputs.token }}
-          ISSUE: Performant-Web/factory#336
         run: |
           set -euo pipefail
           {
@@ -252,4 +259,4 @@ jobs:
               printf '\n</details>\n'
             fi
           } > digest/final.md
-          gh issue comment "${ISSUE#*#}" -R "${ISSUE%#*}" --body-file digest/final.md
+          ops/brief-post.sh digest/final.md "$(jq -r .date digest/facts.json)"

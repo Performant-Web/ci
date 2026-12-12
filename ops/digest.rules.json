@@ -1,8 +1,10 @@
 {
 	"_": "The daily digest's script gate (factory#328 step 2). What it gathers, where it posts, and the forum feeds it watches.",
 	"home": "Performant-Web/factory",
-	"_issue": "The comment thread Mike reads: one comment per morning.",
-	"issue": "Performant-Web/factory#336",
+	"_brief": "The pinned 'Today' issue (Mike, 12-12): its body is rewritten with each brief, then a one-line comment pings Mike. Same link every day; the edit history keeps past days.",
+	"brief": "Performant-Web/factory#349",
+	"_scorecard": "The latest scorecard's URL, linked at the end of the brief; empty until scorecard.mjs exists (factory#328 step 4).",
+	"scorecard": "",
 	"_usageIssue": "The pinned Actions-usage issue; a new <!-- usage-alert --> comment in the window is reported under Spend.",
 	"usageIssue": "Performant-Web/factory#188",
 	"approvers": [ "Mike-pw" ],

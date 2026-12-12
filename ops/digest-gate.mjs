@@ -290,6 +290,33 @@ export function sitemapUpdates( xml, { sinceDate } ) {
 	return out;
 }
 
+// Traffic (Mike, 12-12): Cloudflare Web Analytics page loads, the cookieless
+// beacon real browsers run (SITE-PLAN "Analytics and privacy"), this week vs the
+// week before. Search Console's clicks and queries join with search-console-mcp#1.
+export const RUM_QUERY = 'query($account: String!, $site: String!, $from: Date!, $to: Date!) { viewer { accounts(filter: { accountTag: $account }) { rumPageloadEventsAdaptiveGroups(limit: 1, filter: { date_geq: $from, date_leq: $to, siteTag: $site }) { count sum { visits } } } } }';
+
+export function rumViews( json ) {
+	if ( json?.errors?.length ) {
+		throw new Error( json.errors.map( ( e ) => e.message ).join( '; ' ) );
+	}
+	const g = json?.data?.viewer?.accounts?.[ 0 ]?.rumPageloadEventsAdaptiveGroups?.[ 0 ];
+	return { views: g?.count ?? 0, visits: g?.sum?.visits ?? 0 };
+}
+
+// [from, to] dates: the 7 days ending yesterday (Toronto), and the 7 before.
+export function trafficWindows( now ) {
+	const day = ( n ) => new Date( Date.parse( `${ toronto( now ).date }T12:00:00Z` ) - n * 864e5 ).toISOString().slice( 0, 10 );
+	return { cur: [ day( 7 ), day( 1 ) ], prev: [ day( 14 ), day( 8 ) ] };
+}
+
+export function trafficLine( t ) {
+	if ( ! t ) {
+		return 'not wired yet: the Cloudflare analytics token and site tag are For Mike on factory#328';
+	}
+	const pct = t.prev.views ? Math.round( ( ( t.cur.views - t.prev.views ) / t.prev.views ) * 100 ) : null;
+	return `${ t.cur.views } page views, ${ t.cur.visits } visits in the last 7 days (the 7 before: ${ t.prev.views } views${ pct === null ? '' : `, ${ pct >= 0 ? '+' : '' }${ pct }%` }); Cloudflare Web Analytics`;
+}
+
 export function decide( f ) {
 	const waiting = f.waitingMike.length + f.needsHuman.length + f.forMike.length;
 	const reasons = [];
@@ -308,11 +335,13 @@ export function decide( f ) {
 export function digestMarkdown( f, model = null ) {
 	const L = [];
 	const link = ( x ) => `[${ x.repo ? `${ short( x.repo ) }#${ x.number }` : `#${ x.number }` }](${ x.url })`;
-	L.push( `**Daily digest, ${ f.date }** (${ f.windowHours } h)`, '' );
+	const none = ( items, empty = '- none' ) => ( items.length ? items : [ empty ] );
+	// The pinned "Today" issue (Mike, 12-12): every section always present, "none" when empty.
+	L.push( `**Today, ${ f.date }** (the last ${ f.windowHours } h)`, '' );
 	if ( model?.summary ) {
 		L.push( model.summary.trim(), '' );
 	}
-	L.push( '**Alarms:**', ...( f.alarms.length ? f.alarms.map( ( a ) => `- ${ link( a ) } ${ a.title }` ) : [ '- none open' ] ), '' );
+	L.push( '**Alarms:**', ...none( f.alarms.map( ( a ) => `- ${ link( a ) } ${ a.title }` ), '- none open' ), '' );
 	const needs = [];
 	for ( const p of f.waitingMike ) {
 		needs.push( `- ${ link( p ) } ${ p.title } (${ p.why })` );
@@ -326,30 +355,26 @@ export function digestMarkdown( f, model = null ) {
 	for ( const p of f.p0 ) {
 		needs.push( `- p0 ${ link( p ) } ${ p.title }, open ${ p.ageH } h` );
 	}
-	L.push( '**Needs you:**', ...( needs.length ? needs : [ '- Nothing needs you today.' ] ), '' );
-	if ( f.forum.length ) {
-		L.push( '**Forum replies to post:**' );
-		for ( const t of f.forum ) {
-			L.push( `- [${ t.title }](${ t.link }) (${ t.feed })` );
-			const d = model?.drafts?.find( ( x ) => x.link === t.link );
-			if ( d?.reply ) {
-				L.push( '', ...d.reply.trim().split( '\n' ).map( ( s ) => `  > ${ s }` ), '' );
-			}
+	L.push( '**Needs you:**', ...none( needs ), '' );
+	// Never omitted (Mike, 12-12): "none new" says the feeds were read.
+	const forum = [];
+	for ( const t of f.forum ) {
+		forum.push( `- [${ t.title }](${ t.link }) (${ t.feed })` );
+		const d = model?.drafts?.find( ( x ) => x.link === t.link );
+		if ( d?.reply ) {
+			forum.push( '', ...d.reply.trim().split( '\n' ).map( ( s ) => `  > ${ s }` ), '' );
 		}
-		L.push( '' );
 	}
-	if ( ( f.previews || [] ).length ) {
-		L.push( '**Content to preview:**', ...f.previews.map( ( p ) => `- ${ link( p ) } ${ p.title }: [preview](${ p.preview })${ p.line ? ` · ${ p.line }` : '' }` ), '' );
-	}
-	if ( ( f.indexing || [] ).length ) {
-		L.push( '**Request indexing** (paste into Search Console → URL inspection):', ...f.indexing.map( ( u ) => `- ${ u.loc }` ), '' );
-	}
+	L.push( '**Forum:**', ...none( forum, '- none new' ), '' );
+	L.push( '**Content to preview:**', ...none( ( f.previews || [] ).map( ( p ) => `- ${ link( p ) } ${ p.title }: [preview](${ p.preview })${ p.line ? ` · ${ p.line }` : '' }` ) ), '' );
+	const urls = ( f.indexing || [] ).map( ( u ) => `- ${ u.loc }` );
+	L.push( urls.length ? '**Request indexing** (paste into Search Console → URL inspection):' : '**Request indexing:**', ...none( urls ), '' );
 	const max = RULES.maxShipped;
 	const shipped = f.merged.slice( 0, max ).map( ( p ) => `- ${ link( p ) } ${ p.title }` );
 	if ( f.merged.length > max ) {
 		shipped.push( `- +${ f.merged.length - max } more` );
 	}
-	L.push( '**Shipped:**', ...( shipped.length ? shipped : [ '- Nothing merged.' ] ), '' );
+	L.push( '**Shipped:**', ...none( shipped ), '' );
 	const broken = [];
 	for ( const r of f.failedMain ) {
 		broken.push( `- ${ short( r.repo ) }: ${ r.name } failed on main ([run](${ r.url }))` );
@@ -360,8 +385,8 @@ export function digestMarkdown( f, model = null ) {
 	if ( ! f.contact.ok ) {
 		broken.push( `- Contact form: ${ f.contact.text }` );
 	}
-	L.push( '**Broken:**', ...( broken.length ? broken : [ '- Nothing broken on main; contact form open, Brevo ok.' ] ), '' );
-	// Traffic: once search-console-mcp#1 is live (clicks, impressions, top queries, Cloudflare human views).
+	L.push( '**Broken:**', ...none( broken, '- none: main is green, contact form open, Brevo ok' ), '' );
+	L.push( '**Traffic:**', `- ${ trafficLine( f.traffic ) }`, '' );
 	const spend = [ `- ${ f.agentRuns.count } agent run(s), $${ f.agentRuns.costUsd.toFixed( 2 ) }` ];
 	if ( f.waitingLead ) {
 		spend.push( `- ${ f.waitingLead } PR(s) waiting for the lead review` );
@@ -375,7 +400,8 @@ export function digestMarkdown( f, model = null ) {
 	if ( f.ideas.length ) {
 		spend.push( `- New ideas: ${ f.ideas.map( link ).join( ', ' ) }` );
 	}
-	L.push( '**Spend:**', ...spend, '' );
+	L.push( '**Spend / minutes:**', ...spend, '' );
+	L.push( RULES.scorecard ? `**Scorecard:** [the latest](${ RULES.scorecard })` : '**Scorecard:** not built yet (factory#328 step 4)', '' );
 	if ( f.errors.length ) {
 		L.push( '**Could not read:** ' + f.errors.join( '; ' ), '' );
 	}
@@ -385,12 +411,12 @@ export function digestMarkdown( f, model = null ) {
 
 // Everything, across the org. `fetchText(url)` is for the feeds, topic pages
 // and the contact endpoint. Errors in one source are reported, not fatal.
-export async function collect( { api, fetchText, now = Date.now(), rules = RULES, org = 'Performant-Web', topicDir = null, sleep = () => Promise.resolve() } ) {
+export async function collect( { api, fetchText, rum = null, now = Date.now(), rules = RULES, org = 'Performant-Web', topicDir = null, sleep = () => Promise.resolve() } ) {
 	const hours = windowHours( now );
 	const since = now - hours * 36e5;
 	const sinceIso = new Date( since ).toISOString();
 	const errors = [];
-	const f = { date: toronto( now ).date, windowHours: hours, since: sinceIso, merged: [], waitingMike: [], waitingLead: 0, needsHuman: [], failedMain: [], agentRuns: { count: 0, costUsd: 0, runs: [], blocked: [] }, alarms: [], ideas: [], p0: [], forMike: [], trialApprovals: [], contact: null, usageAlert: null, forum: [], previews: [], indexing: [], errors };
+	const f = { date: toronto( now ).date, windowHours: hours, since: sinceIso, merged: [], waitingMike: [], waitingLead: 0, needsHuman: [], failedMain: [], agentRuns: { count: 0, costUsd: 0, runs: [], blocked: [] }, alarms: [], ideas: [], p0: [], forMike: [], trialApprovals: [], contact: null, usageAlert: null, forum: [], previews: [], indexing: [], traffic: null, errors };
 	const tryIt = async ( what, fn ) => {
 		try {
 			return await fn();
@@ -464,6 +490,15 @@ export async function collect( { api, fetchText, now = Date.now(), rules = RULES
 		}
 	}
 
+	// Traffic: only when the token and site tag are set (rum is null until then).
+	if ( rum ) {
+		const w = trafficWindows( now );
+		f.traffic = await tryIt( 'traffic', async () => ( {
+			cur: rumViews( await rum( w.cur ) ),
+			prev: rumViews( await rum( w.prev ) ),
+		} ) );
+	}
+
 	let n = 0;
 	for ( const feed of rules.feeds ) {
 		const xml = await tryIt( `feed ${ feed.name }`, () => fetchText( feed.url, { headers: { 'User-Agent': rules.feedUserAgent } } ) );
@@ -532,7 +567,22 @@ async function main() {
 	};
 	const sleep = ( ms ) => new Promise( ( r ) => setTimeout( r, ms ) );
 	const api = makeApi( GH_TOKEN );
-	const f = await collect( { api, fetchText, now, topicDir: join( out, 'topics' ), sleep } );
+	const { CF_API_TOKEN, CF_ACCOUNT_ID, CF_SITE_TAG } = process.env;
+	const rum = CF_API_TOKEN && CF_ACCOUNT_ID && CF_SITE_TAG
+		? async ( [ from, to ] ) => {
+			const res = await fetch( 'https://api.cloudflare.com/client/v4/graphql', {
+				method: 'POST',
+				headers: { Authorization: `Bearer ${ CF_API_TOKEN }`, 'Content-Type': 'application/json' },
+				body: JSON.stringify( { query: RUM_QUERY, variables: { account: CF_ACCOUNT_ID, site: CF_SITE_TAG, from, to } } ),
+				signal: AbortSignal.timeout( 20000 ),
+			} );
+			if ( ! res.ok ) {
+				throw new Error( `Cloudflare GraphQL: ${ res.status }` );
+			}
+			return res.json();
+		}
+		: null;
+	const f = await collect( { api, fetchText, rum, now, topicDir: join( out, 'topics' ), sleep } );
 	const d = decide( f );
 	writeFileSync( join( out, 'facts.json' ), JSON.stringify( f, null, '\t' ) );
 	writeFileSync( join( out, 'facts.md' ), factsMarkdown( f ) );

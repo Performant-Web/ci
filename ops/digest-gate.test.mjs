@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { parseModel } from './digest-compose.mjs';
-import { agentRuns, collect, contactHealth, decide, digestMarkdown, factsMarkdown, failedRuns, firstLine, forMikeAsks, forumItems, isSlot, mergedSince, previewOf, refsOf, RULES, sitemapUpdates, statusUpdate, topicText, toronto, trialApprovals, usageAlert, waiting, windowHours } from './digest-gate.mjs';
+import { agentRuns, collect, contactHealth, decide, digestMarkdown, factsMarkdown, failedRuns, firstLine, forMikeAsks, forumItems, isSlot, mergedSince, previewOf, refsOf, rumViews, RULES, sitemapUpdates, statusUpdate, topicText, toronto, trafficLine, trafficWindows, trialApprovals, usageAlert, waiting, windowHours } from './digest-gate.mjs';
 
 const fx = ( name ) => JSON.parse( readFileSync( new URL( `./fixtures/${ name }.json`, import.meta.url ), 'utf8' ) );
 const text = ( name ) => readFileSync( new URL( `./fixtures/${ name }`, import.meta.url ), 'utf8' );
@@ -195,14 +195,15 @@ test( 'collect over the recording: the facts Mike would have read on the morning
 	assert.match( d.reasons.join( ' ' ), /waiting for Mike/ );
 	assert.doesNotMatch( d.reasons.join( ' ' ), /forum/ );
 	const md = digestMarkdown( f );
-	assert.match( md, /^\*\*Daily digest, 2026-12-11\*\* \(24 h\)/ );
+	assert.match( md, /^\*\*Today, 2026-12-11\*\* \(the last 24 h\)/ );
 	assert.match( md, /\*\*Alarms:\*\*\n- \[factory#333\]/, 'alarms come first' );
 	assert.match( md, /\*\*Needs you:\*\*\n- \[factory#3(24|35)\]/ );
-	assert.ok( md.indexOf( '**Alarms:**' ) < md.indexOf( '**Needs you:**' ) && md.indexOf( '**Needs you:**' ) < md.indexOf( '**Shipped:**' ) && md.indexOf( '**Shipped:**' ) < md.indexOf( '**Broken:**' ) && md.indexOf( '**Broken:**' ) < md.indexOf( '**Spend:**' ), 'Mike\'s order' );
+	const order = [ '**Alarms:**', '**Needs you:**', '**Forum:**', '**Content to preview:**', '**Request indexing**', '**Shipped:**', '**Broken:**', '**Traffic:**', '**Spend / minutes:**', '**Scorecard:**' ].map( ( s ) => md.indexOf( s ) );
+	assert.ok( order.every( ( at, i ) => at >= 0 && ( i === 0 || at > order[ i - 1 ] ) ), `Mike's order, every section present: ${ order }` );
 	assert.match( md, /\*\*Request indexing\*\* \(paste into Search Console → URL inspection\):\n- https:\/\/performantweb\.com\// );
 	assert.deepEqual( f.indexing.map( ( u ) => u.lastmod ).filter( ( d ) => d < '2026-12-10' ), [], 'only lastmod on or after the window\'s Toronto date' );
 	assert.deepEqual( f.previews, [], 'no website PR in the recording' );
-	assert.doesNotMatch( md, /\*\*Content to preview:\*\*/ );
+	assert.match( md, /\*\*Content to preview:\*\*\n- none\n/ );
 	assert.match( md, /\*\*Shipped:\*\*\n- \[factory#/ );
 	assert.match( md, /\*\*Broken:\*\*\n- factory: agent-selftest failed on main \(\[run\]\(https:\/\/github\.com\/Performant-Web\/factory\/actions\/runs\/\d+\)\)/ );
 	assert.match( md, /<!-- digest date=2026-12-11 -->$/ );
@@ -222,7 +223,7 @@ test( 'collect: a quiet morning posts itself; a feed failure is reported, not fa
 	} );
 	const quiet = await collect( { api: quietApi, fetchText: fakeFetch( { ...FEEDS, [ RULES.contact ]: JSON.stringify( fx( 'contact' ) ) } ), now: NOW } );
 	assert.deepEqual( decide( quiet ), { work: false, reasons: [] } );
-	assert.match( digestMarkdown( quiet ), /\*\*Alarms:\*\*\n- none open\n\n\*\*Needs you:\*\*\n- Nothing needs you today\./ );
+	assert.match( digestMarkdown( quiet ), /\*\*Alarms:\*\*\n- none open\n\n\*\*Needs you:\*\*\n- none\n\n\*\*Forum:\*\*\n- none new\n/ );
 
 	// A thread in the window (the clock moved to 12-10), a broken feed, a topic page.
 	const topicDir = new URL( './fixtures/', import.meta.url ).pathname + '../../' + 'node_modules/.tmp-digest-topics';
@@ -238,8 +239,8 @@ test( 'collect: a quiet morning posts itself; a feed failure is reported, not fa
 	assert.deepEqual( decide( f ), { work: true, reasons: [ '1 new forum thread(s)' ] } );
 	assert.match( factsMarkdown( f ), /Forum threads \(1\); draft for at most 2/ );
 	const md = digestMarkdown( f, { summary: 'Nothing needs you.\nOne new cron thread.\n', drafts: [ { link, reply: 'Hi,\nCheck WP_CRON.' } ] } );
-	assert.match( md, /\*\*Daily digest, 2026-12-10\*\* \(24 h\)\n\nNothing needs you\.\nOne new cron thread\.\n\n\*\*Alarms:\*\*\n- none open\n\n\*\*Needs you:\*\*/ );
-	assert.match( md, /\*\*Forum replies to post:\*\*\n- \[Handover webhook[^\]]*\]\(https:\/\/wordpress\.org\/support\/topic\/handover[^)]*\) \(Topic tag: cron\)\n\n {2}> Hi,\n {2}> Check WP_CRON\./ );
+	assert.match( md, /\*\*Today, 2026-12-10\*\* \(the last 24 h\)\n\nNothing needs you\.\nOne new cron thread\.\n\n\*\*Alarms:\*\*\n- none open\n\n\*\*Needs you:\*\*/ );
+	assert.match( md, /\*\*Forum:\*\*\n- \[Handover webhook[^\]]*\]\(https:\/\/wordpress\.org\/support\/topic\/handover[^)]*\) \(Topic tag: cron\)\n\n {2}> Hi,\n {2}> Check WP_CRON\./ );
 	assert.match( md, /\*\*Could not read:\*\* feed WP Crontrol: 503/ );
 } );
 
@@ -285,7 +286,13 @@ test( 'digest.yml: the gate first and alone on a quiet day; the model reads only
 	assert.doesNotMatch( post, /CLAUDE_CODE_OAUTH_TOKEN|run\.sh|permission-contents/ );
 	for ( const j of [ gather, post ] ) {
 		assert.match( j, /repositories: factory/ );
+		// The pinned "Today" issue (Mike, 12-12): rewritten and pinged, never a comment thread.
+		assert.match( j, /ops\/brief-post\.sh / );
+		assert.doesNotMatch( j, /gh issue comment/ );
 	}
+	const post_sh = readFileSync( new URL( './brief-post.sh', import.meta.url ), 'utf8' );
+	assert.match( post_sh, /gh issue edit "\$\{ref#\*#\}" -R "\$\{ref%#\*\}" --body-file "\$1"\ngh issue comment "\$\{ref#\*#\}" -R "\$\{ref%#\*\}" --body "Brief for \$2 ready\."/ );
+	assert.match( RULES.brief, /^Performant-Web\/factory#\d+$/ );
 	assert.equal( ( yml.match( /zizmor: ignore\[github-app\]/g ) || [] ).length, 1, 'one org-wide token, read-only, with its reason' );
 } );
 
@@ -327,5 +334,31 @@ test( 'request indexing: lastmod on or after the window\'s date, URLs without la
 	const md = digestMarkdown( f );
 	assert.equal( ( md.match( /^- \[factory#\d+\]/gm ) || [] ).length, RULES.maxShipped );
 	assert.match( md, /^- \+3 more$/m );
-	assert.doesNotMatch( md, /Request indexing|Content to preview|Forum replies/ );
+	// The pinned brief keeps every section (Mike, 12-12): "none" when empty, the forum "none new".
+	assert.match( md, /\*\*Forum:\*\*\n- none new\n\n\*\*Content to preview:\*\*\n- none\n\n\*\*Request indexing:\*\*\n- none\n/ );
+	assert.match( md, /\*\*Traffic:\*\*\n- not wired yet: the Cloudflare analytics token and site tag are For Mike on factory#328\n/ );
+	assert.match( md, /\*\*Scorecard:\*\* not built yet \(factory#328 step 4\)/ );
+} );
+
+test( 'traffic: Cloudflare Web Analytics page loads, this week vs the week before; a failed query is reported, not fatal', async () => {
+	assert.deepEqual( trafficWindows( Date.parse( '2026-12-12T13:38:00Z' ) ), { cur: [ '2026-12-05', '2026-12-11' ], prev: [ '2026-11-28', '2026-12-04' ] } );
+	const answer = ( count, visits ) => ( { data: { viewer: { accounts: [ { rumPageloadEventsAdaptiveGroups: [ { count, sum: { visits } } ] } ] } } } );
+	assert.deepEqual( rumViews( answer( 120, 80 ) ), { views: 120, visits: 80 } );
+	assert.deepEqual( rumViews( { data: { viewer: { accounts: [ { rumPageloadEventsAdaptiveGroups: [] } ] } } } ), { views: 0, visits: 0 } );
+	assert.throws( () => rumViews( { errors: [ { message: 'not authorized' } ] } ), /not authorized/ );
+	assert.equal( trafficLine( { cur: { views: 120, visits: 80 }, prev: { views: 100, visits: 70 } } ), '120 page views, 80 visits in the last 7 days (the 7 before: 100 views, +20%); Cloudflare Web Analytics' );
+	assert.equal( trafficLine( { cur: { views: 5, visits: 4 }, prev: { views: 0, visits: 0 } } ), '5 page views, 4 visits in the last 7 days (the 7 before: 0 views); Cloudflare Web Analytics' );
+	const quietApi = fakeApi( {} );
+	const fetchText = fakeFetch( { ...FEEDS, [ RULES.contact ]: JSON.stringify( fx( 'contact' ) ) } );
+	const asked = [];
+	const rum = async ( w ) => {
+		asked.push( w );
+		return w[ 0 ] === '2026-12-05' ? answer( 120, 80 ) : answer( 100, 70 );
+	};
+	const f = await collect( { api: quietApi, fetchText, rum, now: Date.parse( '2026-12-12T13:38:00Z' ) } );
+	assert.deepEqual( asked, [ [ '2026-12-05', '2026-12-11' ], [ '2026-11-28', '2026-12-04' ] ] );
+	assert.match( digestMarkdown( f ), /\*\*Traffic:\*\*\n- 120 page views, 80 visits in the last 7 days \(the 7 before: 100 views, \+20%\)/ );
+	const g = await collect( { api: quietApi, fetchText, rum: async () => ( { errors: [ { message: 'bad token' } ] } ), now: Date.parse( '2026-12-12T13:38:00Z' ) } );
+	assert.equal( g.traffic, null );
+	assert.ok( g.errors.includes( 'traffic: bad token' ) );
 } );
