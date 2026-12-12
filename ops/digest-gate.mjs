@@ -7,15 +7,14 @@
 // fetched as text for the model to read). It also refreshes STATUS.md: the
 // "Last updated" line and the In flight rows whose PRs have merged.
 //
-// Then it decides: new forum threads to answer, or anything waiting, and the
-// model drafts the replies and a 3-line summary (digest.yml's second job);
-// otherwise this script posts the digest itself and the model never starts.
+// Then it decides: new forum threads to answer, and the model drafts the
+// replies (digest.yml's second job); otherwise this script posts the digest
+// itself and the model never starts. The brief holds no model-written prose
+// other than those drafts (factory#328, 12-12).
 //
-// The digest is Mike's whole morning brief (12-12), in this order: Alarms ·
-// Needs you · Forum replies to post · Content to preview · Request indexing ·
-// Shipped · Broken · Traffic (once search-console-mcp is live; omitted until
-// then) · Spend. Empty sections that need no action are omitted. It lands at
-// 08:38 Toronto (isSlot): two UTC crons, one of which is that hour.
+// The digest is Mike's whole morning brief (12-12): the body of the pinned
+// "Today" issue (factory#358), in that issue's layout (digestMarkdown). It
+// lands at 08:38 Toronto (isSlot): two UTC crons, one of which is that hour.
 //
 // Pure functions first, I/O in collect() and main(); digest-gate.test.mjs
 // replays recorded API responses and feeds (ops/fixtures/).
@@ -31,6 +30,7 @@ const label = ( x, name ) => ( x.labels || [] ).some( ( l ) => ( l.name ?? l ) =
 const risk = ( x ) => [ 'risk:high', 'risk:medium', 'risk:low' ].find( ( r ) => label( x, r ) ) || null;
 const short = ( repo ) => repo.split( '/' )[ 1 ];
 const hoursAgo = ( iso, now ) => Math.round( ( now - Date.parse( iso ) ) / 36e5 );
+const WEEKDAYS = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
 
 // Toronto's calendar date and weekday for a moment.
 export function toronto( now ) {
@@ -134,11 +134,20 @@ export function forMikeAsks( comments, { approvers = RULES.approvers, openUrls =
 			if ( answered ) {
 				continue;
 			}
-			const line = ( c.body.slice( at + 13 ).split( '\n' ).map( ( s ) => s.trim() ).filter( Boolean )[ 0 ] || '' ).replace( /^\d+\.\s*/, '' ).slice( 0, 160 );
-			asks.push( { url: c.html_url, line, at: c.created_at } );
+			const whole = ( c.body.slice( at + 13 ).split( '\n' ).map( ( s ) => s.trim() ).filter( Boolean )[ 0 ] || '' ).replace( /^\d+\.\s*/, '' );
+			// The pull requests the ask's first line names; openAsks drops it once they are all closed.
+			const pulls = [ ...new Set( [ ...whole.matchAll( /https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+/g ) ].map( ( m ) => m[ 0 ] ) ) ];
+			asks.push( { url: c.html_url, line: whole.slice( 0, 160 ), at: c.created_at, pulls } );
 		}
 	}
 	return asks;
+}
+
+// An ask that is about pull requests ("add mike-approved to …/pull/3") is
+// done when every one it names is merged or closed, whether or not anyone
+// wrote back. `closed` is the set of those URLs that are.
+export function openAsks( asks, closed ) {
+	return asks.filter( ( a ) => ! ( a.pulls?.length && a.pulls.every( ( u ) => closed.has( u ) ) ) );
 }
 
 export function trialApprovals( comments, { since, until = RULES.trialUntil, now } ) {
@@ -331,30 +340,62 @@ export function trafficLine( t ) {
 }
 
 export function decide( f ) {
-	const waiting = f.waitingMike.length + f.needsHuman.length + f.forMike.length;
 	const reasons = [];
 	if ( f.forum.length ) {
 		reasons.push( `${ f.forum.length } new forum thread(s)` );
 	}
-	if ( waiting ) {
-		reasons.push( `${ waiting } item(s) waiting for Mike` );
-	}
 	return { work: reasons.length > 0, reasons };
 }
 
-// The digest comment's body: Mike's order (12-12), every item with its link,
-// about 20 lines. Sections that would say "nothing" and need no action are
-// omitted, except Needs you and Broken, whose "nothing" is the news.
+// The In flight table's rows (factory#358): one per lane in rules order, then
+// "Other" for a repo in no lane that has something open. State is counts and
+// links; Next is the first issue the developer would pick.
+export function inFlightRows( inFlight, lanes = RULES.lanes ) {
+	const prLink = ( x ) => `[${ short( x.repo ) }#${ x.number }](${ x.url })`;
+	const laned = new Set( lanes.flatMap( ( l ) => l.repos ) );
+	const other = inFlight.filter( ( r ) => ! laned.has( r.repo ) && ( r.prs.length || r.ready.length || r.working ) );
+	const rows = lanes.map( ( l ) => ( { name: l.name, repos: inFlight.filter( ( r ) => l.repos.includes( r.repo ) ) } ) );
+	if ( other.length ) {
+		rows.push( { name: `Other (${ other.map( ( r ) => short( r.repo ) ).join( ', ' ) })`, repos: other } );
+	}
+	return rows.map( ( { name, repos } ) => {
+		const prs = repos.flatMap( ( r ) => r.prs.map( ( p ) => ( { repo: r.repo, ...p } ) ) );
+		const ready = repos.flatMap( ( r ) => r.ready.map( ( i ) => ( { repo: r.repo, ...i } ) ) );
+		const working = repos.reduce( ( n, r ) => n + r.working, 0 );
+		const state = [];
+		if ( prs.length ) {
+			state.push( `${ prs.length } open PR(s): ${ prs.slice( 0, 3 ).map( prLink ).join( ', ' ) }${ prs.length > 3 ? ` +${ prs.length - 3 } more` : '' }` );
+		}
+		if ( working ) {
+			state.push( `${ working } issue(s) being worked on` );
+		}
+		if ( ready.length ) {
+			state.push( `${ ready.length } issue(s) ready` );
+		}
+		return {
+			lane: name,
+			state: state.join( '; ' ) || 'nothing open',
+			// A pipe in a title would end the table cell.
+			next: ready.length ? `${ prLink( ready[ 0 ] ) } ${ ready[ 0 ].title.replace( /\|/g, '/' ) }` : 'nothing queued',
+		};
+	} );
+}
+
+// The brief's body, in the layout of the pinned "Today" issue (factory#358;
+// Mike, 12-12): Alarms · Needs you · Forum · Content to preview · Request
+// indexing · Shipped (with Removed URLs) · In flight (a row per lane) ·
+// Working / not · Traffic · Spend and minutes. Every section is always
+// there, "none" when empty, so the task that renders Mike's doc copies it
+// section by section. Facts only: nothing here is a model's prose except a
+// forum reply draft, which is marked as one.
 export function digestMarkdown( f, model = null ) {
 	const L = [];
 	const link = ( x ) => `[${ x.repo ? `${ short( x.repo ) }#${ x.number }` : `#${ x.number }` }](${ x.url })`;
 	const none = ( items, empty = '- none' ) => ( items.length ? items : [ empty ] );
-	// The pinned "Today" issue (Mike, 12-12): every section always present, "none" when empty.
-	L.push( `**Today, ${ f.date }** (the last ${ f.windowHours } h)`, '' );
-	if ( model?.summary ) {
-		L.push( model.summary.trim(), '' );
-	}
-	L.push( '**Alarms:**', ...none( f.alarms.map( ( a ) => `- ${ link( a ) } ${ a.title }` ), '- none open' ), '' );
+	// A short section is one line when empty ("**Forum:** none new.") and a list otherwise.
+	const inline = ( name, items, empty ) => ( items.length ? [ `**${ name }:**`, ...items, '' ] : [ `**${ name }:** ${ empty }`, '' ] );
+	L.push( `# Today — ${ f.weekday ? `${ f.weekday } ` : '' }${ f.date }`, '', `_Rewritten every morning by \`ci\`'s digest workflow, from the last ${ f.windowHours } h. Facts only._`, '' );
+	L.push( ...inline( 'Alarms', f.alarms.map( ( a ) => `- ${ link( a ) } ${ a.title }` ), 'none open.' ) );
 	const needs = [];
 	for ( const p of f.waitingMike ) {
 		needs.push( `- ${ link( p ) } ${ p.title } (${ p.why })` );
@@ -368,26 +409,40 @@ export function digestMarkdown( f, model = null ) {
 	for ( const p of f.p0 ) {
 		needs.push( `- p0 ${ link( p ) } ${ p.title }, open ${ p.ageH } h` );
 	}
-	L.push( '**Needs you:**', ...none( needs ), '' );
+	L.push( '## Needs you', ...none( needs ), '' );
 	// Never omitted (Mike, 12-12): "none new" says the feeds were read.
 	const forum = [];
 	for ( const t of f.forum ) {
 		forum.push( `- [${ t.title }](${ t.link }) (${ t.feed })` );
 		const d = model?.drafts?.find( ( x ) => x.link === t.link );
 		if ( d?.reply ) {
-			forum.push( '', ...d.reply.trim().split( '\n' ).map( ( s ) => `  > ${ s }` ), '' );
+			forum.push( '', '  Draft reply:', '', ...d.reply.trim().split( '\n' ).map( ( s ) => `  > ${ s }` ), '' );
 		}
 	}
-	L.push( '**Forum:**', ...none( forum, '- none new' ), '' );
-	L.push( '**Content to preview:**', ...none( ( f.previews || [] ).map( ( p ) => `- ${ link( p ) } ${ p.title }: [preview](${ p.preview })${ p.line ? ` · ${ p.line }` : '' }` ) ), '' );
+	L.push( ...inline( 'Forum', forum, 'none new.' ) );
+	L.push( '## Content to preview', ...none( ( f.previews || [] ).map( ( p ) => `- ${ link( p ) } ${ p.title }: [preview](${ p.preview })${ p.line ? ` · ${ p.line }` : '' }` ) ), '' );
 	const urls = ( f.indexing || [] ).map( ( u ) => `- ${ u.loc }` );
-	L.push( urls.length ? '**Request indexing** (paste into Search Console → URL inspection):' : '**Request indexing:**', ...none( urls ), '' );
+	L.push( ...( urls.length ? [ '**Request indexing** (paste into Search Console → URL inspection):', ...urls, '' ] : [ '**Request indexing:** none.', '' ] ) );
 	const max = RULES.maxShipped;
 	const shipped = f.merged.slice( 0, max ).map( ( p ) => `- ${ link( p ) } ${ p.title }` );
 	if ( f.merged.length > max ) {
 		shipped.push( `- +${ f.merged.length - max } more` );
 	}
-	L.push( '**Shipped:**', ...none( shipped ), '' );
+	// null: nothing compares the live pages yet (the nightly crawl is ci#13).
+	const removed = f.removedUrls ?? null;
+	shipped.push( `- **Removed URLs:** ${ removed === null ? 'not checked yet (the nightly crawl is ci#13).' : removed.length ? removed.join( ', ' ) : 'none.' }` );
+	L.push( `## Shipped (last ${ f.windowHours } h)`, ...shipped, '' );
+	L.push( '## In flight', '| Lane | State | Next |', '|---|---|---|', ...inFlightRows( f.inFlight || [] ).map( ( r ) => `| ${ r.lane } | ${ r.state } | ${ r.next } |` ), '' );
+	const well = [];
+	if ( f.merged.length ) {
+		well.push( `${ f.merged.length } PR(s) merged in the last ${ f.windowHours } h` );
+	}
+	if ( ! f.failedMain.length ) {
+		well.push( '`main` green in every repo' );
+	}
+	if ( f.contact.ok ) {
+		well.push( 'contact form open' );
+	}
 	const broken = [];
 	for ( const r of f.failedMain ) {
 		broken.push( `- ${ short( r.repo ) }: ${ r.name } failed on main ([run](${ r.url }))` );
@@ -398,8 +453,8 @@ export function digestMarkdown( f, model = null ) {
 	if ( ! f.contact.ok ) {
 		broken.push( `- Contact form: ${ f.contact.text }` );
 	}
-	L.push( '**Broken:**', ...none( broken, '- none: main is green, contact form open, Brevo ok' ), '' );
-	L.push( '**Traffic:**', `- ${ trafficLine( f.traffic ) }`, '' );
+	L.push( '## Working / not', `**Going well:** ${ well.length ? `${ well.join( '; ' ) }.` : 'nothing to report.' }`, ...( broken.length ? [ '**Not so well:**', ...broken ] : [ '**Not so well:** nothing broken.' ] ), '' );
+	L.push( '## Traffic', trafficLine( f.traffic ), '' );
 	const spend = [ `- ${ f.agentRuns.count } agent run(s), $${ f.agentRuns.costUsd.toFixed( 2 ) }` ];
 	if ( f.waitingLead ) {
 		spend.push( `- ${ f.waitingLead } PR(s) waiting for the lead review` );
@@ -413,8 +468,8 @@ export function digestMarkdown( f, model = null ) {
 	if ( f.ideas.length ) {
 		spend.push( `- New ideas: ${ f.ideas.map( link ).join( ', ' ) }` );
 	}
-	L.push( '**Spend / minutes:**', ...spend, '' );
-	L.push( RULES.scorecard ? `**Scorecard:** [the latest](${ RULES.scorecard })` : '**Scorecard:** not built yet (factory#328 step 4)', '' );
+	spend.push( RULES.scorecard ? `- Scorecard: [the latest](${ RULES.scorecard })` : '- Scorecard: not built yet (factory#328 step 4)' );
+	L.push( '## Spend and minutes', ...spend, '' );
 	if ( f.errors.length ) {
 		L.push( '**Could not read:** ' + f.errors.join( '; ' ), '' );
 	}
@@ -429,7 +484,7 @@ export async function collect( { api, fetchText, rum = null, now = Date.now(), r
 	const since = now - hours * 36e5;
 	const sinceIso = new Date( since ).toISOString();
 	const errors = [];
-	const f = { date: toronto( now ).date, windowHours: hours, since: sinceIso, merged: [], waitingMike: [], waitingLead: 0, needsHuman: [], failedMain: [], agentRuns: { count: 0, costUsd: 0, runs: [], blocked: [] }, alarms: [], ideas: [], p0: [], forMike: [], trialApprovals: [], contact: null, usageAlert: null, forum: [], previews: [], indexing: [], traffic: null, errors };
+	const f = { date: toronto( now ).date, weekday: WEEKDAYS[ toronto( now ).weekday ] || toronto( now ).weekday, removedUrls: null, inFlight: [], windowHours: hours, since: sinceIso, merged: [], waitingMike: [], waitingLead: 0, needsHuman: [], failedMain: [], agentRuns: { count: 0, costUsd: 0, runs: [], blocked: [] }, alarms: [], ideas: [], p0: [], forMike: [], trialApprovals: [], contact: null, usageAlert: null, forum: [], previews: [], indexing: [], traffic: null, errors };
 	const tryIt = async ( what, fn ) => {
 		try {
 			return await fn();
@@ -447,6 +502,14 @@ export async function collect( { api, fetchText, rum = null, now = Date.now(), r
 			f.merged.push( { repo, ...p } );
 		}
 		const open = await tryIt( `${ repo } open pulls`, () => api( `repos/${ repo }/pulls?state=open&per_page=100`, { paginate: true } ) );
+		const ready = await tryIt( `${ repo } ready`, () => api( `repos/${ repo }/issues?state=open&labels=ready&per_page=100`, { paginate: true } ) );
+		const queue = ( ready || [] ).filter( ( i ) => ! i.pull_request );
+		f.inFlight.push( {
+			repo,
+			prs: ( open || [] ).filter( ( p ) => ! p.draft ).map( ( p ) => ( { number: p.number, url: p.html_url } ) ),
+			ready: queue.filter( ( i ) => ! label( i, 'agent-working' ) ).map( ( i ) => ( { number: i.number, title: i.title, url: i.html_url } ) ),
+			working: queue.filter( ( i ) => label( i, 'agent-working' ) ).length,
+		} );
 		const w = waiting( open || [] );
 		f.waitingMike.push( ...w.mike.map( ( p ) => ( { repo, ...p } ) ) );
 		f.waitingLead += w.lead;
@@ -478,7 +541,16 @@ export async function collect( { api, fetchText, rum = null, now = Date.now(), r
 	const askSince = new Date( now - rules.askDays * 864e5 ).toISOString();
 	const askComments = await tryIt( 'For Mike asks', () => api( `repos/${ home }/issues/comments?since=${ encodeURIComponent( askSince ) }&per_page=100`, { paginate: true } ) );
 	const openIssues = await tryIt( 'open issues', () => api( `repos/${ home }/issues?state=open&per_page=100`, { paginate: true } ) );
-	f.forMike = forMikeAsks( askComments || [], { approvers: rules.approvers, openUrls: openIssues ? new Set( openIssues.map( ( i ) => i.url ) ) : null } );
+	const asks = forMikeAsks( askComments || [], { approvers: rules.approvers, openUrls: openIssues ? new Set( openIssues.map( ( i ) => i.url ) ) : null } );
+	const closedPulls = new Set();
+	for ( const u of [ ...new Set( asks.flatMap( ( a ) => a.pulls ) ) ].slice( 0, 40 ) ) {
+		const [ , repo, number ] = /github\.com\/([\w.-]+\/[\w.-]+)\/pull\/(\d+)/.exec( u );
+		const pr = await tryIt( `ask ${ short( repo ) }#${ number }`, () => api( `repos/${ repo }/pulls/${ number }` ) );
+		if ( pr?.state === 'closed' ) {
+			closedPulls.add( u );
+		}
+	}
+	f.forMike = openAsks( asks, closedPulls );
 	const usage = await tryIt( 'usage', () => api( `repos/${ rules.usageIssue.split( '#' )[ 0 ] }/issues/${ rules.usageIssue.split( '#' )[ 1 ] }/comments?per_page=100`, { paginate: true } ) );
 	f.usageAlert = usageAlert( usage || [], since );
 	const contactJson = await tryIt( 'contact', async () => JSON.parse( await fetchText( rules.contact ) ) );
@@ -624,7 +696,7 @@ async function main() {
 		appendFileSync( GITHUB_OUTPUT, `work=${ d.work }\nslot=true\n` );
 	}
 	if ( GITHUB_STEP_SUMMARY ) {
-		appendFileSync( GITHUB_STEP_SUMMARY, `### Digest gate\n\n${ d.work ? `The model runs: ${ d.reasons.join( ', ' ) }.` : 'Nothing to draft and nothing waiting: the digest posts itself, no model.' }\n\n${ digestMarkdown( f ) }\n` );
+		appendFileSync( GITHUB_STEP_SUMMARY, `### Digest gate\n\n${ d.work ? `The model runs: ${ d.reasons.join( ', ' ) }.` : 'No forum thread to draft a reply for: the digest posts itself, no model.' }\n\n${ digestMarkdown( f ) }\n` );
 	}
 	console.log( d.work ? `Work: ${ d.reasons.join( ', ' ) }` : 'No work for the model.' );
 	if ( f.errors.length ) {

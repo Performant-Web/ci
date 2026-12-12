@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { parseModel } from './digest-compose.mjs';
-import { agentRuns, collect, contactHealth, decide, digestMarkdown, factsMarkdown, failedRuns, firstLine, forMikeAsks, forumItems, isSlot, mergedSince, previewOf, refsOf, rumQuery, rumViews, RULES, sitemapUpdates, statusUpdate, topicText, toronto, trafficLine, trafficWindows, trialApprovals, usageAlert, waiting, windowHours } from './digest-gate.mjs';
+import { agentRuns, collect, contactHealth, decide, digestMarkdown, factsMarkdown, inFlightRows, failedRuns, openAsks, firstLine, forMikeAsks, forumItems, isSlot, mergedSince, previewOf, refsOf, rumQuery, rumViews, RULES, sitemapUpdates, statusUpdate, topicText, toronto, trafficLine, trafficWindows, trialApprovals, usageAlert, waiting, windowHours } from './digest-gate.mjs';
 
 const fx = ( name ) => JSON.parse( readFileSync( new URL( `./fixtures/${ name }.json`, import.meta.url ), 'utf8' ) );
 const text = ( name ) => readFileSync( new URL( `./fixtures/${ name }`, import.meta.url ), 'utf8' );
@@ -87,6 +87,13 @@ test( 'For Mike asks: open unless Mike answered later; the IDE\'s own comments t
 	assert.deepEqual( forMikeAsks( [ ask, mk( 'Mike-pw', 'Approved.', 2 ) ] ), [], 'Mike answered' );
 	assert.deepEqual( forMikeAsks( [ ask, mk( 'someone', 'Approved.', 2 ) ] ).length, 1, 'only an approver answers' );
 	assert.deepEqual( forMikeAsks( [ ask ], { openUrls: new Set() } ), [], 'a closed thread has no open asks' );
+	// An ask about pull requests is done once every one it names is merged or closed.
+	const P = 'https://github.com/Performant-Web/ci/pull/';
+	const two = forMikeAsks( [ mk( 'Mike-pw', `IDE: done.\n\n**For Mike:**\n\n1. ${ P }3 and ${ P }4: approve, then say "swap". ${ P }3 again.\n2. ${ P }9: later.`, 1 ) ] );
+	assert.deepEqual( two.map( ( a ) => a.pulls ), [ [ `${ P }3`, `${ P }4` ] ], 'the first line\'s pull requests, each once' );
+	assert.deepEqual( openAsks( two, new Set( [ `${ P }3` ] ) ).length, 1, 'one of two still open' );
+	assert.deepEqual( openAsks( two, new Set( [ `${ P }3`, `${ P }4` ] ) ), [], 'both closed: done' );
+	assert.deepEqual( openAsks( forMikeAsks( [ ask ] ), new Set( [ `${ P }3` ] ) ).length, 1, 'an ask that names no pull request stays until Mike answers' );
 } );
 
 test( 'trial approvals until 12-23, usage alert in the window, contact health', () => {
@@ -176,7 +183,7 @@ const fakeFetch = ( map ) => async ( url ) => {
 };
 const FEEDS = { ...Object.fromEntries( RULES.feeds.map( ( f ) => [ f.url, f.name === 'Topic tag: cron' ? text( 'feed-topic-tag-cron.xml' ) : f.name === 'WooCommerce' ? text( 'feed-woocommerce.xml' ) : '<rss><channel></channel></rss>' ] ) ), [ RULES.sitemap ]: text( 'sitemap.xml' ) };
 
-test( 'collect over the recording: the facts Mike would have read on the morning of 12-12, and no model needed for the forum, but yes for what waits', async () => {
+test( 'collect over the recording: the facts Mike would have read on the morning of 12-12, and no model needed: nothing in the forum', async () => {
 	const api = fakeApi();
 	const f = await collect( { api, fetchText: fakeFetch( { ...FEEDS, [ RULES.contact ]: JSON.stringify( fx( 'contact' ) ) } ), now: NOW } );
 	assert.equal( f.date, '2026-12-11' );
@@ -190,22 +197,25 @@ test( 'collect over the recording: the facts Mike would have read on the morning
 	assert.equal( f.contact.ok, true );
 	assert.match( f.usageAlert.line, /on track to cost/, 'the 00:27 usage alert is inside the window' );
 	assert.deepEqual( f.errors, [] );
-	const d = decide( f );
-	assert.equal( d.work, true );
-	assert.match( d.reasons.join( ' ' ), /waiting for Mike/ );
-	assert.doesNotMatch( d.reasons.join( ' ' ), /forum/ );
+	// Items waiting for Mike are in the brief; they are not work for a model.
+	assert.deepEqual( decide( f ), { work: false, reasons: [] } );
 	const md = digestMarkdown( f );
-	assert.match( md, /^\*\*Today, 2026-12-11\*\* \(the last 24 h\)/ );
+	assert.match( md, /^# Today — Friday 2026-12-11\n\n_Rewritten every morning by `ci`'s digest workflow, from the last 24 h\. Facts only\._\n/ );
 	assert.match( md, /\*\*Alarms:\*\*\n- \[factory#333\]/, 'alarms come first' );
-	assert.match( md, /\*\*Needs you:\*\*\n- \[factory#3(24|35)\]/ );
-	const order = [ '**Alarms:**', '**Needs you:**', '**Forum:**', '**Content to preview:**', '**Request indexing**', '**Shipped:**', '**Broken:**', '**Traffic:**', '**Spend / minutes:**', '**Scorecard:**' ].map( ( s ) => md.indexOf( s ) );
-	assert.ok( order.every( ( at, i ) => at >= 0 && ( i === 0 || at > order[ i - 1 ] ) ), `Mike's order, every section present: ${ order }` );
+	assert.match( md, /## Needs you\n- \[factory#3(24|35)\]/ );
+	// The layout of the pinned issue (factory#358), every section present.
+	const order = [ '# Today', '**Alarms:**', '## Needs you', '**Forum:**', '## Content to preview', '**Request indexing**', '## Shipped (last 24 h)', '**Removed URLs:**', '## In flight', '## Working / not', '**Going well:**', '**Not so well:**', '## Traffic', '## Spend and minutes', 'Scorecard:' ].map( ( s ) => md.indexOf( s ) );
+	assert.ok( order.every( ( at, i ) => at >= 0 && ( i === 0 || at > order[ i - 1 ] ) ), `the issue's order, every section present: ${ order }` );
+	assert.doesNotMatch( md, /\*\*Broken:\*\*|\*\*Scorecard:\*\*/, 'the old section names are gone' );
 	assert.match( md, /\*\*Request indexing\*\* \(paste into Search Console → URL inspection\):\n- https:\/\/performantweb\.com\// );
 	assert.deepEqual( f.indexing.map( ( u ) => u.lastmod ).filter( ( d ) => d < '2026-12-10' ), [], 'only lastmod on or after the window\'s Toronto date' );
 	assert.deepEqual( f.previews, [], 'no website PR in the recording' );
-	assert.match( md, /\*\*Content to preview:\*\*\n- none\n/ );
-	assert.match( md, /\*\*Shipped:\*\*\n- \[factory#/ );
-	assert.match( md, /\*\*Broken:\*\*\n- factory: agent-selftest failed on main \(\[run\]\(https:\/\/github\.com\/Performant-Web\/factory\/actions\/runs\/\d+\)\)/ );
+	assert.match( md, /## Content to preview\n- none\n/ );
+	assert.match( md, /## Shipped \(last 24 h\)\n- \[factory#/ );
+	assert.match( md, /- \*\*Removed URLs:\*\* not checked yet \(the nightly crawl is ci#13\)\.\n\n## In flight\n\| Lane \| State \| Next \|\n\|---\|---\|---\|\n\| Cron Manager \| /, 'Removed URLs closes Shipped; the table follows' );
+	assert.equal( ( md.match( /^\| (Cron Manager|3D viewer, PDF invoices, Activity log|Website|Factory) \|/gm ) || [] ).length, 4, 'a row per lane, also when a lane has nothing open' );
+	assert.match( md, /\*\*Going well:\*\* \d+ PR\(s\) merged in the last 24 h; contact form open\.\n\*\*Not so well:\*\*\n- factory: agent-selftest failed on main \(\[run\]\(https:\/\/github\.com\/Performant-Web\/factory\/actions\/runs\/\d+\)\)/ );
+	assert.doesNotMatch( md, /`main` green in every repo/, 'not claimed on a day main failed' );
 	assert.match( md, /<!-- digest date=2026-12-11 -->$/ );
 	const facts = factsMarkdown( f );
 	assert.match( facts, /No new forum threads: no drafts\./ );
@@ -223,7 +233,7 @@ test( 'collect: a quiet morning posts itself; a feed failure is reported, not fa
 	} );
 	const quiet = await collect( { api: quietApi, fetchText: fakeFetch( { ...FEEDS, [ RULES.contact ]: JSON.stringify( fx( 'contact' ) ) } ), now: NOW } );
 	assert.deepEqual( decide( quiet ), { work: false, reasons: [] } );
-	assert.match( digestMarkdown( quiet ), /\*\*Alarms:\*\*\n- none open\n\n\*\*Needs you:\*\*\n- none\n\n\*\*Forum:\*\*\n- none new\n/ );
+	assert.match( digestMarkdown( quiet ), /\*\*Alarms:\*\* none open\.\n\n## Needs you\n- none\n\n\*\*Forum:\*\* none new\.\n/ );
 
 	// A thread in the window (the clock moved to 12-10), a broken feed, a topic page.
 	const topicDir = new URL( './fixtures/', import.meta.url ).pathname + '../../' + 'node_modules/.tmp-digest-topics';
@@ -239,8 +249,10 @@ test( 'collect: a quiet morning posts itself; a feed failure is reported, not fa
 	assert.deepEqual( decide( f ), { work: true, reasons: [ '1 new forum thread(s)' ] } );
 	assert.match( factsMarkdown( f ), /Forum threads \(1\); draft for at most 2/ );
 	const md = digestMarkdown( f, { summary: 'Nothing needs you.\nOne new cron thread.\n', drafts: [ { link, reply: 'Hi,\nCheck WP_CRON.' } ] } );
-	assert.match( md, /\*\*Today, 2026-12-10\*\* \(the last 24 h\)\n\nNothing needs you\.\nOne new cron thread\.\n\n\*\*Alarms:\*\*\n- none open\n\n\*\*Needs you:\*\*/ );
-	assert.match( md, /\*\*Forum:\*\*\n- \[Handover webhook[^\]]*\]\(https:\/\/wordpress\.org\/support\/topic\/handover[^)]*\) \(Topic tag: cron\)\n\n {2}> Hi,\n {2}> Check WP_CRON\./ );
+	// A summary the model sends anyway is not printed: the brief is facts (factory#328, 12-12).
+	assert.doesNotMatch( md, /Nothing needs you|One new cron thread/ );
+	assert.match( md, /^# Today — Thursday 2026-12-10\n\n_Rewritten[^\n]*\n\n\*\*Alarms:\*\* none open\.\n\n## Needs you/ );
+	assert.match( md, /\*\*Forum:\*\*\n- \[Handover webhook[^\]]*\]\(https:\/\/wordpress\.org\/support\/topic\/handover[^)]*\) \(Topic tag: cron\)\n\n {2}Draft reply:\n\n {2}> Hi,\n {2}> Check WP_CRON\./ );
 	assert.match( md, /\*\*Could not read:\*\* feed WP Crontrol: 503/ );
 } );
 
@@ -325,8 +337,10 @@ test( 'content to preview: the Cloudflare bot\'s Preview link and the PR body\'s
 	const f = await collect( { api, fetchText: fakeFetch( { ...FEEDS, [ RULES.contact ]: JSON.stringify( fx( 'contact' ) ) } ), now: NOW } );
 	assert.deepEqual( f.previews, [ { repo: 'Performant-Web/website', number: 106, title: pr.title, url: pr.html_url, preview: 'https://ccf52b0b-performant-website.example.workers.dev', line: 'The screenshots looked fuzzy on retina screens.' } ], 'drafts are not previewed' );
 	const md = digestMarkdown( f );
-	assert.match( md, /\*\*Content to preview:\*\*\n- \[website#106\]\(https:\/\/github\.com\/Performant-Web\/website\/pull\/106\) Past-due guide: retina screenshots: \[preview\]\(https:\/\/ccf52b0b-performant-website\.example\.workers\.dev\) · The screenshots looked fuzzy on retina screens\./ );
-	assert.ok( md.indexOf( '**Needs you:**' ) < md.indexOf( '**Content to preview:**' ) && md.indexOf( '**Content to preview:**' ) < md.indexOf( '**Request indexing**' ) && md.indexOf( '**Request indexing**' ) < md.indexOf( '**Shipped:**' ) );
+	assert.match( md, /## Content to preview\n- \[website#106\]\(https:\/\/github\.com\/Performant-Web\/website\/pull\/106\) Past-due guide: retina screenshots: \[preview\]\(https:\/\/ccf52b0b-performant-website\.example\.workers\.dev\) · The screenshots looked fuzzy on retina screens\./ );
+	assert.ok( md.indexOf( '## Needs you' ) < md.indexOf( '## Content to preview' ) && md.indexOf( '## Content to preview' ) < md.indexOf( '**Request indexing' ) && md.indexOf( '**Request indexing' ) < md.indexOf( '## Shipped' ) );
+	// The website's open PR is in its lane; the draft is not counted.
+	assert.match( md, /^\| Website \| 1 open PR\(s\): \[website#106\]\(https:\/\/github\.com\/Performant-Web\/website\/pull\/106\) \| nothing queued \|$/m );
 } );
 
 test( 'request indexing: lastmod on or after the window\'s date, URLs without lastmod never; Shipped caps at maxShipped', () => {
@@ -339,9 +353,14 @@ test( 'request indexing: lastmod on or after the window\'s date, URLs without la
 	assert.equal( ( md.match( /^- \[factory#\d+\]/gm ) || [] ).length, RULES.maxShipped );
 	assert.match( md, /^- \+3 more$/m );
 	// The pinned brief keeps every section (Mike, 12-12): "none" when empty, the forum "none new".
-	assert.match( md, /\*\*Forum:\*\*\n- none new\n\n\*\*Content to preview:\*\*\n- none\n\n\*\*Request indexing:\*\*\n- none\n/ );
-	assert.match( md, /\*\*Traffic:\*\*\n- not wired yet: the Cloudflare analytics token and site tag are For Mike on factory#328\n/ );
-	assert.match( md, /\*\*Scorecard:\*\* not built yet \(factory#328 step 4\)/ );
+	assert.match( md, /\*\*Forum:\*\* none new\.\n\n## Content to preview\n- none\n\n\*\*Request indexing:\*\* none\.\n/ );
+	assert.match( md, /## Traffic\nnot wired yet: the Cloudflare analytics token and site tag are For Mike on factory#328\n/ );
+	assert.match( md, /## Spend and minutes\n- 0 agent run\(s\), \$0\.00\n- Scorecard: not built yet \(factory#328 step 4\)\n/ );
+	assert.match( md, /\*\*Going well:\*\* 11 PR\(s\) merged in the last 24 h; `main` green in every repo; contact form open\.\n\*\*Not so well:\*\* nothing broken\.\n/ );
+	// Removed URLs: not checked, none, or the list.
+	assert.match( digestMarkdown( { ...f, removedUrls: [] } ), /- \*\*Removed URLs:\*\* none\.\n/ );
+	assert.match( digestMarkdown( { ...f, removedUrls: [ 'https://x.test/gone' ] } ), /- \*\*Removed URLs:\*\* https:\/\/x\.test\/gone\n/ );
+	assert.match( digestMarkdown( { ...f, merged: [], contact: { ok: false, text: 'closed' } } ), /\*\*Going well:\*\* `main` green in every repo\.\n\*\*Not so well:\*\*\n- Contact form: closed\n/ );
 } );
 
 test( 'traffic: Cloudflare Web Analytics page loads, this week vs the week before; a failed query is reported, not fatal', async () => {
@@ -367,8 +386,48 @@ test( 'traffic: Cloudflare Web Analytics page loads, this week vs the week befor
 	};
 	const f = await collect( { api: quietApi, fetchText, rum, now: Date.parse( '2026-12-12T13:38:00Z' ) } );
 	assert.deepEqual( asked, [ [ '2026-12-05', '2026-12-11' ], [ '2026-11-28', '2026-12-04' ] ] );
-	assert.match( digestMarkdown( f ), /\*\*Traffic:\*\*\n- 120 page views, 80 visits in the last 7 days \(the 7 before: 100 views, \+20%\)/ );
+	assert.match( digestMarkdown( f ), /## Traffic\n120 page views, 80 visits in the last 7 days \(the 7 before: 100 views, \+20%\)/ );
 	const g = await collect( { api: quietApi, fetchText, rum: async () => ( { errors: [ { message: 'bad token' } ] } ), now: Date.parse( '2026-12-12T13:38:00Z' ) } );
 	assert.equal( g.traffic, null );
 	assert.ok( g.errors.includes( 'traffic: bad token' ) );
+} );
+
+test( 'in flight: a row per lane in rules order; counts, the first three PRs, the next ready issue; unlaned repos under Other', () => {
+	const O = 'Performant-Web';
+	const pr = ( repo, n ) => ( { number: n, url: `https://github.com/${ O }/${ repo }/pull/${ n }` } );
+	const issue = ( repo, n, title ) => ( { number: n, title, url: `https://github.com/${ O }/${ repo }/issues/${ n }` } );
+	const lanes = [ { name: 'Cron Manager', repos: [ `${ O }/performant-cron-manager` ] }, { name: 'Factory', repos: [ `${ O }/factory`, `${ O }/ci` ] }, { name: 'Website', repos: [ `${ O }/website` ] } ];
+	const rows = inFlightRows( [
+		{ repo: `${ O }/performant-cron-manager`, prs: [ 138, 139, 140, 141 ].map( ( n ) => pr( 'performant-cron-manager', n ) ), ready: [ issue( 'performant-cron-manager', 120, 'F5: lists | clean-up' ), issue( 'performant-cron-manager', 121, 'F7' ) ], working: 2 },
+		{ repo: `${ O }/factory`, prs: [ pr( 'factory', 357 ) ], ready: [], working: 0 },
+		{ repo: `${ O }/ci`, prs: [ pr( 'ci', 11 ) ], ready: [ issue( 'ci', 9, 'Scorecard' ) ], working: 0 },
+		{ repo: `${ O }/sitesignals`, prs: [ pr( 'sitesignals', 2 ) ], ready: [], working: 0 },
+		{ repo: `${ O }/.github`, prs: [], ready: [], working: 0 },
+	], lanes );
+	assert.deepEqual( rows, [
+		{ lane: 'Cron Manager', state: `4 open PR(s): [performant-cron-manager#138](https://github.com/${ O }/performant-cron-manager/pull/138), [performant-cron-manager#139](https://github.com/${ O }/performant-cron-manager/pull/139), [performant-cron-manager#140](https://github.com/${ O }/performant-cron-manager/pull/140) +1 more; 2 issue(s) being worked on; 2 issue(s) ready`, next: `[performant-cron-manager#120](https://github.com/${ O }/performant-cron-manager/issues/120) F5: lists / clean-up` },
+		{ lane: 'Factory', state: `2 open PR(s): [factory#357](https://github.com/${ O }/factory/pull/357), [ci#11](https://github.com/${ O }/ci/pull/11); 1 issue(s) ready`, next: `[ci#9](https://github.com/${ O }/ci/issues/9) Scorecard` },
+		{ lane: 'Website', state: 'nothing open', next: 'nothing queued' },
+		{ lane: 'Other (sitesignals)', state: `1 open PR(s): [sitesignals#2](https://github.com/${ O }/sitesignals/pull/2)`, next: 'nothing queued' },
+	] );
+	// The rules name every lane's repos in full, so a renamed repo is noticed here.
+	assert.ok( RULES.lanes.every( ( l ) => l.name && l.repos.length && l.repos.every( ( r ) => /^Performant-Web\/[\w.-]+$/.test( r ) ) ) );
+	assert.match( RULES.brief, /^Performant-Web\/factory#358$/ );
+} );
+
+test( 'asks: one about a pull request leaves the brief when that pull request is merged or closed', async () => {
+	const issue = 'https://api.github.com/repos/Performant-Web/factory/issues/313';
+	const ask = { user: { login: 'Mike-pw' }, body: 'IDE: built.\n\n**For Mike:** https://github.com/Performant-Web/ci/pull/3: approve, or say what to change.', created_at: '2026-12-11T10:00:00Z', html_url: 'https://github.com/Performant-Web/factory/issues/313#issuecomment-1', issue_url: issue };
+	const run = async ( state ) => {
+		const api = fakeApi( {
+			'^repos/Performant-Web/factory/issues/comments\\?since=': [ ask ],
+			'^repos/Performant-Web/factory/issues\\?state=open&per_page': [ { url: issue } ],
+			'^repos/Performant-Web/ci/pulls/3$': { state },
+		} );
+		const f = await collect( { api, fetchText: fakeFetch( { ...FEEDS, [ RULES.contact ]: JSON.stringify( fx( 'contact' ) ) } ), now: NOW } );
+		assert.ok( api.log.includes( 'repos/Performant-Web/ci/pulls/3' ), 'the pull request the ask names is looked up' );
+		return f.forMike.map( ( a ) => a.url );
+	};
+	assert.deepEqual( await run( 'open' ), [ ask.html_url ] );
+	assert.deepEqual( await run( 'closed' ), [] );
 } );

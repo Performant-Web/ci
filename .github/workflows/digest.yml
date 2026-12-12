@@ -1,23 +1,25 @@
 name: digest
 
 # The daily digest (factory#328 step 2; DECISIONS row 66): Mike's morning
-# brief, written into the body of the pinned "Today" issue (factory#349; Mike,
+# brief, written into the body of the "Today" issue (factory#358; Mike,
 # 12-12) with a one-line comment that pings him, and the STATUS.md refresh.
+# A Claude task renders Mike's doc from that issue; no model writes prose here.
 # Here in the public ci repo (free minutes), reading every repo through the
 # agent app.
 #
 # Three jobs, so the model runs only when there is judgement to do:
 #   gather : a script (ops/digest-gate.mjs) collects every fact, writes the
-#            brief (Alarms · Needs you · Forum · Content to preview · Request
-#            indexing · Shipped · Broken · Traffic · Spend / minutes ·
-#            Scorecard; every section always present), refreshes STATUS.md
-#            through a low-risk PR, and decides.
-#            Nothing to draft and nothing waiting → it posts the brief itself
+#            brief in the issue's own layout (Alarms · Needs you · Forum ·
+#            Content to preview · Request indexing · Shipped · In flight ·
+#            Working / not · Traffic · Spend and minutes; every section
+#            always present), refreshes STATUS.md through a low-risk PR, and
+#            decides.
+#            No forum thread to answer → it posts the brief itself
 #            (ops/brief-post.sh) and the run ends: no model, no cost.
-#   draft  : Sonnet with factory/prompts/daily-digest.md: the 3-line summary
-#            and at most two forum reply drafts, from the facts and the topic
-#            texts the script fetched. Read, Grep and Glob only; it writes
-#            nothing anywhere. Its only output is one json block.
+#   draft  : Sonnet with factory/prompts/daily-digest.md: at most two forum
+#            reply drafts, from the facts and the topic texts the script
+#            fetched. Read, Grep and Glob only; it writes nothing anywhere.
+#            Its only output is one json block.
 #   post   : composes the brief from the digest and the model's json and
 #            posts it (ops/brief-post.sh). The only job after the model that
 #            holds a write token.
