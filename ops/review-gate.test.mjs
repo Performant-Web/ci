@@ -1,0 +1,111 @@
+// Tests for the per-PR review's script gate (factory#305, #328): the guard that
+// decides whether a PR is reviewed at all, before any key is minted or any
+// model starts, and the post step that turns a verdict into a comment and at
+// most one label. Fixtures: ops/fixtures/cm-pr-117* (recorded 2026-12-12).
+// The workflow contract (which job holds which secret) is tested in the repo
+// that runs review.yml. Run: node --test ops
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+
+import { AGENT_BOT, eligible, RETRY, TEAM } from './review-guard.mjs';
+import { parseVerdict, plan, VERDICTS } from './review-post.mjs';
+
+const REPO = 'Performant-Web/performant-cron-manager';
+const REVIEWER = 'performant-reviewer[bot]';
+const fixture = ( name ) => JSON.parse( readFileSync( new URL( `./fixtures/${ name }.json`, import.meta.url ), 'utf8' ) );
+const PR117 = fixture( 'cm-pr-117' );
+const CHECKS117 = fixture( 'cm-pr-117-check-runs' ).check_runs;
+const SHA = PR117.head.sha;
+
+const check = ( over = {}, checks = CHECKS117, reviews = fixture( 'cm-pr-117-reviews' ) ) => eligible( { pr: { ...PR117, ...over }, repo: REPO, headSha: SHA, checks, reviews, reviewer: REVIEWER } );
+
+test( 'the recorded PR (a member\'s, from this repo, CI green, risk:high) is eligible as high', () => {
+	assert.equal( PR117.author_association, 'MEMBER' );
+	assert.ok( CHECKS117.some( ( c ) => c.name === 'risk-gate' && c.conclusion === 'failure' ), 'the old gate job is red while it waits, and must not count as CI' );
+	assert.deepEqual( check(), { ok: true, reason: 'ok', tier: 'high' } );
+} );
+
+// The fork-PR guard (#305's security comment): the same payload with the head
+// on a fork is refused before anything else is looked at.
+test( 'a fork PR is never reviewed, whatever else is true', () => {
+	const r = check( { head: { ...PR117.head, repo: { full_name: 'someone/performant-cron-manager' } } } );
+	assert.equal( r.ok, false );
+	assert.match( r.reason, /not Performant-Web\/performant-cron-manager: Mike reviews outside PRs/ );
+	assert.equal( check( { head: { ...PR117.head, repo: null } } ).ok, false, 'a deleted fork' );
+} );
+
+test( 'only the team or our agent is reviewed', () => {
+	assert.deepEqual( TEAM, [ 'OWNER', 'MEMBER', 'COLLABORATOR' ] );
+	for ( const a of TEAM ) {
+		assert.equal( check( { author_association: a, user: { login: 'someone' } } ).ok, true, a );
+	}
+	assert.equal( AGENT_BOT, 'performant-agent[bot]' );
+	assert.equal( check( { author_association: 'NONE', user: { login: AGENT_BOT } } ).ok, true, 'our agent' );
+	for ( const a of [ 'CONTRIBUTOR', 'FIRST_TIME_CONTRIBUTOR', 'FIRST_TIMER', 'NONE' ] ) {
+		const r = check( { author_association: a, user: { login: 'outsider' } } );
+		assert.equal( r.ok, false, a );
+		assert.match( r.reason, /outsider \(.*\) is not the team or our agent/ );
+	}
+	assert.equal( check( { author_association: 'NONE', user: { login: 'dependabot[bot]' } } ).ok, false, 'Dependabot is not on the list yet (factory#305)' );
+} );
+
+test( 'not open, draft, needs-human and low are skipped; no risk label is medium', () => {
+	assert.match( check( { state: 'closed' } ).reason, /not an open PR/ );
+	assert.match( check( { draft: true } ).reason, /draft/ );
+	assert.match( check( { labels: [ { name: 'risk:medium' }, { name: 'needs-human' } ] } ).reason, /needs-human/ );
+	assert.match( check( { labels: [ { name: 'risk:low' } ] } ).reason, /low risk/ );
+	assert.equal( check( { labels: [] } ).tier, 'medium' );
+	assert.equal( check( { labels: [ { name: 'risk:medium' } ] } ).tier, 'medium' );
+} );
+
+test( 'CI must be finished and green on the very head CI ran on; the gate and this workflow are not CI', () => {
+	const moved = eligible( { pr: PR117, repo: REPO, headSha: 'b'.repeat( 40 ), checks: CHECKS117, reviews: [], reviewer: REVIEWER } );
+	assert.match( moved.reason, /head is now/ );
+	assert.equal( eligible( { pr: PR117, repo: REPO, headSha: '', checks: CHECKS117, reviews: [], reviewer: REVIEWER } ).ok, true, 'a manual run takes the head as it is' );
+	const running = check( {}, [ ...CHECKS117, { name: 'security', status: 'in_progress' } ] );
+	assert.match( running.reason, /CI still running: security/ );
+	assert.match( running.reason, RETRY, 'the guard waits for this one' );
+	assert.match( check( {}, [] ).reason, RETRY, 'and for CI that has not started' );
+	for ( const c of [ 'failure', 'cancelled', 'timed_out', 'action_required', 'startup_failure' ] ) {
+		assert.match( check( {}, [ ...CHECKS117, { name: 'stack / tests (newest)', status: 'completed', conclusion: c } ] ).reason, /CI failed: stack \/ tests \(newest\)/, c );
+	}
+	const own = [ 'risk-gate', 'risk-gate (decide)', 'request-review', 're-run risk-gate', 'guard', 'review', 'post' ].map( ( name ) => ( { name, status: 'completed', conclusion: 'failure' } ) );
+	assert.equal( check( {}, own ).reason, 'no CI on the head yet' );
+	assert.equal( check( {}, CHECKS117.filter( ( c ) => c.conclusion !== 'failure' ) ).ok, true, 'skipped jobs (plan, add-to-board) are not failures' );
+} );
+
+test( 'one review per head', () => {
+	assert.match( check( {}, CHECKS117, [ { user: { login: REVIEWER }, commit_id: SHA } ] ).reason, /already reviewed/ );
+	assert.equal( check( {}, CHECKS117, [ { user: { login: REVIEWER }, commit_id: 'b'.repeat( 40 ) } ] ).ok, true, 'an older head' );
+	assert.equal( check( {}, CHECKS117, [ { user: { login: 'Mike-pw' }, commit_id: SHA } ] ).ok, true, 'someone else' );
+} );
+
+test( 'parseVerdict: the last json block, one of three verdicts, a body', () => {
+	assert.deepEqual( VERDICTS, [ 'good', 'not-good', 'needs-human' ] );
+	const text = 'Thinking...\n```json\n{"verdict":"not-good","body":"draft"}\n```\nmore\n```json\n{"verdict": "good", "body": "Checked X.\\nY passed."}\n```\n';
+	assert.deepEqual( parseVerdict( text ), { verdict: 'good', body: 'Checked X.\nY passed.' } );
+	assert.throws( () => parseVerdict( 'no block' ), /no ```json verdict block/ );
+	assert.throws( () => parseVerdict( '```json\n{"verdict":"approve","body":"x"}\n```' ), /verdict must be one of/ );
+	assert.throws( () => parseVerdict( '```json\n{"verdict":"good","body":""}\n```' ), /no review body/ );
+	assert.throws( () => parseVerdict( '```json\n{"verdict":"good"}\n```' ), /no review body/ );
+} );
+
+test( 'plan: lead-approved only for a good medium; high is for Mike; needs-human labels; not-good labels nothing; never mike-approved', () => {
+	const good = plan( { tier: 'medium', verdict: 'good', body: 'ok', sha: SHA } );
+	assert.equal( good.label, 'lead-approved' );
+	assert.match( good.body, new RegExp( `^\\*\\*Lead review\\*\\* at ${ SHA.slice( 0, 7 ) }\\. Good: approved\\.` ) );
+	const high = plan( { tier: 'high', verdict: 'good', body: 'ok', sha: SHA } );
+	assert.equal( high.label, null, 'the app never approves high' );
+	assert.match( high.body, /^\*\*Lead review \(for Mike\)\*\* .* Recommend approve\./ );
+	assert.equal( plan( { tier: 'medium', verdict: 'not-good', body: 'fix', sha: SHA } ).label, null );
+	assert.equal( plan( { tier: 'medium', verdict: 'needs-human', body: 'why', sha: SHA } ).label, 'needs-human' );
+	assert.equal( plan( { tier: 'high', verdict: 'needs-human', body: 'why', sha: SHA } ).label, 'needs-human' );
+	assert.throws( () => plan( { tier: 'low', verdict: 'good', body: 'x', sha: SHA } ), /tier must be/ );
+	assert.throws( () => plan( { tier: 'medium', verdict: 'mike-approved', body: 'x', sha: SHA } ), /unknown verdict/ );
+	for ( const v of VERDICTS ) {
+		for ( const t of [ 'medium', 'high' ] ) {
+			assert.notEqual( plan( { tier: t, verdict: v, body: 'x', sha: SHA } ).label, 'mike-approved', `${ t } ${ v }` );
+		}
+	}
+} );

@@ -27,4 +27,4 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - run: node --test '.github/actions/*/*.test.mjs' '.github/scripts/*.test.mjs'
+      - run: node --test '.github/actions/*/*.test.mjs' '.github/scripts/*.test.mjs' 'ops/*.test.mjs'

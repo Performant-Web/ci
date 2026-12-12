@@ -195,12 +195,20 @@ A deterministic scan of the exact release zip: headers and readme, a zip audit (
 | `config` | `.wporg-readiness.json` | Optional: `{"bannedTags": [...], "allowedHosts": [...]}`. |
 | `distignore` | `.distignore` | Nothing it excludes may be in the zip. |
 
+## ops/: the org-wide jobs
+
+The org's recurring jobs live here as workflows under `.github/workflows/` with their scripts under `ops/` (factory#328): this repo is public, so their minutes are free, and nothing private is checked out. Each is a plain script first; a model runs only where judgement is needed, and never for these. They read every repo through the agent app and post to the factory.
+
+- **`alarms.yml`** (factory#313): every 30 minutes, `ops/alarms.mjs` checks five rules across the org (main red over 2 h; the developer failing or idle with `ready` work; a keep-list path merged without `mike-approved`; a release failed or stuck; a secret or critical security alert) and keeps one `alarm` issue per tripped rule and repo in the factory, assigned to Mike. It comments only when the evidence changes, and closes the issue when the rule clears. Thresholds, with a comment each: `ops/alarms.rules.json`. Cancelled and skipped runs are neither pass nor fail.
+
+The scripts are tested against recorded API responses in `ops/fixtures/` (`node --test ops`).
+
 ## Running the tests locally
 
 Unit tests (Node 22; `wporg-readiness` also needs `zip` and `unzip`):
 
 ```sh
-node --test '.github/actions/*/*.test.mjs' '.github/scripts/*.test.mjs'
+node --test '.github/actions/*/*.test.mjs' '.github/scripts/*.test.mjs' 'ops/*.test.mjs'
 ```
 
 The live self-tests build real stacks on GitHub's runners: `wp-stack-selftest.yml` runs a probe plugin (`tests/wp-stack/probe`) through the reusable workflow and checks every stack report against its matrix entry, and `failure-annotations-selftest.yml` fails on purpose and reads the annotations back. They run on pull requests that touch the stack, weekly, and by hand.

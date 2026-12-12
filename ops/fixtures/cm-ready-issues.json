@@ -1,0 +1,83 @@
+[
+  {
+    "number": 58,
+    "title": "F5: Action Scheduler view (past-due, failed, clean-up)",
+    "state": "open",
+    "html_url": "https://github.com/Performant-Web/performant-cron-manager/issues/58",
+    "pull_request": null,
+    "labels": [
+      {
+        "name": "ready"
+      }
+    ]
+  },
+  {
+    "number": 51,
+    "title": "EventActions: delete, edit, pause/resume, all logged (SPEC §9 component 3)",
+    "state": "open",
+    "html_url": "https://github.com/Performant-Web/performant-cron-manager/issues/51",
+    "pull_request": null,
+    "labels": [
+      {
+        "name": "ready"
+      }
+    ]
+  },
+  {
+    "number": 34,
+    "title": "F2 part 2: Events screen and the orphaned event Remove button",
+    "state": "open",
+    "html_url": "https://github.com/Performant-Web/performant-cron-manager/issues/34",
+    "pull_request": null,
+    "labels": [
+      {
+        "name": "ready"
+      }
+    ]
+  },
+  {
+    "number": 7,
+    "title": "F1 overview and F4 diagnosis",
+    "state": "open",
+    "html_url": "https://github.com/Performant-Web/performant-cron-manager/issues/7",
+    "pull_request": null,
+    "labels": [
+      {
+        "name": "ready"
+      },
+      {
+        "name": "agent-working"
+      },
+      {
+        "name": "mike-approved"
+      }
+    ]
+  },
+  {
+    "number": 6,
+    "title": "F6: tick recorder, run log and retention",
+    "state": "open",
+    "html_url": "https://github.com/Performant-Web/performant-cron-manager/issues/6",
+    "pull_request": null,
+    "labels": [
+      {
+        "name": "ready"
+      }
+    ]
+  },
+  {
+    "number": 3,
+    "title": "Shared core v0.1 inside the repo",
+    "state": "open",
+    "html_url": "https://github.com/Performant-Web/performant-cron-manager/issues/3",
+    "pull_request": null,
+    "labels": [
+      {
+        "name": "ready"
+      },
+      {
+        "name": "agent-working"
+      }
+    ]
+  }
+]

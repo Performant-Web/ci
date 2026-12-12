@@ -1,0 +1,58 @@
+[
+  {
+    "name": "factory",
+    "full_name": "Performant-Web/factory",
+    "private": true,
+    "archived": false,
+    "default_branch": "main"
+  },
+  {
+    "name": "performant-cron-manager",
+    "full_name": "Performant-Web/performant-cron-manager",
+    "private": false,
+    "archived": false,
+    "default_branch": "main"
+  },
+  {
+    "name": "website",
+    "full_name": "Performant-Web/website",
+    "private": true,
+    "archived": false,
+    "default_branch": "main"
+  },
+  {
+    "name": "performant-cron-manager-pro",
+    "full_name": "Performant-Web/performant-cron-manager-pro",
+    "private": true,
+    "archived": false,
+    "default_branch": "main"
+  },
+  {
+    "name": "ci",
+    "full_name": "Performant-Web/ci",
+    "private": false,
+    "archived": false,
+    "default_branch": "main"
+  },
+  {
+    "name": "headless-wp-starter-next",
+    "full_name": "Performant-Web/headless-wp-starter-next",
+    "private": true,
+    "archived": false,
+    "default_branch": "main"
+  },
+  {
+    "name": "search-console-mcp",
+    "full_name": "Performant-Web/search-console-mcp",
+    "private": false,
+    "archived": false,
+    "default_branch": "main"
+  },
+  {
+    "name": "performant-3d-viewer",
+    "full_name": "Performant-Web/performant-3d-viewer",
+    "private": true,
+    "archived": false,
+    "default_branch": "main"
+  }
+]
