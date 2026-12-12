@@ -189,6 +189,8 @@ Inputs: `weekly-day` (UTC weekday, default `1`, Monday) and `token`. The calling
 
 A deterministic scan of the exact release zip: headers and readme, a zip audit (development files, `.distignore`, minified files without source), and a code scan (ABSPATH checks, heredoc and short tags, global PHP settings, bundled core libraries, remote assets, premium code, update checkers, "powered by" output, and outbound hosts against the readme's "External services"). The rules are `RULES` in [`readiness.mjs`](.github/actions/wporg-readiness/readiness.mjs). Run Plugin Check on the same build beside it.
 
+Bundled libraries under `vendor/`, `vendor-prefixed/` (Strauss) or `node_modules/` are third-party code: the first-party code rules (ABSPATH, heredoc, short tags, PHP settings, "powered by") skip them, while the zip audit, bundled core libraries, remote assets and outbound hosts still apply.
+
 | Input | Default | |
 | --- | --- | --- |
 | `zip` | required | The release zip, holding one folder named for the slug. |
