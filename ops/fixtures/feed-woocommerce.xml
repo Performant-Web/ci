@@ -1,0 +1,2159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+	<rss version="2.0"
+		xmlns:content="http://purl.org/rss/1.0/modules/content/"
+		xmlns:wfw="http://wellformedweb.org/CommentAPI/"
+		xmlns:dc="http://purl.org/dc/elements/1.1/"
+		xmlns:atom="http://www.w3.org/2005/Atom"
+
+			>
+
+	<channel>
+
+		<title>WordPress.org Forums &#187; [WooCommerce] Support</title>
+		<atom:link href="https://wordpress.org/support/plugin/woocommerce/feed/" rel="self" type="application/rss+xml" />
+		<link>https://wordpress.org/support/plugin/woocommerce/feed/</link>
+		<description></description>		<lastBuildDate>Sat, 12 Dec 2026 04:30:52 +0000</lastBuildDate>
+		<generator>https://bbpress.org/?v=2.7.0-alpha-4</generator>
+		<language>en-US</language>
+
+		
+		
+			
+				<item>
+					<guid>https://wordpress.org/support/topic/woocommerce-cart-fragments/</guid>
+					<title>[WooCommerce] WooCommerce cart fragments</title>
+					<link>https://wordpress.org/support/topic/woocommerce-cart-fragments/</link>
+					<pubDate>Fri, 11 Dec 2026 19:26:22 +0000</pubDate>
+					<dc:creator>samlight</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 0						</p>
+						<p class="wp-block-paragraph">SiteGround hosting provider advised i contact woocommerce due to WooCommerce cart fragments. I’m unable to see where to raise a ticket for support.</p>
+
+
+
+<p class="wp-block-paragraph">Siteground said i had an issue, when i asked it to provide context it stated below.</p>
+
+
+
+<p class="wp-block-paragraph">As WooCommerce is a third-party plugin, we cannot change how its scripts behave directly from our side, which is why reaching out to WooCommerce support is recommended.</p>
+
+
+
+<p class="wp-block-paragraph">You can tell them that your access logs show over 225,000 uncached background requests to /?wc-ajax=get_refreshed_fragments because WooCommerce’s cart fragments script is firing on every page load, even when the shopping cart is empty.</p>
+
+
+
+<p class="wp-block-paragraph">Specifically, ask them for the safest way to disable or delay the wc-cart-fragments script when the cart is empty so it does not conflict with your theme’s slide-out mini-cart.</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/woocommerce-auto-updated-although-auto-updates-are-disabled/</guid>
+					<title>[WooCommerce] WooCommerce auto-updated although auto-updates are disabled</title>
+					<link>https://wordpress.org/support/topic/woocommerce-auto-updated-although-auto-updates-are-disabled/</link>
+					<pubDate>Fri, 11 Dec 2026 09:43:53 +0000</pubDate>
+					<dc:creator>cutu234</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 9						</p>
+						<p>Hi,</p>
+<p>I manage many WordPress/WooCommerce sites centrally via MainWP. Every plugin update is tested and rolled out manually. WooCommerce is deliberately excluded from any automatic updates.</p>
+<p>Despite this, WooCommerce was updated automatically to 11.3.2 today. Nobody triggered this update: not me, not the site owners, not MainWP.</p>
+<p>The setup on the affected sites:<br />
+&#8211; Plugins page: WooCommerce shows &#8220;Enable auto-updates&#8221;, so auto-updates are explicitly OFF.<br />
+&#8211; MainWP: WooCommerce is set to &#8220;not trusted&#8221; on all sites.<br />
+&#8211; wp-config.php: WP_AUTO_UPDATE_CORE = false, DISALLOW_FILE_EDIT = true, DISALLOW_FILE_MODS = false.</p>
+<p>This is a serious problem. WooCommerce runs live shops with payment gateways, custom code and third-party extensions. An untested update on a production shop can break checkout, payments or order processing – with direct financial damage for the shop owner. When I disable auto-updates, I expect that setting to be respected. Silently overriding it removes the site owner&#8217;s control over their own system.</p>
+<p>I need clear answers:<br />
+1. Was 11.3.2 (or the preceding security release) force-pushed via WordPress.org, overriding the site&#8217;s auto-update setting?<br />
+2. Where is this announced in advance? If WooCommerce updates can be forced onto live shops, site owners and maintainers must be informed before it happens, not after.<br />
+3. What is the officially supported way to make sure this never happens again?</p>
+<p>I will set AUTOMATIC_UPDATER_DISABLED to true on all sites for now, but I expect a clear statement on why a disabled setting was ignored.</p>
+<p>Thank you.</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/proportional-shipping-vat-for-mixed-tax-rates-with-fixed-gross-shipping-price/</guid>
+					<title>[WooCommerce] Proportional shipping VAT for mixed tax rates with fixed gross shipping price</title>
+					<link>https://wordpress.org/support/topic/proportional-shipping-vat-for-mixed-tax-rates-with-fixed-gross-shipping-price/</link>
+					<pubDate>Fri, 11 Dec 2026 09:01:28 +0000</pubDate>
+					<dc:creator>fitnessonlinestore</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 2						</p>
+						<p class="wp-block-paragraph">Hello WooCommerce Team,</p>
+
+
+
+<p class="wp-block-paragraph">We operate a Finnish WooCommerce store selling products subject to two different VAT rates:</p>
+
+
+
+<ul>
+<li>Food supplements: 13.5%</li>
+
+
+
+<li>Accessories and apparel: 25.5%</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">Our objective is to maintain a fixed VAT-inclusive domestic shipping charge of €9.99, regardless of the products in the customer&#8217;s cart, while correctly allocating shipping VAT according to the applicable product tax rates.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Current WooCommerce tax settings:</strong></p>
+
+
+
+<ul>
+<li>Product prices entered inclusive of tax.</li>
+
+
+
+<li>Tax calculated based on the customer&#8217;s shipping address.</li>
+
+
+
+<li>Shipping tax class based on cart items.</li>
+
+
+
+<li>Prices displayed inclusive of tax in the shop, cart and checkout.</li>
+
+
+
+<li>Tax totals displayed itemised.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph"><strong>Staging environment test results:</strong></p>
+
+
+
+<p class="wp-block-paragraph">With a shipping rate configured at €8.80 excluding VAT:</p>
+
+
+
+<ul>
+<li>Cart containing only 13.5% VAT products: shipping charge €9.99.</li>
+
+
+
+<li>Cart containing only 25.5% VAT products: shipping charge €11.04.</li>
+
+
+
+<li>Cart containing products subject to both VAT rates: shipping charge €9.99, with the entire shipping charge taxed at 13.5%.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">WooCommerce appears to apply a single tax class to the entire shipping charge rather than proportionally allocating shipping VAT between the applicable tax rates.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Required functionality:</strong></p>
+
+
+
+<ul>
+<li>Fixed VAT-inclusive shipping charge of €9.99.</li>
+
+
+
+<li>Correct shipping VAT calculation for single-tax-rate orders.</li>
+
+
+
+<li>Proportional allocation of shipping VAT for mixed-tax-rate orders, based on the respective product values.</li>
+
+
+
+<li>Correct VAT breakdown in order details, invoices and tax reports.</li>
+
+
+
+<li>Compatibility with existing shipping and payment integrations.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">Could you please clarify the following:</p>
+
+
+
+<ol start="1">
+<li>Is this functionality achievable using native WooCommerce settings?</li>
+
+
+
+<li>If not, is there an officially supported extension or recommended technical solution?</li>
+
+
+
+<li>Are there recommended WooCommerce hooks or filters for implementing this functionality reliably without modifying core files?</li>
+
+
+
+<li>Is proportional shipping VAT allocation planned for a future WooCommerce release?</li>
+</ol>
+
+
+
+<p class="wp-block-paragraph">We would prefer a reliable, maintainable solution without unnecessary third-party plugins or modifications to WooCommerce core.</p>
+
+
+
+<p class="wp-block-paragraph">All proposed changes will be tested in our staging environment before implementation on the production website.</p>
+
+
+
+<p class="wp-block-paragraph">Thank you for your assistance.</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/woocommerce-automatically-updated/</guid>
+					<title>[WooCommerce] WooCommerce automatically updated</title>
+					<link>https://wordpress.org/support/topic/woocommerce-automatically-updated/</link>
+					<pubDate>Fri, 11 Dec 2026 08:55:09 +0000</pubDate>
+					<dc:creator>den</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 1						</p>
+						<p class="wp-block-paragraph">Good afternoon. I noticed that WooCommerce automatically updated from version 7.3.1 to 7.3.2. But I have automatic plugin updates disabled. Very strange.</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/woocommerce-11-3-1-compatibility-with-wordpress-7-2/</guid>
+					<title>[WooCommerce] WooCommerce 11.3.1 compatibility with WordPress 7.2</title>
+					<link>https://wordpress.org/support/topic/woocommerce-11-3-1-compatibility-with-wordpress-7-2/</link>
+					<pubDate>Thu, 10 Dec 2026 15:08:00 +0000</pubDate>
+					<dc:creator>cooksrw</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 1						</p>
+						<p class="wp-block-paragraph">Hi,</p>
+
+
+
+<p class="wp-block-paragraph">We&#8217;re looking to update WooCommerce on our live ecommerce website, <a href="http://www.srw.co.uk" rel="ugc">http://www.srw.co.uk</a>, but have noticed a compatibility warning and wanted to check before proceeding.</p>
+
+
+
+<p class="wp-block-paragraph">Our current setup is:</p>
+
+
+
+<ul>
+<li>WordPress 7.2</li>
+
+
+
+<li>WooCommerce 11.1.0</li>
+
+
+
+<li>PHP 8.3.37</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">When viewing the update to WooCommerce 11.3.1, WordPress displays the following warning:</p>
+
+
+
+<p class="wp-block-paragraph"><strong>&#8220;This plugin has not been tested with your current version of WordPress.&#8221;</strong></p>
+
+
+
+<p class="wp-block-paragraph">The plugin information states that WooCommerce 11.3.1 has only been tested up to WordPress 7.1.5.</p>
+
+
+
+<p class="wp-block-paragraph">We&#8217;re also concerned because we&#8217;ve noticed that some purchases generated through our Google Ads campaigns are no longer being recorded correctly in Google Analytics. Our Google Analytics for WooCommerce plugin requires WooCommerce 11.2 or higher, so we&#8217;re wondering whether running an older WooCommerce version could be contributing to this issue.</p>
+
+
+
+<p class="wp-block-paragraph">Could you please confirm:</p>
+
+
+
+<ol start="1">
+<li>Is WooCommerce 11.3.1 compatible with WordPress 7.2, or are there any known compatibility issues?</li>
+
+
+
+<li>Is it safe to update directly from WooCommerce 11.1.0 to 11.3.1?</li>
+
+
+
+<li>Could running WooCommerce 11.1.0 with a Google Analytics plugin that requires 11.2 or higher cause purchase-tracking issues?</li>
+
+
+
+<li>Would you recommend proceeding with the update or waiting for a version officially tested with WordPress 7.2?</li>
+</ol>
+
+
+
+<p class="wp-block-paragraph">We&#8217;re keen to keep WooCommerce up to date but want to avoid causing any problems with our live website.</p>
+
+
+
+<p class="wp-block-paragraph">Many thanks.</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/unique-dowload-links-missing/</guid>
+					<title>[WooCommerce] Unique Dowload Links Missing</title>
+					<link>https://wordpress.org/support/topic/unique-dowload-links-missing/</link>
+					<pubDate>Wed, 09 Dec 2026 19:18:33 +0000</pubDate>
+					<dc:creator>jamesdean19</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 4						</p>
+						<p class="wp-block-paragraph">I only sell digital, downloadable files on my site. Once a customer orders, I used to be able to go into their order, see how many times it was downloaded and see a unique download link for their order.</p>
+
+
+
+<p class="wp-block-paragraph">At some point this year, it all disappeared. I can still see their order, payment method, transaction ID etc. but nothing to do with the downloads any more. </p>
+
+
+
+<p class="wp-block-paragraph">I didn&#8217;t knowingly change anything, I appear to be running the latest version of the plugin and any related plugins. It feels like an entire section has gone from the page.</p>
+
+
+
+<p class="wp-block-paragraph">Help tells me there should be &#8220;Screen Options&#8221; in the top right corner, which isn&#8217;t there. </p>
+
+
+
+<p class="wp-block-paragraph">I&#8217;m really at a loss &#8211; any help would be appreciated. Thank you</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/cart-is-not-emptied-after-checkout-when-using-the-classic-checkout/</guid>
+					<title>[WooCommerce] Cart is not emptied after checkout when using the classic checkout</title>
+					<link>https://wordpress.org/support/topic/cart-is-not-emptied-after-checkout-when-using-the-classic-checkout/</link>
+					<pubDate>Wed, 09 Dec 2026 18:19:59 +0000</pubDate>
+					<dc:creator>Costi Craciun</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 1						</p>
+						<p class="wp-block-paragraph">Hello,</p>
+
+
+
+<p class="wp-block-paragraph">I am a QA engineer in the team that develops the Stripe Tax plugin for WooCommerce. We received this report on our support forum: <a href="https://wordpress.org/support/topic/cart-is-not-emptied-after-checkout-because-line_tax_data-keys-are-reordered/" rel="ugc">Cart is not emptied after checkout because line_tax_data keys are reordered | WordPress.org</a>.<br /><br />After testing, we found that the issue also appears to involve WooCommerce. To reproduce it, make sure that:<br />&#8211; You’re using the classic checkout<br />&#8211; In <strong>WooCommerce &gt; Settings &gt; Shipping</strong>, a flat rate is listed before free shipping.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Steps to reproduce</strong></p>
+
+
+
+<ol>
+<li>Log in to the shop as a customer.</li>
+
+
+
+<li>Add a $0 product to the cart. The product can be taxable or non-taxable.</li>
+
+
+
+<li>Complete checkout using free shipping.</li>
+
+
+
+<li>Return to the shop and check the cart.</li>
+</ol>
+
+
+
+<p class="wp-block-paragraph"><strong>Actual result:</strong> The product is back in the cart.</p>
+
+
+
+<p class="wp-block-paragraph">Thank you!</p>
+
+
+<ul id="bbp-topic-revision-log-19093700" class="bbp-topic-revision-log">
+
+	<li id="bbp-topic-revision-log-19093700-item-19093702" class="bbp-topic-revision-log-item">
+		This topic was modified 2 days, 10 hours ago by <a href="https://wordpress.org/support/users/costicraciun/" title="View Costi Craciun&#039;s profile" class="bbp-author-link"><span class="bbp-author-name">Costi Craciun</span></a>.
+	</li>
+	<li id="bbp-topic-revision-log-19093700-item-19093703" class="bbp-topic-revision-log-item">
+		This topic was modified 2 days, 10 hours ago by <a href="https://wordpress.org/support/users/costicraciun/" title="View Costi Craciun&#039;s profile" class="bbp-author-link"><span class="bbp-author-name">Costi Craciun</span></a>.
+	</li>
+
+</ul>
+
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/woocommerce-checkout-displays-a-different-order-summary-from-the-one-in-the-page/</guid>
+					<title>[WooCommerce] WooCommerce Checkout displays a different order summary from the one in the page</title>
+					<link>https://wordpress.org/support/topic/woocommerce-checkout-displays-a-different-order-summary-from-the-one-in-the-page/</link>
+					<pubDate>Wed, 09 Dec 2026 12:56:34 +0000</pubDate>
+					<dc:creator>manchego</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 2						</p>
+						<p class="wp-block-paragraph">Hello,</p>
+
+
+
+<p class="wp-block-paragraph">I need help with an issue involving the order summary displayed by the WooCommerce Checkout block.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>What we want</strong></p>
+
+
+
+<p class="wp-block-paragraph">We want the live checkout to display the standard WooCommerce order summary in Spanish, with the following information:</p>
+
+
+
+<ul>
+<li>Product image, name and quantity.</li>
+
+
+
+<li>Subtotal.</li>
+
+
+
+<li>Tax.</li>
+
+
+
+<li>Total.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">We do not want the additional recurring totals section displayed below the total.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>The problem</strong></p>
+
+
+
+<p class="wp-block-paragraph">The order summary visible in the editor may be a preview rather than the actual checkout template. We need to understand why its layout differs from the live checkout and how to control the order summary displayed to customers.</p>
+
+
+
+<p class="wp-block-paragraph">The editor shows the standard order summary layout in Spanish, with the product details, subtotal, tax and total. This is exactly the appearance we want customers to see.</p>
+
+
+
+<p class="wp-block-paragraph">However, when customers visit the actual checkout page, a different order summary is displayed.</p>
+
+
+
+<p class="wp-block-paragraph">The live checkout currently shows:</p>
+
+
+
+<ul>
+<li>Some labels in English, such as &#8220;Total due today&#8221;.</li>
+
+
+
+<li>An additional section labelled &#8220;Monthly recurring total&#8221;.</li>
+
+
+
+<li>The text &#8220;Starting&#8221; and &#8220;Details&#8221;.</li>
+
+
+
+<li>A different layout from the Spanish order summary visible in the page editor.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">We have saved the page, updated it and reloaded the live checkout, but nothing changes. The live checkout continues to display the alternative summary.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Our website setup</strong></p>
+
+
+
+<ul>
+<li>WordPress.</li>
+
+
+
+<li>WooCommerce.</li>
+
+
+
+<li>Native WooCommerce Checkout block.</li>
+
+
+
+<li>WooCommerce Subscriptions.</li>
+
+
+
+<li>Checkout Field Editor for WooCommerce (ThemeHigh).</li>
+
+
+
+<li>Redsys for card payments and Bizum.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph"><strong>Our questions</strong></p>
+
+
+
+<ol start="1">
+<li>Why does the live checkout display a different order summary from the one visible in the WordPress page editor?</li>
+
+
+
+<li>Why isn&#8217;t the Spanish order summary already present in the editor being used on the live checkout?</li>
+
+
+
+<li>Is the live summary being generated or overridden by WooCommerce Subscriptions, the Checkout block, or another component?</li>
+
+
+
+<li>How can we make the live checkout display the standard Spanish order summary and remove the additional recurring totals section?</li>
+
+
+
+<li>Can this be achieved with a free solution, such as a PHP snippet or a configuration change, without purchasing another extension?</li>
+</ol>
+
+
+
+<p class="wp-block-paragraph">We want to keep our existing Checkout block, payment methods and website configuration. We only want to change the order summary displayed to customers.</p>
+
+
+
+<p class="wp-block-paragraph">Thank you for your help.</p>
+
+
+<ul id="bbp-topic-revision-log-19093410" class="bbp-topic-revision-log">
+
+	<li id="bbp-topic-revision-log-19093410-item-19093416" class="bbp-topic-revision-log-item">
+		This topic was modified 2 days, 15 hours ago by <a href="https://wordpress.org/support/users/manchego/" title="View manchego&#039;s profile" class="bbp-author-link"><span class="bbp-author-name">manchego</span></a>.
+	</li>
+	<li id="bbp-topic-revision-log-19093410-item-19093417" class="bbp-topic-revision-log-item">
+		This topic was modified 2 days, 15 hours ago by <a href="https://wordpress.org/support/users/manchego/" title="View manchego&#039;s profile" class="bbp-author-link"><span class="bbp-author-name">manchego</span></a>.
+	</li>
+
+</ul>
+
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/variable-product-skus/</guid>
+					<title>[WooCommerce] Variable product SKUs</title>
+					<link>https://wordpress.org/support/topic/variable-product-skus/</link>
+					<pubDate>Tue, 08 Dec 2026 15:36:48 +0000</pubDate>
+					<dc:creator>tomenr</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 3						</p>
+						<p class="wp-block-paragraph">Hi WooCommerce Team, <br /><br />I have a product with 3 variations (value: size).<br />I want specific iPad models to match only specific sizes.<br />For example:<br />&#8211; Size 9&#8243;, compatible with: iPad mini 7<br />&#8211; Size 11&#8243;, compatible with: iPad Air 6 11&#8243;, iPad Air 7 11&#8243;, iPad Air 8 11&#8243;<br />&#8211; Size 13&#8243;, compatible with: iPad Air 6 13&#8243;, iPad Air 7 13&#8243;, iPad Air 8 13&#8243;</p>
+
+
+
+<p class="wp-block-paragraph">WooCommerce does not allow duplicate SKUs within a product and blocks saving with the error message &#8220;Invalid or duplicated SKU&#8221; as soon as I assign, for example, the same SKU to all three 11&#8243; variations.</p>
+
+
+
+<p class="wp-block-paragraph">What is the best way to set this up in WooCommerce? <br /><br />Additionally, I have an issue with the product image. <br />I set a main image representing the product, and each variation has its own specific image. <br /><br />However, when I select a variation, the product page keeps displaying the main image, and the variation-specific image only appears if I click on the main image (opening the lightbox/zoom). <br /><br />How can I make the variation-specific image display directly on the page as soon as the variation is selected?</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/revoke-access-to-individual-digital-products-after-a-partial-refund/</guid>
+					<title>[WooCommerce] Revoke access to individual digital products after a partial refund</title>
+					<link>https://wordpress.org/support/topic/revoke-access-to-individual-digital-products-after-a-partial-refund/</link>
+					<pubDate>Tue, 08 Dec 2026 08:02:26 +0000</pubDate>
+					<dc:creator>Elena</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 5						</p>
+						<p class="wp-block-paragraph">Hello everyone,</p>
+
+
+
+<p class="wp-block-paragraph">We are preparing a WooCommerce store selling video courses, recorded lectures and digital educational materials. Customers receive access to protected pages for 180 days after purchase.</p>
+
+
+
+<p class="wp-block-paragraph">We currently use WooCommerce, Paytrail for WooCommerce, Page Restrict for WooCommerce, Autocomplete WooCommerce Orders and WPCode.</p>
+
+
+
+<p class="wp-block-paragraph">During testing, we discovered the following problem:</p>
+
+
+
+<ol start="1">
+<li>A customer purchases two different digital products in one order.</li>
+
+
+
+<li>The customer receives access to both products.</li>
+
+
+
+<li>We issue a full refund for one of the two products.</li>
+
+
+
+<li>The overall order status correctly remains Completed.</li>
+
+
+
+<li>However, access to the refunded product remains active.</li>
+</ol>
+
+
+
+<p class="wp-block-paragraph">Full order refunds and order cancellations correctly revoke access.</p>
+
+
+
+<p class="wp-block-paragraph">We are looking for a reliable solution that allows us to:</p>
+
+
+
+<ul>
+<li>Automatically revoke access to an individual refunded product.</li>
+
+
+
+<li>Preserve access to the remaining paid products.</li>
+
+
+
+<li>Remove the refunded product from the customer&#8217;s restricted content list in My Account.</li>
+
+
+
+<li>Allow the customer to purchase the refunded product again.</li>
+
+
+
+<li>Manually manage individual customer access rights when necessary.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">Has anyone successfully implemented this functionality?</p>
+
+
+
+<p class="wp-block-paragraph">Could you recommend an existing plugin or another reliable solution for this situation?</p>
+
+
+
+<p class="wp-block-paragraph">We are interested in both free and premium solutions, preferably without additional custom PHP code.</p>
+
+
+
+<p class="wp-block-paragraph">We have already contacted the developer of Page Restrict for WooCommerce.</p>
+
+
+
+<p class="wp-block-paragraph">Thank you in advance for your advice and for sharing your experience.</p>
+
+
+
+<p class="wp-block-paragraph">Kind regards,<br />Elena<br />Finland</p>
+
+
+
+<p class="wp-block-paragraph">System Status Report</p>
+
+
+
+<pre class="wp-block-code"><code>### WordPress Environment ###
+
+WordPress address (URL): &#91;Redacted]
+Site address (URL): &#91;Redacted]
+WC Version: 11.3.1
+Action Scheduler Version: ✔ 4.1.0
+Log Directory Writable: ✔
+WP Version: 7.1.5
+WP Multisite: –
+WP Memory Limit: 2 Gt
+WP Debug Mode: –
+WP Cron: ✔
+WP Environment Type: production
+Language: fi
+External object cache: –
+
+### Server Environment ###
+
+Server Info: LiteSpeed
+Server Architecture: Linux 4.18.0-553.137.1.lve.el8.x86_64 x86_64
+PHP Version: 8.4.28
+PHP Post Max Size: 1 Gt
+PHP Time Limit: 30
+PHP Max Input Vars: 10000000
+cURL Version: 8.21.0
+OpenSSL/1.1.1w
+
+SUHOSIN Installed: –
+MySQL Version: 10.11.19-MariaDB-cll-lve
+Max Upload Size: 768 Mt
+Default Timezone is UTC: ✔
+fsockopen/cURL: ✔
+SoapClient: ✔
+DOMDocument: ✔
+GZip: ✔
+Multibyte String: ✔
+Remote Post: ✔
+Remote Get: ✔
+
+### Database ###
+
+&#91;REDACTED]
+
+### Post Type Counts ###
+
+attachment: 11
+elementor_library: 7
+e_global_class: 1
+nav_menu_item: 7
+page: 18
+post: 2
+product: 9
+revision: 304
+shop_order_placehold: 9
+wc_membership_plan: 1
+wc_user_membership: 2
+wpcode: 11
+wp_global_styles: 1
+wp_navigation: 1
+
+### Security ###
+
+Secure connection (HTTPS): ✔
+Hide errors from visitors: ✔
+
+### Active Plugins (11) ###
+
+Autocomplete WooCommerce Orders: -- QuadLayers – 3.5.13
+Elementor Pro: -- Elementor.com – 4.4.2
+Elementor: -- Elementor.com – 4.4.2
+WPCode Lite: -- WPCode – 2.4.3
+Loco Translate: -- Tim Whitlock – 2.8.10
+OneMCP Pro: -- Softaculous – 1.0.0
+OneMCP: -- Softaculous Team – 1.0.0
+Page Restrict for WooCommerce: -- Vlado Grčić – 1.7.4
+Paytrail for WooCommerce: -- Paytrail – 2.10.0
+WooCommerce: -- Automattic – 11.3.1
+WP Mail SMTP: -- WP Mail SMTP – 4.10.5
+
+### Inactive Plugins (5) ###
+
+Akismet Anti-spam: Spam Protection: -- Automattic - Anti-spam Team – 5.7.2
+CookieAdmin - Cookie Consent Banner: -- Softaculous – 1.2.7
+CookieAdmin Pro: -- Softaculous – 1.2.6
+Hello Dolly: -- Matt Mullenweg – 1.7.2
+WooCommerce Memberships: -- SkyVerge – 1.30.3
+
+### Settings ###
+
+Force SSL: –
+Currency: EUR (€)
+Currency Position: right_space
+Thousand Separator: 
+Decimal Separator: ,
+Number of Decimals: 2
+Taxonomies: Product Types: external (external)
+grouped (grouped)
+simple (simple)
+variable (variable)
+
+Taxonomies: Product Visibility: exclude-from-catalog (exclude-from-catalog)
+exclude-from-search (exclude-from-search)
+featured (featured)
+outofstock (outofstock)
+rated-1 (rated-1)
+rated-2 (rated-2)
+rated-3 (rated-3)
+rated-4 (rated-4)
+rated-5 (rated-5)
+
+Connected to WooCommerce.com: –
+Enforce Approved Product Download Directories: ✔
+HPOS feature enabled: ✔
+Order datastore: Automattic\WooCommerce\Internal\DataStores\Orders\OrdersTableDataStore
+HPOS data sync enabled: –
+Enabled Features: analytics
+rate_limit_checkout
+marketplace
+order_withdrawal
+order_attribution
+email_improvements
+blueprint
+variation_gallery
+point_of_sale
+push_notifications
+custom_order_tables
+
+
+### Tax Settings ###
+
+Enable tax rates and calculations: Käytössä
+Prices include tax: Inclusive
+Calculate tax based on: Laskutusosoite
+Shipping tax class: Based on cart items
+Rounding: Per line
+Additional tax classes: –
+Display prices in the shop: Inclusive
+Display prices during cart and checkout: Inclusive
+Price display suffix: –
+Display tax totals: Eriteltynä
+Tax rates: 1
+Store base country: FI - Suomi
+Store base state: –
+Default customer location: Kaupan sijainti
+
+### Logging ###
+
+Enabled: ✔
+Handler: Automattic\WooCommerce\Internal\Admin\Logging\LogHandlerFileV2
+Retention period: 30 päivää
+Level threshold: –
+Log directory size: 94 kt
+
+### WC Pages ###
+
+Kaupan polkutunnus: #8 - /kauppa/
+Ostoskori: ❌ Page does not contain the &#91;woocommerce_cart] shortcode or the woocommerce/cart block.
+Kassa: #10 - /kassa/ -  Contains the woocommerce/checkout block
+Oma tili: #11 - /oma-tili/ -  Contains the &#91;woocommerce_my_account] shortcode
+Tilaus- ja sopimusehdot: #230 - /toimitus-ja-peruutusehdot/
+
+### Theme ###
+
+Name: Hello Elementor
+Version: 3.5.2
+Author URL: https://elementor.com/?utm_source=wp-themes&amp;utm_campaign=author-uri&amp;utm_medium=wp-dash
+Child Theme: ❌ – Suositus: jos muokkaat WooCommercen isäntäteemaa jota et itse ole tehnyt
+suosittelemme käyttämään lapsiteemaa. Katso: Kuinka luodaan lapsiteema
+
+Theme type: Classic theme
+WooCommerce Support: ✔
+
+### Templates ###
+
+Override: wp-content/plugins/elementor-pro/modules/woocommerce/wc-templates/cart/mini-cart.php ❌ Version header is missing. The core version is 11.2.2
+
+### Admin ###
+
+Enabled Features: store-alerts
+Disabled Features: experimental-blocks
+minified-js
+settings-ui
+rest-api-v4
+order-detail-redesign
+payment-settings-screen
+
+Daily Cron: ✔ Next scheduled: 2026-12-08 09:39:16 +02:00
+Options: ✔
+Notes: 54
+Onboarding: completed
+
+### Action Scheduler ###
+
+Valmis: 271
+Oldest: 2026-11-27 22:45:38 +0200
+Newest: 2026-12-08 09:38:45 +0200
+
+Odottaa: 14
+Oldest: 2026-12-08 11:39:16 +0200
+Newest: 2026-12-14 19:16:43 +0200
+
+
+### Status report information ###
+
+Generated at: 2026-12-08 10:00:04 +02:00</code></pre>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/double-listings-on-shop-page/</guid>
+					<title>[WooCommerce] Double Listings on Shop Page</title>
+					<link>https://wordpress.org/support/topic/double-listings-on-shop-page/</link>
+					<pubDate>Mon, 07 Dec 2026 15:00:48 +0000</pubDate>
+					<dc:creator>departure</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 3						</p>
+						<p class="wp-block-paragraph">Hello&#8230;.Can someone please explain why the full product catalog is repeating itself on our shop page? I can confirm that the products created only have a singular listing in the products area of Woocommerce in WordPress&#8230;but when viewing the page, everything is listed twice&#8230;.Makes no sense.</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/woocommerce-aktif-edildiginde-sayfa-hatali-calisiyor/</guid>
+					<title>[WooCommerce] WooCommerce aktif edildiğinde sayfa hatalı çalışıyor</title>
+					<link>https://wordpress.org/support/topic/woocommerce-aktif-edildiginde-sayfa-hatali-calisiyor/</link>
+					<pubDate>Mon, 07 Dec 2026 10:17:32 +0000</pubDate>
+					<dc:creator>zekierdemir</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 1						</p>
+						<p class="wp-block-paragraph">selamlar WooCommerce aktif oldugunda sayfanın yarısı kayboluyor ve hata mesajları veriyor ecoomerce ile beraber çalışmıyor sadece e commerce çalıştıgında sayfa normale dönüyor bu hatayı nasıl giderebilirim </p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/product-cant-be-added-in-cart-with-large-amount-of-attached-downloadable-links/</guid>
+					<title>[WooCommerce] Product can&#8217;t be added in cart with large amount of attached downloadable links</title>
+					<link>https://wordpress.org/support/topic/product-cant-be-added-in-cart-with-large-amount-of-attached-downloadable-links/</link>
+					<pubDate>Mon, 07 Dec 2026 07:12:28 +0000</pubDate>
+					<dc:creator>miklegene</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 2						</p>
+						<p class="wp-block-paragraph">Hello! I&#8217;ve got the issue when product with large amount of downloadable links can&#8217;t be added in cart, cart stays empty. The amount is 500+. For example product with less than 260 links can be added normally. I see no error, no logs, just empty cart. Is there a limit, could it be increased? Thanks.</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/mexico-resico-apply-isr-withholding-at-checkout-before-payment/</guid>
+					<title>[WooCommerce] Mexico RESICO: apply ISR withholding at checkout before payment</title>
+					<link>https://wordpress.org/support/topic/mexico-resico-apply-isr-withholding-at-checkout-before-payment/</link>
+					<pubDate>Sat, 05 Dec 2026 00:21:41 +0000</pubDate>
+					<dc:creator>tomatl</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 2						</p>
+						<p class="wp-block-paragraph">Hi WooCommerce team,</p>
+
+
+
+<p class="wp-block-paragraph">I run a WooCommerce store in Mexico selling honey and other physical products. I am registered as an individual under the Mexican RESICO tax regime.</p>
+
+
+
+<p class="wp-block-paragraph">For applicable purchases made by a legal entity (company), the buyer must withhold 1.25% ISR, calculated on the amount before VAT.</p>
+
+
+
+<p class="wp-block-paragraph">I need to handle this automatically before payment:</p>
+
+
+
+<ol>
+<li>Collect the buyer’s tax information and identify whether they are an individual or a company.</li>
+
+
+
+<li>Apply the withholding only when applicable.</li>
+
+
+
+<li>Display it separately in the order totals, without changing product prices or VAT.</li>
+
+
+
+<li>Send the net payable amount to the payment gateway.</li>
+
+
+
+<li>Save the withholding details in the order for invoicing and accounting.</li>
+</ol>
+
+
+
+<p class="wp-block-paragraph">Does WooCommerce support this configuration, or is there an existing extension that handles it?</p>
+
+
+
+<p class="wp-block-paragraph">I need the adjustment at checkout, not only when generating an invoice after payment. It should not be treated as a coupon or commercial discount.</p>
+
+
+
+<p class="wp-block-paragraph">Please also let me know whether the solution supports both Classic Checkout and Checkout Blocks.</p>
+
+
+
+<p class="wp-block-paragraph">Thank you.</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/v11-3-1-conflict-w-wp-forms-lite-v2-0-5-2-crashes-site/</guid>
+					<title>[WooCommerce] v11.3.1 Conflict w/WP Forms Lite v2.0.5.2 Crashes Site</title>
+					<link>https://wordpress.org/support/topic/v11-3-1-conflict-w-wp-forms-lite-v2-0-5-2-crashes-site/</link>
+					<pubDate>Wed, 02 Dec 2026 20:05:10 +0000</pubDate>
+					<dc:creator>Joel MMCC</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 2						</p>
+						<p class="wp-block-paragraph">So long as I have neither, or one of either, of these two plugins enabled, everything works fine. But if I have <em>both</em> <strong>WP Forms Lite</strong> v. 2.0.5.2 <em>and</em> <strong>WooCommerce</strong> v. 11.3.1 activated simultaneously, the front-end site displays a Critical error. The back-end at least remains functional, and if on the back end I go into Appearance ⇒ Editor, in the preview pane it shows “You attempted to edit an item that doesn’t exist. Perhaps it was deleted?” even though it’s supposed to be the home page.</p>
+
+
+
+<p class="wp-block-paragraph">Deactivating <em>either</em> (or both) of these two plugins resolves the error. So far I haven’t found a third plugin that appears to have a role in this. The site uses the current WP 7.1.5 core (7.2 isn’t officially out yet as I type this) with just a few plugins including WP Super Cache, Jetpack Boost, JetBackup, EWWW Image Optimizer, WP Mail SMTP, a WooCommerce Stripe Payment gateway (I have to deactivate that before deactivating WooCommerce, of course), and standards such as Akismet and Hello Dolly (neither of which I have activated), all at latest versions. Deactivating and activating those seems to have no effect on this.</p>
+
+
+
+<p class="wp-block-paragraph">I’ve also posted this in the WP Forms Lite support forum.</p>
+
+
+
+<p class="wp-block-paragraph">System Status Report</p>
+
+
+
+<pre class="wp-block-code"><code>### WordPress Environment ###
+
+WordPress address (URL): [Redacted]
+Site address (URL): [Redacted]
+WC Version: 11.3.1
+Action Scheduler Version: ✔ 4.1.0
+Log Directory Writable: ✔
+WP Version: 7.1.5
+WP Multisite: –
+WP Memory Limit: 256 MB
+WP Debug Mode: –
+WP Cron: ✔
+WP Environment Type: production
+Language: en_US
+External object cache: –
+
+### Server Environment ###
+
+Server Info: Apache
+Server Architecture: Linux 6.18.59-grsec-noble+ x86_64
+PHP Version: 8.3.37
+PHP Post Max Size: 512 MB
+PHP Time Limit: 120
+PHP Max Input Vars: 3000
+cURL Version: 8.5.0
+OpenSSL/3.0.13
+
+SUHOSIN Installed: –
+MySQL Version: 8.4.11-0ubuntu0.26.04.1
+Max Upload Size: 512 MB
+Default Timezone is UTC: ✔
+fsockopen/cURL: ✔
+SoapClient: ✔
+DOMDocument: ✔
+GZip: ✔
+Multibyte String: ✔
+Remote Post: ✔
+Remote Get: ✔
+
+### Database ###
+
+[REDACTED]
+
+### Post Type Counts ###
+
+attachment: 24
+page: 15
+post: 2
+revision: 32
+wp_font_face: 4
+wp_font_family: 1
+wp_global_styles: 2
+wp_navigation: 1
+wp_template: 2
+
+### Security ###
+
+Secure connection (HTTPS): ✔
+Hide errors from visitors: ✔
+
+### Active Plugins (8) ###
+
+All in One SEO: by All in One SEO Team – 5.0.6.1
+DraftBridge: From Doc/Docx to Blog Post: by SiteAuditHub – 1.2.2
+DreamHost Panel Login: by DreamHost
+danielbachhuber – 1.0.0
+
+Jetpack Boost: by Automattic - Jetpack Site Speed team – 4.9.0
+The Events Calendar: by The Events Calendar – 6.18.5
+WooCommerce: by Automattic – 11.3.1
+WP Mail SMTP: by WP Mail SMTP – 4.10.5
+WP Super Cache: by Automattic – 3.1.5
+
+### Inactive Plugins (8) ###
+
+Akismet Anti-spam: Spam Protection: by Automattic - Anti-spam Team – 5.7.2
+Extendify WordPress Onboarding and AI Assistant: by Extendify – 3.3.3
+Hello Dolly: by Matt Mullenweg – 1.7.2
+JetBackup: by JetBackup – 3.1.25.1.5
+LiteSpeed Cache: by LiteSpeed Technologies – 7.9.4
+Site Assistant: by  – 1.0.0
+WooCommerce Stripe Gateway: by Stripe – 11.2.0
+WPForms Lite: by WPForms – 2.0.5.2
+
+### Dropin Plugins () ###
+
+advanced-cache.php: advanced-cache.php
+
+### Settings ###
+
+Force SSL: –
+Currency: USD ($)
+Currency Position: left
+Thousand Separator: ,
+Decimal Separator: .
+Number of Decimals: 2
+Taxonomies: Product Types: external (external)
+grouped (grouped)
+simple (simple)
+variable (variable)
+
+Taxonomies: Product Visibility: exclude-from-catalog (exclude-from-catalog)
+exclude-from-search (exclude-from-search)
+featured (featured)
+outofstock (outofstock)
+rated-1 (rated-1)
+rated-2 (rated-2)
+rated-3 (rated-3)
+rated-4 (rated-4)
+rated-5 (rated-5)
+
+Connected to WooCommerce.com: –
+Enforce Approved Product Download Directories: ✔
+HPOS feature enabled: ✔
+Order datastore: Automattic\WooCommerce\Internal\DataStores\Orders\OrdersTableDataStore
+HPOS data sync enabled: –
+Enabled Features: analytics
+marketplace
+order_attribution
+site_visibility_badge
+remote_logging
+email_improvements
+blueprint
+variation_gallery
+point_of_sale
+push_notifications
+product_instance_caching
+custom_order_tables
+
+
+### Tax Settings ###
+
+Enable tax rates and calculations: Disabled
+Prices include tax: Exclusive
+Calculate tax based on: Customer shipping address
+Shipping tax class: Based on cart items
+Rounding: Per line
+Additional tax classes: Reduced rate
+Zero rate
+
+Display prices in the shop: Exclusive
+Display prices during cart and checkout: Exclusive
+Price display suffix: –
+Display tax totals: Itemized
+Tax rates: 0
+Store base country: US - United States (US)
+Store base state: California (CA)
+Default customer location: Shop country/region
+
+### Logging ###
+
+Enabled: ✔
+Handler: Automattic\WooCommerce\Internal\Admin\Logging\LogHandlerFileV2
+Retention period: 30 days
+Level threshold: –
+Log directory size: 416 KB
+
+### WC Pages ###
+
+Shop base: ❌ Page visibility should be public
+Cart: ❌ Page visibility should be public
+Checkout: ❌ Page visibility should be public
+My account: ❌ Page visibility should be public
+Terms and conditions: ❌ Page not set
+
+### Theme ###
+
+Name: Extendable
+Version: 2.2.2
+Author URL: https://extendify.com
+Child Theme: ❌ – If you are modifying WooCommerce on a parent theme that you did not build personally we recommend using a child theme. See: How to create a child theme
+Theme type: Block theme
+WooCommerce Support: ❌ Not declared
+
+### Templates ###
+
+Override: wp-content/themes/extendable/templates/archive-product.html
+Override: wp-content/themes/extendable/templates/order-confirmation.html
+Override: wp-content/themes/extendable/templates/page-cart.html
+Override: wp-content/themes/extendable/templates/page-checkout.html
+Override: wp-content/themes/extendable/templates/product-search-results.html
+Override: wp-content/themes/extendable/templates/single-product.html
+
+### Admin ###
+
+Enabled Features: store-alerts
+Disabled Features: experimental-blocks
+minified-js
+settings-ui
+rest-api-v4
+order-detail-redesign
+payment-settings-screen
+
+Daily Cron: ✔ Next scheduled: 2026-12-03 16:45:16 +00:00
+Options: ✔
+Notes: 69
+Onboarding: -
+
+### Action Scheduler ###
+
+Canceled: 13
+Oldest: -0001-11-30 00:00:00 +0000
+Newest: -0001-11-30 00:00:00 +0000
+
+Complete: 2,093
+Oldest: 2026-11-02 16:27:39 +0000
+Newest: 2026-12-02 19:38:51 +0000
+
+Failed: 23
+Oldest: 2026-11-30 19:40:25 +0000
+Newest: 2026-12-02 16:47:15 +0000
+
+Pending: 18
+Oldest: 2026-12-03 04:47:15 +0000
+Newest: 2026-12-07 14:00:00 +0000
+
+
+### Status report information ###
+
+Generated at: 2026-12-02 19:57:26 +00:00</code></pre>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/woocommerce-support-request-secure-pdf-sales-and-storage-options/</guid>
+					<title>[WooCommerce] WooCommerce Support Request: Secure PDF Sales and Storage Options</title>
+					<link>https://wordpress.org/support/topic/woocommerce-support-request-secure-pdf-sales-and-storage-options/</link>
+					<pubDate>Wed, 02 Dec 2026 11:58:46 +0000</pubDate>
+					<dc:creator>maquinaenigma</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 4						</p>
+						<p class="wp-block-paragraph">Hello,</p>
+
+
+
+<p class="wp-block-paragraph">I run a WooCommerce store and am preparing to sell products in both physical and PDF formats. Before buying an extension or additional storage, I’d like to know whether we can use the resources we already have: our current hosting or our Dropbox account.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Environment and available storage</strong></p>
+
+
+
+<ul>
+<li>Staging site running WordPress 7.1.4 and WooCommerce 11.2.1. I’m considering updating WooCommerce to 11.2.2.</li>
+
+
+
+<li>Nominalia WePanel Enterprise shared hosting, with approximately 250 GB of free space. Nominalia has confirmed that this is enough storage for the PDFs and recommends WooCommerce’s protected download system.</li>
+
+
+
+<li>Nominalia does not offer custom Nginx configuration or support for X-Sendfile or X-Accel-Redirect. They recommend using WooCommerce’s built-in download methods, especially “Force Downloads.”</li>
+
+
+
+<li>We also have a Dropbox Plus account with 2 TB of storage. We would prefer not to pay for another storage service if our current hosting or Dropbox can meet our requirements securely and reliably.</li>
+
+
+
+<li>We expect to have around 700 PDFs averaging 7 MB each, approximately 4.9 GB in total.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph"><strong>Checks already performed</strong></p>
+
+
+
+<ul>
+<li>“Force Downloads” is selected on staging. Approved download directories are enabled and the relevant locations are listed as approved, although Site Health still reports: “Approved product download directories are not in effect.”</li>
+
+
+
+<li>I tested a WooCommerce download. The download link works when opened with access to the staging site; the direct file URL prompts for the staging password.</li>
+
+
+
+<li>Bank transfer is currently the only payment method enabled on staging, so test orders have to be manually marked as paid or completed.</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph"><strong>How we want to sell</strong></p>
+
+
+
+<p class="wp-block-paragraph">Each product should be available as a physical product, a PDF, or both, at the same price. If the PDF is missing or becomes unavailable, the digital option should not be purchasable, while the physical option should remain available.</p>
+
+
+
+<p class="wp-block-paragraph">Each PDF will be named using four identifying digits from its barcode, excluding the final check digit. The same four digits appear in the product SKU. We want the system to match each PDF to its product using those digits, without manually linking every file to every product.</p>
+
+
+
+<p class="wp-block-paragraph">We would also like to know whether the customer can receive a single download link for all digital products in an order, rather than a separate link for each product. Our preferred setup is one download, available for 48 hours. If WooCommerce does not provide this natively, please clarify which part would require an extension or custom development.</p>
+
+
+
+<p class="wp-block-paragraph"><strong>Questions</strong></p>
+
+
+
+<ol start="1">
+<li>For this file volume and size, would you recommend storing the PDFs on Nominalia hosting and serving them with “Force Downloads,” or using Dropbox Plus through an integration? What are the practical differences in security, speed, and hosting resource usage?</li>
+
+
+
+<li>Can WooCommerce’s “Force Downloads” protect files stored on Nominalia hosting without custom Nginx rules? What is the recommended way to verify that a PDF cannot be accessed through its direct URL without authorization?</li>
+
+
+
+<li>If the PDFs are stored in Dropbox, can WooCommerce authorize downloads without exposing a public or permanent Dropbox link to the customer? Would this require an extension to handle secure delivery from the cloud?</li>
+
+
+
+<li>What does the Site Health warning “Approved product download directories are not in effect” mean when the feature is enabled and the locations are listed as approved? Does it affect file protection, or does it indicate that the server is not enforcing a particular rule?</li>
+
+
+
+<li>Does WooCommerce natively support automatically matching files to products using the SKU, or part of it, and the PDF filename? Or would this require an extension or custom development?</li>
+
+
+
+<li>Can the digital purchase option be automatically hidden or disabled when its PDF is missing, while keeping the physical option available? Can availability update when a PDF is added or removed?</li>
+
+
+
+<li>Can WooCommerce create a ZIP or a single download containing all the digital PDFs in an order, with one download available for 48 hours? If this is not built in, what solution would you recommend, and what storage implications should we consider?</li>
+
+
+
+<li>For a product offered in both physical and digital formats, how should shipping be configured so that it applies to the physical option, not the digital one, and works correctly when an order contains both?</li>
+</ol>
+
+
+
+<p class="wp-block-paragraph">Thank you.</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/error-loading-analytics/</guid>
+					<title>[WooCommerce] error loading analytics</title>
+					<link>https://wordpress.org/support/topic/error-loading-analytics/</link>
+					<pubDate>Wed, 02 Dec 2026 09:44:36 +0000</pubDate>
+					<dc:creator>ardecopa</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 4						</p>
+						<p class="wp-block-paragraph"></p>
+
+
+
+<p class="wp-block-paragraph">Can someone tell me how I can solve this problem?</p>
+
+
+
+<p class="wp-block-paragraph">analytics doesn&#8217;t load, this is the error message: </p>
+
+
+
+<p class="wp-block-paragraph"><strong>TypeError: n[e] is not a function</strong></p>
+
+
+
+<pre class="wp-block-code"><code>at Lazy at Suspense at div at se (https://parketzeep.be/wp-content/plugins/woocommerce/assets/client/admin/app/index.js?ver=1795534684:2:147069) at div at SlotFillProvider (https://parketzeep.be/wp-includes/js/dist/components.js?ver=9b751f17060211272a5c:28543:5) at Provider (https://parketzeep.be/wp-includes/js/dist/components.js?ver=9b751f17060211272a5c:28610:5) at x (https://parketzeep.be/wp-content/plugins/woocommerce/assets/client/admin/admin-layout/index.js?ver=1795534684:2:2764) at Sn (https://parketzeep.be/wp-content/plugins/woocommerce/assets/client/admin/app/index.js?ver=1795534684:2:208906) at O (https://parketzeep.be/wp-content/plugins/woocommerce/assets/client/admin/app/index.js?ver=1795534684:2:117218) at T (https://parketzeep.be/wp-content/plugins/woocommerce/assets/client/admin/app/index.js?ver=1795534684:2:116663) at a (https://parketzeep.be/wp-content/plugins/woocommerce/assets/client/admin/app/index.js?ver=1795534684:2:111217) at https://parketzeep.be/wp-content/plugins/woocommerce/assets/client/admin/app/index.js?ver=1795534684:2:211533 at https://parketzeep.be/wp-content/plugins/woocommerce/assets/client/admin/data/index.js?ver=1795534684:2:162421 at https://parketzeep.be/wp-content/plugins/woocommerce/assets/client/admin/data/index.js?ver=1795534684:2:163474 at https://parketzeep.be/wp-content/plugins/woocommerce/assets/client/admin/data/index.js?ver=1795534684:2:160373 at https://parketzeep.be/wp-content/plugins/woocommerce/assets/client/admin/data/index.js?ver=1795534684:2:160373 at https://parketzeep.be/wp-content/plugins/woocommerce/assets/client/admin/data/index.js?ver=1795534684:2:161566 at En (https://parketzeep.be/wp-content/plugins/woocommerce/assets/client/admin/app/index.js?ver=1795534684:2:215955)</code></pre>
+
+
+
+<p class="wp-block-paragraph"></p>
+
+
+<ul id="bbp-topic-revision-log-19087276" class="bbp-topic-revision-log">
+
+	<li id="bbp-topic-revision-log-19087276-item-19087289" class="bbp-topic-revision-log-item">
+		This topic was modified 1 week, 2 days ago by <a href="https://wordpress.org/support/users/fierevere/" title="View Yui&#039;s profile" class="bbp-author-link"><span class="bbp-author-name">Yui</span></a>.
+	</li>
+	<li id="bbp-topic-revision-log-19087276-item-19087290" class="bbp-topic-revision-log-item">
+		This topic was modified 1 week, 2 days ago by <a href="https://wordpress.org/support/users/fierevere/" title="View Yui&#039;s profile" class="bbp-author-link"><span class="bbp-author-name">Yui</span></a>. Reason: fmt
+	</li>
+
+</ul>
+
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/customer-names-in-all-caps/</guid>
+					<title>[WooCommerce] Customer Names In ALL CAPS</title>
+					<link>https://wordpress.org/support/topic/customer-names-in-all-caps/</link>
+					<pubDate>Tue, 01 Dec 2026 17:18:20 +0000</pubDate>
+					<dc:creator>reznunt</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 10						</p>
+						<p class="wp-block-paragraph">My customer names on my orders are being recorded in all caps an my past few orders.  This happens on the order and in the saved customer name.  Anyone else? Any idea what could be causing this?  Thanks.</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/exact-nginx-rule-to-block-direct-access-to-woocommerce_uploads-on-wp-engine/</guid>
+					<title>[WooCommerce] Exact Nginx rule to block direct access to woocommerce_uploads on WP Engine</title>
+					<link>https://wordpress.org/support/topic/exact-nginx-rule-to-block-direct-access-to-woocommerce_uploads-on-wp-engine/</link>
+					<pubDate>Tue, 01 Dec 2026 16:59:48 +0000</pubDate>
+					<dc:creator>lorenaraffaelli</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 3						</p>
+						<p class="wp-block-paragraph">Hi! My store is hosted on WP Engine and sells downloadable PDFs with the &#8220;Force downloads&#8221; method. The files are in /wp-content/uploads/woocommerce_uploads/, but anyone who has the direct URL can still open them.</p>
+
+
+
+<p class="wp-block-paragraph">WP Engine says their edge/static layer serves .pdf files before a standard Nginx <code>internal;</code> block runs, so the usual snippet doesn&#8217;t work. They asked me to get from WooCommerce either:</p>
+
+
+
+<ol start="1">
+<li>The exact Nginx rule that blocks direct access to /wp-content/uploads/woocommerce_uploads/ and keeps Force downloads working on WP Engine&#8217;s stack, or</li>
+
+
+
+<li>A recommended alternative that needs no custom server rules (for example, Redirect only with private cloud storage such as Amazon S3 and signed URLs).</li>
+</ol>
+
+
+
+<p class="wp-block-paragraph">What would you recommend? Thanks!</p>
+
+
+
+<p class="wp-block-paragraph">Cuando te contesten, mandame la respuesta y le preparo a Jennifer lo que tiene que pasarle a WP Engine. Mientras tanto, los links de descarga que reciben tus clientes son largos y difíciles de adivinar. El problema solo aparece si alguien comparte la URL directa del archivo.</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/payment-checkout-options-not-populating/</guid>
+					<title>[WooCommerce] Payment Checkout Options Not Populating</title>
+					<link>https://wordpress.org/support/topic/payment-checkout-options-not-populating/</link>
+					<pubDate>Sun, 29 Nov 2026 18:03:44 +0000</pubDate>
+					<dc:creator>dingostoiler</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 6						</p>
+						<p class="wp-block-paragraph">My website is fairly passive so I&#8217;m not completely sure when this issue started. Sometime early/mid November the checkout options on my shop simply stopped populating. My site has had the exact same configuration for months without issue. </p>
+
+
+
+<p class="wp-block-paragraph">The cart fills normally, then you go to checkout and neither PayPal nor WooPayments Card are available to select or add info. Just a white box you can&#8217;t type in for Card and &#8220;Our all-in-one checkout solution lets you offer PayPal, Venmo, Pay Later options, and more to help maximize conversion.&#8221; for PayPal. Apple Pay and Google Pay are missing.</p>
+
+
+
+<p class="wp-block-paragraph">Because the payment info can&#8217;t be added, orders cannot be placed.</p>
+
+
+
+<p class="wp-block-paragraph">The issue persists on mobile, different browsers (Chrome and Safari), and when I&#8217;m logged in or private browsing.</p>
+
+
+
+<p class="wp-block-paragraph">My site has auto-updates enabled so I tried rolling back updates for plugins that seemed applicable, that didn&#8217;t help. (I&#8217;ve updated everything again.)</p>
+
+
+
+<p class="wp-block-paragraph">I tried digging into PayPal settings and Stripe to make sure everything is still configured right. It looks right and I didn&#8217;t change anything. I suspect that because it&#8217;s multiple payment methods that are broken, it&#8217;s something with WooCommerce.</p>
+
+
+
+<p class="wp-block-paragraph">I see no error messages anywhere.</p>
+
+
+
+<p class="wp-block-paragraph">I hope this is enough information to help you help me! </p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/different-topping-prices-based-on-pizza-size-in-woocommerce/</guid>
+					<title>[WooCommerce] Different topping prices based on pizza size in WooCommerce</title>
+					<link>https://wordpress.org/support/topic/different-topping-prices-based-on-pizza-size-in-woocommerce/</link>
+					<pubDate>Sun, 29 Nov 2026 10:49:38 +0000</pubDate>
+					<dc:creator>singh098</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 3						</p>
+						<p class="wp-block-paragraph">Hello,</p>
+
+
+
+<p class="wp-block-paragraph">I run a pizza shop using WooCommerce.</p>
+
+
+
+<p class="wp-block-paragraph">I offer three pizza sizes:</p>
+
+
+
+<ul>
+<li>32 cm</li>
+
+
+
+<li>Family (33 × 46 cm)</li>
+
+
+
+<li>Party (40 × 60 cm)</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">I need customers to select a pizza size first. Then they should be able to choose multiple extra toppings, with different prices depending on the selected size.</p>
+
+
+
+<p class="wp-block-paragraph">For example, Extra Cheese:</p>
+
+
+
+<ul>
+<li>32 cm: €2</li>
+
+
+
+<li>Family: €3</li>
+
+
+
+<li>Party: €4</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">The correct additional price must be calculated automatically and displayed in the cart and checkout.</p>
+
+
+
+<p class="wp-block-paragraph">Can WooCommerce support this? Which plugin or solution would you recommend?</p>
+
+
+
+<p class="wp-block-paragraph">Thank you.</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/characters-are-added-to-some-media-uploads/</guid>
+					<title>[WooCommerce] Characters are added to some Media uploads</title>
+					<link>https://wordpress.org/support/topic/characters-are-added-to-some-media-uploads/</link>
+					<pubDate>Fri, 27 Nov 2026 23:17:30 +0000</pubDate>
+					<dc:creator>hopskip</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 5						</p>
+						<p class="wp-block-paragraph">Hi,</p>
+
+
+
+<p class="wp-block-paragraph">Can&#8217;t enter the Product pdf to a book bec characters are being added at the end. Can&#8217;t sell like that; also getting 403 code using link in tab. Here is a sample of my link and what it&#8217;s doing at the end b4 the pdf.  Media upload was fine on a similar book, with less pics.  Books are only 10-11mb.</p>
+
+
+
+<p class="wp-block-paragraph">&lt;span style=&#8221;font-size:11.0pt;mso-bidi-font-size:12.0pt;
+font-family:&#8221;Georgia&#8221;,serif;mso-fareast-font-family:Calibri;mso-fareast-theme-font:
+minor-latin;mso-bidi-font-family:&#8221;Times New Roman&#8221;;mso-ansi-language:EN-US;
+mso-fareast-language:EN-US;mso-bidi-language:AR-SA&#8221;&gt;Book Animalsaregreat.pdf<br />Book Animalsaregreat.erjwpp.pdf&lt;span style=&#8221;mso-spacerun:yes&#8221;&gt;   &lt;/span&gt;&lt;/span&gt;</p>
+
+
+<ul id="bbp-topic-revision-log-19084039" class="bbp-topic-revision-log">
+
+	<li id="bbp-topic-revision-log-19084039-item-19084041" class="bbp-topic-revision-log-item">
+		This topic was modified 2 weeks ago by <a href="https://wordpress.org/support/users/hopskip/" title="View hopskip&#039;s profile" class="bbp-author-link"><span class="bbp-author-name">hopskip</span></a>.
+	</li>
+	<li id="bbp-topic-revision-log-19084039-item-19084042" class="bbp-topic-revision-log-item">
+		This topic was modified 2 weeks ago by <a href="https://wordpress.org/support/users/hopskip/" title="View hopskip&#039;s profile" class="bbp-author-link"><span class="bbp-author-name">hopskip</span></a>.
+	</li>
+
+</ul>
+
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/update-requires-licence/</guid>
+					<title>[WooCommerce] Update requires licence</title>
+					<link>https://wordpress.org/support/topic/update-requires-licence/</link>
+					<pubDate>Fri, 27 Nov 2026 20:09:21 +0000</pubDate>
+					<dc:creator>ozviewer</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 2						</p>
+						<p class="wp-block-paragraph"><a href="https://i.postimg.cc/4NJS7qM8/Kikote-update-pro-only.png" rel="nofollow ugc">https://i.postimg.cc/4NJS7qM8/Kikote-update-pro-only.png</a></p>
+
+
+
+<p class="wp-block-paragraph">I cannot update the plugin now unless I buy a licence.</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/403-on-wc-admin-options-for-order-only-roles-no-manage_woocommerce/</guid>
+					<title>[WooCommerce] 403 on /wc-admin/options for order-only roles (no manage_woocommerce)</title>
+					<link>https://wordpress.org/support/topic/403-on-wc-admin-options-for-order-only-roles-no-manage_woocommerce/</link>
+					<pubDate>Fri, 27 Nov 2026 15:54:31 +0000</pubDate>
+					<dc:creator>ventio</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 1						</p>
+						<p class="wp-block-paragraph">Hi,</p>
+
+
+
+<p class="wp-block-paragraph">We use a custom role (created with the Members plugin) for our customer service staff. It has WooCommerce&#8217;s own order capabilities (<code>edit_shop_orders</code>, <code>edit_others_shop_orders</code>, <code>read_shop_order</code>, etc.), but not <code>manage_woocommerce</code>, because staff should handle orders without changing store settings.</p>
+
+
+
+<p class="wp-block-paragraph">Every time such a user opens the orders list or an order edit screen (HPOS), the admin JavaScript requests:</p>
+
+
+
+<pre class="wp-block-code"><code>GET /wp-json/wc-admin/options?options=woocommerce_ces_tracks_queue
+GET /wp-json/wc-admin/options?options=woocommerce_admin_transient_notices_queue,woocommerce_admin_install_timestamp</code></pre>
+
+
+
+<p class="wp-block-paragraph">Both return 403 (&#8220;Sorry, you cannot view these options&#8221;). In our server logs this is about 200 errors per day. Order handling itself works fine.</p>
+
+
+
+<p class="wp-block-paragraph">As far as I can see, these options are on the legacy whitelist in <code>src/Admin/API/Options.php</code>, which is only granted when <code>Homescreen::is_admin_user()</code> is true (i.e. <code>manage_woocommerce</code>). The order screens, however, are accessible with <code>edit_shop_orders</code>. So WooCommerce lets the user onto the screen, and then the screen&#8217;s own script requests data the same user is not allowed to read.</p>
+
+
+
+<p class="wp-block-paragraph">This looks like the follow-up to the earlier fix &#8220;Allow the manager role to query certain options&#8221; (woocommerce-admin #6577), which covered the Shop Manager role, but not roles built from WooCommerce&#8217;s granular capabilities.</p>
+
+
+
+<p class="wp-block-paragraph">Steps to reproduce on a clean install:</p>
+
+
+
+<ol>
+<li>Create a role with <code>read</code>, <code>edit_shop_orders</code>, <code>edit_others_shop_orders</code>, <code>read_shop_order</code> (no <code>manage_woocommerce</code>).</li>
+
+
+
+<li>Log in as a user with this role and open WooCommerce &gt; Orders, then any order.</li>
+
+
+
+<li>See the 403 responses to <code>/wp-json/wc-admin/options</code> in the browser console / server log.</li>
+</ol>
+
+
+
+<p class="wp-block-paragraph">Expected: either the script does not request these options for users without <code>manage_woocommerce</code>, or these three harmless options are readable for users who can access the order screens.</p>
+
+
+
+<p class="wp-block-paragraph">WooCommerce 11.3.1, WordPress 7.1.5, HPOS enabled.</p>
+
+
+
+<p class="wp-block-paragraph">Thanks!</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/pre-selecting-pickup-vs-ship/</guid>
+					<title>[WooCommerce] Pre-Selecting Pickup vs. Ship</title>
+					<link>https://wordpress.org/support/topic/pre-selecting-pickup-vs-ship/</link>
+					<pubDate>Fri, 27 Nov 2026 15:05:38 +0000</pubDate>
+					<dc:creator>tmiller5</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 4						</p>
+						<p class="wp-block-paragraph">At checkout, is there a good way to have the Pickup option more prominent, default selected, or ordered first?</p>
+
+
+
+<p class="wp-block-paragraph">We have a lot of customers saying &#8220;But I selected Pickup, I didn&#8217;t want to ship.&#8221;</p>
+
+
+
+<p class="wp-block-paragraph">I haven&#8217;t been able to recreate the issue through multiple test orders.</p>
+
+
+
+<p class="wp-block-paragraph">Thanks,</p>
+
+
+
+<p class="wp-block-paragraph">Thomas</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/rest-api-key-add-key-malfunction/</guid>
+					<title>[WooCommerce] REST API key [Add Key] malfunction</title>
+					<link>https://wordpress.org/support/topic/rest-api-key-add-key-malfunction/</link>
+					<pubDate>Fri, 27 Nov 2026 07:46:17 +0000</pubDate>
+					<dc:creator>hkacmweb</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 8						</p>
+						<p class="wp-block-paragraph">Hi we&#8217;re gonna generate REST API key for external connector use. As we try to click on the [Add Key] button, there was no response but an empty page. </p>
+
+
+
+<p class="wp-block-paragraph">URL shows that wWordpress have received to command and we have gone through checking the plugin&#8217;s latest version, deactivating multiple possibly conflict plugins to try again, inspecting on page activity, confirming admin account authority , etc</p>
+
+
+
+<p class="wp-block-paragraph">However, none of the above solve the problem. The [Add key] button remains giving an empty page. Below is the System status report, please suggest what could be the possible solution. </p>
+
+
+
+<p class="wp-block-paragraph">Cheers</p>
+
+
+
+<p class="wp-block-paragraph">System Status Report</p>
+
+
+
+<pre class="wp-block-code"><code>### WordPress Environment ###<br /><br />WordPress address (URL): [Redacted]<br />Site address (URL): [Redacted]<br />WC Version: 11.3.1<br />Action Scheduler Version: ✔ 4.1.0<br />Log Directory Writable: ✔<br />WP Version: 7.1.5<br />WP Multisite: ✔<br />WP Memory Limit: 768 MB<br />WP Debug Mode: –<br />WP Cron: ✔<br />WP Environment Type: production<br />Language: en_US<br />External object cache: –<br /><br />### Server Environment ###<br /><br />Server Info: Apache<br />Server Architecture: Linux 6.12.91-MCIclouder1135-C9 x86_64<br />PHP Version: 8.3.37<br />PHP Post Max Size: 256 MB<br />PHP Time Limit: 120<br />PHP Max Input Vars: 3000<br />cURL Version: 8.15.0<br />OpenSSL/3.5.9<br /><br />SUHOSIN Installed: –<br />MySQL Version: 8.4.11-11<br />Max Upload Size: 50 MB<br />Default Timezone is UTC: ✔<br />fsockopen/cURL: ✔<br />SoapClient: ✔<br />DOMDocument: ✔<br />GZip: ✔<br />Multibyte String: ✔<br />Remote Post: ✔<br />Remote Get: ✔<br /><br />### Database ###<br /><br />[REDACTED]<br /><br />### Post Type Counts ###<br /><br />attachment: 1230<br />custom_css: 1<br />customize_changeset: 1<br />flamingo_contact: 14<br />mc4wp-form: 1<br />modula-gallery: 10<br />nav_menu_item: 45<br />oembed_cache: 3<br />page: 51<br />polylang_mo: 3<br />post: 450<br />ppfuture_workflow: 4<br />product: 107<br />product_variation: 6<br />redirect_rule: 4<br />revision: 3215<br />seedprod: 2<br />shop_order: 1<br />wp_block: 3<br />wp_global_styles: 1<br /><br />### Security ###<br /><br />Secure connection (HTTPS): ✔<br />Hide errors from visitors: ✔<br /><br />### Active Plugins (36) ###<br /><br />Add Shortcodes Actions And Filters: by Michael Simpson – 2.10<br />AddToAny Share Buttons: by AddToAny – 1.8.18<br />Caldera Forms: by Caldera Forms – 1.9.7<br />PublishPress Capabilities: by PublishPress – 2.54.0<br />Change Admin Email Setting Without Outbound Email: by John Dee – 5.0.2<br />Classic Editor: by WordPress Contributors – 1.7.0<br />Admin Columns: by AdminColumns.com – 7.1.9<br />Column Shortcodes: by Codepress – 1.0.1<br />Coming Soon Page, Maintenance Mode, Landing Pages &amp; WordPress Website Builder by SeedProd: by SeedProd – 6.20.13<br />Document Gallery: by Dan Rossiter – 5.1.2<br />Yoast Duplicate Post: by Enrico Battocchi &amp; Team Yoast – 4.7<br />Enable Media Replace: by ShortPixel – 4.2.3<br />reCaptcha by BestWebSoft: by BestWebSoft – 2.1<br />iframe: by webvitaly – 6.0<br />MaxButtons - Create buttons: by Max Foundry – 9.8.6<br />Modula: by WPChill – 3.0.22<br />Modular Custom CSS: by Nick Halsey – 2.2<br />NS Cloner - Site Copier: by Never Settle – 4.4.9.2<br />Polylang: by WP SYNTEX – 3.9.2<br />PublishPress Future Free: by PublishPress – 4.12.0<br />Real-Time Find and Replace: by Marios Alexandrou – 4.3<br />Redirect After Login: by marcelotorres – 0.1.9<br />Safe Redirect Manager: by 10up – 2.3.0<br />AI Agent by SiteGround: by SiteGround – 2.0.0<br />Tabby Responsive Tabs: by cubecolour – 1.4.1<br />Hyyan Integration for WooCommerce and Polylang: by Hyyan Abo Fakher – 1.7.0<br />WooCommerce Legacy REST API: by WooCommerce – 1.0.6<br />WooPayments: by WooCommerce – 11.3.0<br />Brevo - WooCommerce Email Marketing: by Brevo – 4.0.64<br />WooCommerce: by Automattic – 11.3.1<br />WP Mail SMTP: by WP Mail SMTP – 4.10.5<br />WP Simple Booking Calendar: by Veribo<br />Roland Murg – 2.0.16<br /><br />WP Statistics: by VeronaLabs – 14.17.0<br />WPS Hide Login: by WPServeur<br />NicolasKulka<br />wpformation – 1.9.20<br /><br />Custom Product Tabs for WooCommerce: by Code Parrots – 1.8.6<br />YITH WooCommerce Badge Management: by YITH – 3.31.0<br /><br />### Inactive Plugins (14) ###<br /><br />3D FlipBook - Lite Edition: by iberezansky – 1.16.22<br />Contact Form CFDB7: by Arshid – 1.4.2<br />Flamingo: by Rock Lobster Inc. – 2.6.4<br />Groups: by itthinx – 4.9.0<br />Media File Renamer: Rename for better SEO (AI-Powered): by Jordy Meow – 6.2.4<br />Post SMTP: by Post SMTP – 4.0.4<br />Remove "Powered by WordPress": by Webd Ltd – 1.6.3<br />SendWP: by  – 1.4.9<br />Speed Optimizer: by SiteGround – 7.8.6<br />WordPress Importer: by wordpressdotorg – 0.9.7<br />WP-Optimize - Clean, Compress, Cache: by TeamUpdraft<br />DavidAnderson – 4.7.1<br /><br />WP File Manager: by mndpsingh287 – 8.0.7<br />WP phpMyAdmin: by Puvox.software – 5.2.3.03<br />WP Rollback: by WP Rollback – 3.4.0<br /><br />### Settings ###<br /><br />Force SSL: –<br />Currency: HKD ($)<br />Currency Position: left<br />Thousand Separator: ,<br />Decimal Separator: .<br />Number of Decimals: 2<br />Taxonomies: Product Types: external (external)<br />grouped (grouped)<br />simple (simple)<br />variable (variable)<br /><br />Taxonomies: Product Visibility: exclude-from-catalog (exclude-from-catalog)<br />exclude-from-search (exclude-from-search)<br />featured (featured)<br />outofstock (outofstock)<br />rated-1 (rated-1)<br />rated-2 (rated-2)<br />rated-3 (rated-3)<br />rated-4 (rated-4)<br />rated-5 (rated-5)<br /><br />Connected to WooCommerce.com: –<br />Enforce Approved Product Download Directories: –<br />HPOS feature enabled: –<br />Order datastore: WC_Order_Data_Store_CPT<br />HPOS data sync enabled: –<br />Enabled Features: analytics<br />marketplace<br />order_attribution<br />site_visibility_badge<br />remote_logging<br />blueprint<br />variation_gallery<br />point_of_sale<br />push_notifications<br /><br /><br />### Tax Settings ###<br /><br />Enable tax rates and calculations: Disabled<br />Prices include tax: Exclusive<br />Calculate tax based on: Customer shipping address<br />Shipping tax class: Based on cart items<br />Rounding: Per line<br />Additional tax classes: Reduced rate<br />Zero rate<br /><br />Display prices in the shop: Exclusive<br />Display prices during cart and checkout: Exclusive<br />Price display suffix: –<br />Display tax totals: Itemized<br />Tax rates: 0<br />Store base country: HK - Hong Kong<br />Store base state: Kowloon (KOWLOON)<br />Default customer location: No location by default<br /><br />### Logging ###<br /><br />Enabled: ✔<br />Handler: Automattic\WooCommerce\Internal\Admin\Logging\LogHandlerFileV2<br />Retention period: 30 days<br />Level threshold: –<br />Log directory size: 15 KB<br /><br />### WC Pages ###<br /><br />Shop base: ❌ Page visibility should be public<br />Cart: ❌ Page visibility should be public<br />Checkout: ❌ Page visibility should be public<br />My account: ❌ Page visibility should be public<br />Terms and conditions: ❌ Page not set<br /><br />### Theme ###<br /><br />Name: Customizr<br />Version: 4.4.24<br />Author URL: https://presscustomizr.com/<br />Child Theme: ❌ – If you are modifying WooCommerce on a parent theme that you did not build personally we recommend using a child theme. See: How to create a child theme<br />Theme type: Classic theme<br />WooCommerce Support: ✔<br /><br />### Templates ###<br /><br />Overrides: –<br /><br />### WooPayments ###<br /><br />Version: 11.3.0<br />Connected to WPCOM: Yes<br />WPCOM Blog ID: 255139022<br />Account ID: acct_1TeAnsCPv8UbUDMV<br />Payment Gateway: Enabled<br />Test Mode: Disabled<br />Dev Mode: Disabled<br />Enabled APMs: card<br />WooPay: Not eligible<br />Apple Pay / Google Pay: Enabled (product,cart,checkout)<br />Fraud Protection Level: basic<br />Multi-currency: Enabled<br />Auth and Capture: Disabled<br />Support Phone: +85253802816<br />Documents: Disabled<br />Logging: Disabled<br /><br />### Admin ###<br /><br />Enabled Features: store-alerts<br />Disabled Features: experimental-blocks<br />minified-js<br />settings-ui<br />rest-api-v4<br />order-detail-redesign<br />payment-settings-screen<br /><br />Daily Cron: ✔ Next scheduled: 2026-11-27 19:02:40 +08:00<br />Options: ✔<br />Notes: 245<br />Onboarding: completed<br /><br />### Action Scheduler ###<br /><br />Complete: 2,276<br />Oldest: 2026-10-27 06:33:08 +0000<br />Newest: 2026-11-27 07:32:01 +0000<br /><br />Failed: 31<br />Oldest: 2026-09-20 07:45:04 +0000<br />Newest: 2026-11-23 07:46:20 +0000<br /><br />Pending: 22<br />Oldest: 2026-11-27 07:52:01 +0000<br />Newest: 2027-03-07 16:01:00 +0000<br /><br /><br />### WooCommerce Polylang Integration ###<br /><br />Language Locale: en_US<br />Polylang Language Locale: zh_HK<br />Polylang Available Languages: zh_HK (WooCommerce translation file found OK at /home/customer/www/hkacm.net/public_html/wp-content/languages/plugins/woocommerce-zh_HK.mo) zh_CN (WooCommerce translation file found OK at /home/customer/www/hkacm.net/public_html/wp-content/languages/plugins/woocommerce-zh_CN.mo) en_US Warning - missing WooCommerce translation file NOT found at /home/customer/www/hkacm.net/public_html/wp-content/languages/plugins/woocommerce-en_US.mo<br /><br />### Status report information ###<br /><br />Generated at: 2026-11-27 15:37:16 +08:00</code></pre>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/translation-error-44/</guid>
+					<title>[WooCommerce] translation error</title>
+					<link>https://wordpress.org/support/topic/translation-error-44/</link>
+					<pubDate>Thu, 26 Nov 2026 18:38:25 +0000</pubDate>
+					<dc:creator>vilanova</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 1						</p>
+						<p class="wp-block-paragraph">hi!<br />I have a bilingual website (using TranslatePress). All translations are working correctly, with the exception of the word &#8220;From&#8221; (the price is displayed via an Elementor template, using the &#8220;Edit Product Price&#8221; block).<br />The strange thing is that on another page—where the product type is a &#8220;bundle&#8221;—the same &#8220;Edit Product Price&#8221; block is used, and the translation works without any issues.</p>
+
+
+
+<p class="wp-block-paragraph">Could you tell me why this specific word isn&#8217;t being translated? </p>
+
+
+
+<p class="wp-block-paragraph">Images:<br /><a href="https://ibb.co/nqQY8ZmN" rel="nofollow ugc">https://ibb.co/nqQY8ZmN</a> (bundle product)<br /><a href="https://ibb.co/vCzsp4bL" rel="nofollow ugc">https://ibb.co/vCzsp4bL</a> (variable product)</p>
+
+
+
+<p class="wp-block-paragraph">thanks!</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/invoice-print-font-error/</guid>
+					<title>[WooCommerce] Invoice print font error</title>
+					<link>https://wordpress.org/support/topic/invoice-print-font-error/</link>
+					<pubDate>Thu, 26 Nov 2026 01:22:00 +0000</pubDate>
+					<dc:creator>gnfb</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 3						</p>
+						<p class="wp-block-paragraph">So i have used your plugin for ever and a day with no real problems Until NOW! when i go to print out a invoice or a packing slip from the order I get a a weird arabic style font I have tried a myriad of things to fix this other than the on ethat works over an hour of work at least So can you tell me what you think it could be because it corrects itself when i use a diffrent plugin for the same process it doesnt happen i have to belive it you not me any help appreciated</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/disable-persistent-cart-data-in-localstorage-woocommerce-11-3-1/</guid>
+					<title>[WooCommerce] Disable persistent cart data in localStorage – WooCommerce 11.3.1</title>
+					<link>https://wordpress.org/support/topic/disable-persistent-cart-data-in-localstorage-woocommerce-11-3-1/</link>
+					<pubDate>Wed, 25 Nov 2026 17:56:36 +0000</pubDate>
+					<dc:creator>astromannen</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 1						</p>
+						<p class="wp-block-paragraph">We have identified that WooCommerce Blocks stores the entire cartData object in localStorage under the key <code>storeApiCartData</code>.</p>
+
+
+
+<p class="wp-block-paragraph">This may include customer names, email addresses, telephone numbers, company names and billing/shipping addresses before an order has been placed. The information can persist after the browser has been closed.</p>
+
+
+
+<p class="wp-block-paragraph">From a privacy and data minimization perspective, we would prefer to disable this persistent client-side copy while retaining WooCommerce&#8217;s normal server-side cart and session functionality.</p>
+
+
+
+<p class="wp-block-paragraph">Is there an officially supported setting, filter, hook or extension API that allows merchants to:</p>
+
+
+
+<ul>
+<li>Disable <code>storeApiCartData</code> persistence entirely?</li>
+
+
+
+<li>Exclude personal information from the persisted cart object?</li>
+
+
+
+<li>Introduce an expiration or automatic cleanup mechanism?</li>
+</ul>
+
+
+
+<p class="wp-block-paragraph">Our local testing indicates that cart functionality, shipping selection and server-confirmed address updates can continue working without this persistent copy.</p>
+
+
+
+<p class="wp-block-paragraph">We would prefer an officially supported solution rather than modifying WooCommerce core files or overriding browser storage APIs.</p>
+
+
+
+<p class="wp-block-paragraph">We are using WordPress 7.1.5 and WooCommerce 11.3.1 with the Cart and Checkout blocks.</p>
+
+
+
+<p class="wp-block-paragraph">The relevant implementation appears to be in the following file:<br /><a href="https://github.com/woocommerce/woocommerce/blob/11.3.1/plugins/woocommerce/client/blocks/packages/public-api/block-data/cart/persistence-layer.ts" rel="ugc">https://github.com/woocommerce/woocommerce/blob/11.3.1/plugins/woocommerce/client/blocks/packages/public-api/block-data/cart/persistence-layer.ts</a></p>
+
+
+
+<p class="wp-block-paragraph">Since the persistence layer is designed to be best-effort, would it be possible to introduce an official opt-out mechanism if one does not already exist?</p>
+
+
+
+<p class="wp-block-paragraph">Thank you.</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+				
+				<item>
+					<guid>https://wordpress.org/support/topic/bug-cannot-update-order-status-if-item-quantity-is-not-a-whole-number/</guid>
+					<title>[WooCommerce] Bug &#8211; Cannot update order status if item quantity is not a whole number</title>
+					<link>https://wordpress.org/support/topic/bug-cannot-update-order-status-if-item-quantity-is-not-a-whole-number/</link>
+					<pubDate>Wed, 25 Nov 2026 11:21:46 +0000</pubDate>
+					<dc:creator>pandw</dc:creator>
+
+					
+					<description>
+						<![CDATA[
+						<p>
+							Replies: 10						</p>
+						<p class="wp-block-paragraph">Bug &#8211; Cannot update order status if item quantity is not a whole number.</p>
+
+
+
+<p class="wp-block-paragraph">If we add an item to an order, like 0.98kg Onions, it causes that the order status cannot be changed/updated (eg cannot change order status from Completed to On-Hold &#8211; the update buttons does nothing when pressed).</p>
+
+
+
+<p class="wp-block-paragraph">Can this please be fixed.</p>
+
+
+
+<p class="wp-block-paragraph">Thank you very much</p>
+						]]>
+					</description>
+
+					
+					
+					
+				</item>
+
+							
+		
+	</channel>
+	</rss>
+

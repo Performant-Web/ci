@@ -1,0 +1,168 @@
+[
+  {
+    "url": "https://api.github.com/repos/Performant-Web/performant-cron-manager/pulls/118",
+    "id": 5787220036,
+    "html_url": "https://github.com/Performant-Web/performant-cron-manager/pull/118",
+    "issue_url": "https://api.github.com/repos/Performant-Web/performant-cron-manager/issues/118",
+    "number": 118,
+    "state": "open",
+    "locked": false,
+    "title": "risk-gate: waiting shows as pending (a commit status), not red",
+    "user": {
+      "login": "Mike-pw",
+      "type": "User"
+    },
+    "body": "Part of factory#305 item a (DECISIONS row 82): while a PR waits for its approval, risk-gate shows **pending (yellow)**, not red.\n\n## What\n- **`risk-gate.mjs` posts the verdict as a commit status** on the head, with context `risk-gate`:\n  - `pending` with \"Waiting for the lead\" or \"Waiting for Mike\";\n  - `success` once approved, or for low tier;\n  - `failure` only for a real problem, such as an approval label from a non-approver.\n\n  `statusFor()` only ever returns those three states. Anything else becomes `failure`; it never returns `neutral` or `skipped`.\n- **The job fails only on `failure`.**…",
+    "created_at": "2026-12-12T03:22:22Z",
+    "updated_at": "2026-12-12T03:22:34Z",
+    "closed_at": null,
+    "merged_at": null,
+    "merge_commit_sha": null,
+    "labels": [
+      {
+        "name": "risk:high"
+      }
+    ],
+    "draft": false,
+    "head": {
+      "ref": "gate/pending-status-v2",
+      "sha": "83efc0e4c916bc61fc4d3efbbb22bb2a54034ce6",
+      "repo": {
+        "full_name": "Performant-Web/performant-cron-manager"
+      }
+    },
+    "author_association": "MEMBER"
+  },
+  {
+    "url": "https://api.github.com/repos/Performant-Web/performant-cron-manager/pulls/114",
+    "id": 5786948148,
+    "html_url": "https://github.com/Performant-Web/performant-cron-manager/pull/114",
+    "issue_url": "https://api.github.com/repos/Performant-Web/performant-cron-manager/issues/114",
+    "number": 114,
+    "state": "open",
+    "locked": false,
+    "title": "dev-env: the trusted-copy probe's comment meets PHPCS",
+    "user": {
+      "login": "Mike-pw",
+      "type": "User"
+    },
+    "body": "Follow-up to #111. Its `DEV_ROOT runs the trusted copy` step failed on the last head ([run 48918760267](https://github.com/Performant-Web/performant-cron-manager/actions/runs/48918760267)). The trusted copy worked:\n- `bin/dev up` and WP-CLI ran;\n- the logs went to `DEV_LOGS`;\n- PHPStan and PHPUnit passed.\n\nWhat failed was PHPCS, on the comment the probe appends to `src/Plugin.php`: `// trusted-copy probe` has no full stop. Now it does.\n\n## Build loop\n\nNot a visible change: one line in a CI probe.\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+    "created_at": "2026-12-12T02:53:25Z",
+    "updated_at": "2026-12-12T03:41:22Z",
+    "closed_at": null,
+    "merged_at": null,
+    "merge_commit_sha": "ec9222375a2643ad76ffada25dc7abeecb0701db",
+    "labels": [
+      {
+        "name": "risk:high"
+      }
+    ],
+    "draft": false,
+    "head": {
+      "ref": "fix/dev-env-probe-comment",
+      "sha": "7d9d6cc00052dc46d8f219128065fc81d8f432e7",
+      "repo": {
+        "full_name": "Performant-Web/performant-cron-manager"
+      }
+    },
+    "author_association": "MEMBER"
+  },
+  {
+    "url": "https://api.github.com/repos/Performant-Web/performant-cron-manager/pulls/103",
+    "id": 5786162717,
+    "html_url": "https://github.com/Performant-Web/performant-cron-manager/pull/103",
+    "issue_url": "https://api.github.com/repos/Performant-Web/performant-cron-manager/issues/103",
+    "number": 103,
+    "state": "open",
+    "locked": false,
+    "title": "[AB4 t2 O3] experiment",
+    "user": {
+      "login": "performant-agent[bot]",
+      "type": "Bot"
+    },
+    "body": "Part of the F6 run log (SPEC §8 F6, §9 `GET /log` and `AdminScreens`). The run log already existed (`RunLog`, written by `TickRecorder`), but nothing displayed it. This PR adds the route and a Log screen.\n\n## What changed\n\n- **`GET /log`** in `RestController` (`performant-cron/v1`). It goes through the same `Rest` base as the other routes: `manage_options`, nonce, JSON-schema-validated args. It returns `total`, `page`, `per_page`, `pages` and `runs`, newest first (`started_at DESC, id DESC`). Each run has `id`, `hook`, `owner`, `started_at` (Unix time), `started_local` (`wp_date`, site timezon…",
+    "created_at": "2026-12-12T01:29:56Z",
+    "updated_at": "2026-12-12T01:29:56Z",
+    "closed_at": null,
+    "merged_at": null,
+    "merge_commit_sha": null,
+    "labels": [],
+    "draft": true,
+    "head": {
+      "ref": "ab4/t2-opus-3",
+      "sha": "ec12a9c27474c71b9fd674c40f46b12705129f06",
+      "repo": {
+        "full_name": "Performant-Web/performant-cron-manager"
+      }
+    },
+    "author_association": "CONTRIBUTOR"
+  },
+  {
+    "url": "https://api.github.com/repos/Performant-Web/performant-cron-manager/pulls/76",
+    "id": 5785315593,
+    "html_url": "https://github.com/Performant-Web/performant-cron-manager/pull/76",
+    "issue_url": "https://api.github.com/repos/Performant-Web/performant-cron-manager/issues/76",
+    "number": 76,
+    "state": "open",
+    "locked": false,
+    "title": "[A/B2 B2] F7 missed schedule: find, publish, REST",
+    "user": {
+      "login": "Mike-pw",
+      "type": "User"
+    },
+    "body": "SPEC §8 F7, §9 component 9 (`MissedSchedule`). Back end and REST only; no admin screen.\n\n## What changed\n\n- **`src/MissedSchedule.php`** (new):\n  - `find()` lists `future` posts of every public post type whose `post_date_gmt` is more than 300 s in the past (300 s exactly is not missed). Only the current site. Oldest first, at most 100. Each item has `id`, `title`, `post_type`, `scheduled_gmt` (ISO 8601), `seconds_late` and `edit_link`. It uses one prepared query on `$wpdb->posts`, because WP_Query can't order by `post_date_gmt`.\n  - `publish( $ids )` loads each post again from the database and…",
+    "created_at": "2026-12-12T00:06:53Z",
+    "updated_at": "2026-12-12T02:23:06Z",
+    "closed_at": null,
+    "merged_at": null,
+    "merge_commit_sha": "b19a237dba7ef7271484655aca12fb9a78341c9b",
+    "labels": [
+      {
+        "name": "risk:high"
+      }
+    ],
+    "draft": false,
+    "head": {
+      "ref": "ab2/b-2",
+      "sha": "5104e77792b1914c6ae8ed3c92fd3f3d638f7899",
+      "repo": {
+        "full_name": "Performant-Web/performant-cron-manager"
+      }
+    },
+    "author_association": "MEMBER"
+  },
+  {
+    "url": "https://api.github.com/repos/Performant-Web/performant-cron-manager/pulls/68",
+    "id": 5784936697,
+    "html_url": "https://github.com/Performant-Web/performant-cron-manager/pull/68",
+    "issue_url": "https://api.github.com/repos/Performant-Web/performant-cron-manager/issues/68",
+    "number": 68,
+    "state": "open",
+    "locked": false,
+    "title": "[A/B A] F4 checks: lock timeout, stuck lock, event count (part 2 of #7)",
+    "user": {
+      "login": "performant-agent[bot]",
+      "type": "Bot"
+    },
+    "body": "Part 2 of #7 (F4 Diagnosis). This adds the three checks Mike decided on #7 (2026-12-11). **Not** `Closes #7`, because this is only part of that issue.\n\n## What changed\nEach check is its own class in `src/Diagnosis/`. Like the existing checks, each implements `Check`, returns a `Result` (status, cause, fix, details) and is registered in `Diagnosis::for_site()`.\n\n- **`LockTimeoutCheck`** (`lock_timeout`): the label shows the value of `WP_CRON_LOCK_TIMEOUT`, which is never judged. The check **warns** when any recurring event's interval is shorter than the lock timeout (\"may not run on time\") and …",
+    "created_at": "2026-12-11T23:31:57Z",
+    "updated_at": "2026-12-11T23:32:14Z",
+    "closed_at": null,
+    "merged_at": null,
+    "merge_commit_sha": "96d3de7327d7e8111cacdb95f9ec03bb79f6e31c",
+    "labels": [
+      {
+        "name": "risk:high"
+      }
+    ],
+    "draft": true,
+    "head": {
+      "ref": "ab/a-7",
+      "sha": "cebb1202026ba71691cd0b06dd4bb73cf0692078",
+      "repo": {
+        "full_name": "Performant-Web/performant-cron-manager"
+      }
+    },
+    "author_association": "CONTRIBUTOR"
+  }
+]
