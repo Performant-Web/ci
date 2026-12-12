@@ -1,8 +1,17 @@
 {
 	"_": "The daily digest's script gate (factory#328 step 2). What it gathers, where it posts, and the forum feeds it watches.",
 	"home": "Performant-Web/factory",
-	"_issue": "The comment thread Mike reads: one comment per morning.",
-	"issue": "Performant-Web/factory#336",
+	"_brief": "The 'Today' issue (label brief; Mike, 12-12): its body is rewritten with each brief, then a one-line comment pings Mike. Same link every day; the edit history keeps past days. A Claude task renders Mike's doc from it.",
+	"brief": "Performant-Web/factory#358",
+	"_lanes": "The brief's In flight table: one row per lane, in this order. A repo in no lane shows under Other when it has open PRs or ready issues.",
+	"lanes": [
+		{ "name": "Cron Manager", "repos": [ "Performant-Web/performant-cron-manager" ] },
+		{ "name": "3D viewer, PDF invoices, Activity log", "repos": [ "Performant-Web/performant-3d-viewer", "Performant-Web/performant-pdf-invoices", "Performant-Web/performant-activity-log" ] },
+		{ "name": "Website", "repos": [ "Performant-Web/website" ] },
+		{ "name": "Factory", "repos": [ "Performant-Web/factory", "Performant-Web/ci" ] }
+	],
+	"_scorecard": "The latest scorecard's URL, linked at the end of the brief; empty until scorecard.mjs exists (factory#328 step 4).",
+	"scorecard": "",
 	"_usageIssue": "The pinned Actions-usage issue; a new <!-- usage-alert --> comment in the window is reported under Spend.",
 	"usageIssue": "Performant-Web/factory#188",
 	"approvers": [ "Mike-pw" ],
