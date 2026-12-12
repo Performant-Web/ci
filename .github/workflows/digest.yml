@@ -195,6 +195,13 @@ jobs:
     timeout-minutes: 5
     permissions: {}
     steps:
+      # Checkout first: it cleans the workspace, which would delete the
+      # downloaded artifacts (the first live run, 2026-12-12, failed so).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: ops
+
       - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
         with:
           name: digest
@@ -203,11 +210,6 @@ jobs:
         with:
           name: drafted
           path: digest
-
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          sparse-checkout: ops
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
