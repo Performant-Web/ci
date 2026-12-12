@@ -4,14 +4,11 @@ name: risk-gate-labels
 # event. The decision reads only `mike-approved` and `needs-human`
 # (risk-gate.mjs GATE_LABELS), so other labels skip the job.
 #
-# A job skipped by its `if` reports success under its name, and a success
-# named `risk-gate` would satisfy the required check. So this job's name is an
-# expression that gives risk-gate only when it runs: GitHub doesn't evaluate a
-# skipped job's name, so the skipped check shows the expression's text and the
-# last real risk-gate result stands. Skipped, it also takes a concurrency
-# group of its own, so it never cancels a gate run in progress.
-# risk-gate.test.mjs keeps the filter in step with GATE_LABELS and the steps
-# identical to risk-gate.yml's.
+# The verdict is the `risk-gate` commit status (factory#305), so this job's
+# name never matters to the required check, and a skipped job reports nothing.
+# Skipped, it takes a concurrency group of its own, so it never cancels a gate
+# run in progress. risk-gate.test.mjs keeps the filter in step with GATE_LABELS
+# and the steps identical to risk-gate.yml's.
 
 on:
   pull_request:
@@ -21,17 +18,30 @@ permissions:
   contents: read
   issues: read
   pull-requests: read
+  statuses: write # the risk-gate commit status (factory#305)
 
 jobs:
   label:
-    name: ${{ contains(fromJSON('["mike-approved","needs-human"]'), github.event.label.name) && 'risk-gate' || 'label (ignored)' }}
+    name: risk-gate (decide)
     if: ${{ contains(fromJSON('["mike-approved","needs-human"]'), github.event.label.name) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     concurrency:
-      group: ${{ contains(fromJSON('["mike-approved","needs-human"]'), github.event.label.name) && format('risk-gate-{0}', github.event.pull_request.number) || format('label-ignored-{0}', github.run_id) }}
+      group: ${{ contains(fromJSON('["mike-approved","needs-human"]'), github.event.label.name) && format('risk-gate-{0}-{1}', github.event.pull_request.number, github.event.pull_request.head.sha) || format('label-ignored-{0}', github.run_id) }}
       cancel-in-progress: true
     steps:
+      # First, so a run that dies later never leaves an older success standing.
+      - name: Mark deciding
+        id: mark
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: >-
+          gh api "repos/$REPO/statuses/$HEAD_SHA" -f state=pending -f context=risk-gate
+          -f "description=Deciding…" -f "target_url=$RUN_URL" --silent
+
       # The decision runs from the PR's base commit, never the PR's own copy,
       # so a PR cannot change the rules it is judged by.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -54,9 +64,28 @@ jobs:
           node-version: 22
 
       - name: Decide
+        id: decide
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           APPROVERS: Mike-pw
+          RISK_GATE_POSTED: ${{ runner.temp }}/risk-gate-posted
         run: node base/.github/scripts/risk-gate.mjs
+
+      # Only while the base branch's risk-gate.mjs predates the status (the PR
+      # that adds it): post the old verdict, its exit code, as the status.
+      - name: Post the base script's verdict
+        if: always() && steps.mark.outcome != 'skipped'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          POSTED: ${{ runner.temp }}/risk-gate-posted
+          OUTCOME: ${{ steps.decide.outcome }}
+        run: |
+          [ -s "$POSTED" ] && exit 0
+          if [ "$OUTCOME" = success ]; then state=success; desc="Approved"; else state=failure; desc="See the run: no verdict was posted"; fi
+          gh api "repos/$REPO/statuses/$HEAD_SHA" -f "state=$state" -f context=risk-gate -f "description=$desc" -f "target_url=$RUN_URL" --silent
