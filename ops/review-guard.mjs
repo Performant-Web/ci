@@ -12,6 +12,10 @@
 
 export const TEAM = Object.freeze( [ 'OWNER', 'MEMBER', 'COLLABORATOR' ] );
 export const AGENT_BOT = 'performant-agent[bot]';
+// author_association is relative to the asking token: the workflow's own
+// GITHUB_TOKEN is not an org member, so a private membership shows as
+// CONTRIBUTOR. The team by login, too (TEAM_LOGINS, comma-separated).
+export const TEAM_LOGINS = Object.freeze( ( process.env.TEAM_LOGINS || 'Mike-pw' ).split( ',' ).map( ( s ) => s.trim() ).filter( Boolean ) );
 // This workflow's own jobs, ci.yml's dispatching job and the gate's job never
 // count as CI; the gate's verdict is a commit status, read by the merge box.
 const OWN = /^(?:guard|review|post|request-review|re-run risk-gate|risk-gate(?: \(decide\))?)$/;
@@ -36,7 +40,7 @@ export function eligible( { pr, repo, headSha, checks, reviews = [], reviewer } 
 		return { ok: false, reason: `from ${ pr.head?.repo?.full_name ?? 'a deleted fork' }, not ${ repo }: Mike reviews outside PRs` };
 	}
 	const login = pr.user?.login;
-	if ( ! TEAM.includes( pr.author_association ) && login !== AGENT_BOT ) {
+	if ( ! TEAM.includes( pr.author_association ) && login !== AGENT_BOT && ! TEAM_LOGINS.includes( login ) ) {
 		return { ok: false, reason: `author ${ login } (${ pr.author_association }) is not the team or our agent` };
 	}
 	if ( pr.draft ) {

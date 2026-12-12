@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { AGENT_BOT, eligible, RETRY, TEAM } from './review-guard.mjs';
+import { AGENT_BOT, eligible, RETRY, TEAM, TEAM_LOGINS } from './review-guard.mjs';
 import { parseVerdict, plan, VERDICTS } from './review-post.mjs';
 
 const REPO = 'Performant-Web/performant-cron-manager';
@@ -48,6 +48,11 @@ test( 'only the team or our agent is reviewed', () => {
 		assert.match( r.reason, /outsider \(.*\) is not the team or our agent/ );
 	}
 	assert.equal( check( { author_association: 'NONE', user: { login: 'dependabot[bot]' } } ).ok, false, 'Dependabot is not on the list yet (factory#305)' );
+	// The first live run: GITHUB_TOKEN saw Mike as CONTRIBUTOR (cm run 48932416932).
+	assert.deepEqual( TEAM_LOGINS, [ 'Mike-pw' ] );
+	assert.equal( check( { author_association: 'CONTRIBUTOR', user: { login: 'Mike-pw' } } ).ok, true, 'the team by login, whatever the token sees' );
+	assert.equal( check( { author_association: 'CONTRIBUTOR', user: { login: 'mike-pw-fan' } } ).ok, false );
+	assert.equal( check( { author_association: 'CONTRIBUTOR', user: { login: 'Mike-pw' }, head: { ...PR117.head, repo: { full_name: 'someone/x' } } } ).ok, false, 'a fork is refused before the author is looked at' );
 } );
 
 test( 'not open, draft, needs-human and low are skipped; no risk label is medium', () => {
