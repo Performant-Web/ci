@@ -25,11 +25,16 @@ export const RULES = JSON.parse( readFileSync( new URL( './planner.rules.json', 
 const has = ( issue, name ) => ( issue.labels || [] ).some( ( l ) => ( l.name ?? l ) === name );
 const isIssue = ( x ) => ! x.pull_request;
 
-// Mike's answer on a proposed issue: 'yes', 'fold' (something else to work
-// in), or null (no comment of his since the issue was proposed / last planned).
-export function answerOf( comments, { approvers = RULES.approvers, yes = RULES.yes, since = null } = {} ) {
+// The answer on a proposed issue: 'yes', 'fold' (something else to work in),
+// or null (none since the issue was proposed / last planned). An answer is a
+// comment from an approver's account: Mike's own, or the planning chat's on
+// his delegation (factory DECISIONS row 89), which posts from the same account.
+// The IDE agent posts from it too (#308): its comments start with ideMarker
+// and are never an answer.
+export function answerOf( comments, { approvers = RULES.approvers, yes = RULES.yes, since = null, ideMarker = RULES.ideMarker } = {} ) {
 	const sinceAt = since ? Date.parse( since ) : 0;
-	const his = comments.filter( ( c ) => approvers.includes( c.user?.login ) && Date.parse( c.created_at ) > sinceAt );
+	const ide = ( c ) => Boolean( ideMarker ) && String( c.body || '' ).trimStart().startsWith( ideMarker );
+	const his = comments.filter( ( c ) => approvers.includes( c.user?.login ) && Date.parse( c.created_at ) > sinceAt && ! ide( c ) );
 	const last = his[ his.length - 1 ];
 	if ( ! last ) {
 		return null;
@@ -92,7 +97,7 @@ export function factsMarkdown( states, now = new Date() ) {
 			lines.push( `- Already moved to \`ready\` by the gate (Mike said yes; nothing to do): ${ s.flips.map( ( n ) => `${ url }/issues/${ n }` ).join( ', ' ) }` );
 		}
 		if ( s.fold.length ) {
-			lines.push( `- **Answers to fold** (Mike's latest comment; update the Decisions block, then label \`ready\`): ${ s.fold.map( ( n ) => `${ url }/issues/${ n }` ).join( ', ' ) }` );
+			lines.push( `- **Answers to fold** (the latest answer from Mike's account, his or the planning chat's; update the Decisions block, then label \`ready\`): ${ s.fold.map( ( n ) => `${ url }/issues/${ n }` ).join( ', ' ) }` );
 		}
 		lines.push( s.need > 0 ? `- **Draft ${ s.need } new issue(s)** from ROADMAP order. The repo is checked out read-only in repos/${ s.repo.split( '/' )[ 1 ] }/.` : '- The queue is full: draft nothing here.' );
 		lines.push( '' );
