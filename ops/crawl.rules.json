@@ -1,0 +1,23 @@
+{
+	"_note": "The nightly live crawl's settings (crawl.yml, ops/crawl.mjs; website#110). What counts as a problem is in ops/crawl.mjs; whether a problem alarms is rule 6 in ops/alarms.rules.json.",
+
+	"site": "https://performantweb.com",
+	"sitemap": "/sitemap.xml",
+
+	"_userAgent": "Says who is asking and where to reach us. No email address (the site's rule): the contact page.",
+	"userAgent": "PerformantSiteCheck/1.0 (nightly page check; +https://performantweb.com/contact)",
+
+	"_pauseMs": "Polite: one request at a time, this long between them.",
+	"pauseMs": 1000,
+	"timeoutMs": 15000,
+
+	"_retries": "A 5xx or no answer is asked once more after retryPauseMs before it counts, so one slow night isn't an alarm.",
+	"retries": 1,
+	"retryPauseMs": 5000,
+
+	"_maxUrls": "A ceiling, so a runaway sitemap can't keep the job running. Raise it when the site nears it.",
+	"maxUrls": 600,
+
+	"_removed": "Intended removals (the 90-day content lifecycle, website#109): the website's file, one path per line with the reason. crawl.yml reads it with the agent app's read access.",
+	"removed": { "repo": "Performant-Web/website", "path": "content/plan/removed.txt" }
+}

@@ -1,0 +1,90 @@
+name: crawl
+
+# The nightly live crawl (website#110): pages never quietly disappear. A plain
+# script, no AI. It fetches the live sitemap, requests every URL once (one at
+# a time, a second apart, our own User-Agent) and compares with the URLs it
+# knew the night before. A page missing from the sitemap, a URL that doesn't
+# answer 200, or a canonical that now points elsewhere is a problem; alarm
+# rule 6 (alarms.yml) reads the result and keeps one issue open in the factory
+# until it is fixed. Intended removals are in the website's
+# content/plan/removed.txt. Settings: ops/crawl.rules.json.
+#
+# The list of known URLs travels from night to night as this workflow's
+# artifact (30 days). The first run, or one after a month's gap, starts a new
+# list. `schedule` and `workflow_dispatch` only: nothing an outsider writes
+# reaches this job, and it sends nothing but GET requests to our own site.
+
+on:
+  schedule:
+    - cron: "23 7 * * *" # about 02:23 Toronto, after the day's deploys
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: crawl
+  cancel-in-progress: false
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read # last night's list of known URLs
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: ops
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Last night's known URLs
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh run list -R "$GITHUB_REPOSITORY" --workflow crawl.yml --status success --limit 1 --json databaseId -q '.[0].databaseId // empty')
+          if [ -n "$id" ]; then
+            gh run download "$id" -R "$GITHUB_REPOSITORY" -n site-crawl -D crawl-prev
+          fi
+
+      # The website is private: its removed.txt is read with the agent app,
+      # contents read on that one repo.
+      - id: read
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.AGENT_APP_ID }}
+          private-key: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: website
+          permission-contents: read
+
+      - name: Intended removals (the website's removed.txt)
+        env:
+          GH_TOKEN: ${{ steps.read.outputs.token }}
+        run: |
+          repo=$(jq -r .removed.repo ops/crawl.rules.json)
+          path=$(jq -r .removed.path ops/crawl.rules.json)
+          # No file yet is fine: nothing has been removed on purpose.
+          gh api "repos/$repo/contents/$path" -H "Accept: application/vnd.github.raw" > removed.txt 2> removed.err || {
+            if grep -q 'HTTP 404' removed.err; then : > removed.txt; else cat removed.err; exit 1; fi
+          }
+          echo "$(grep -c '^/' removed.txt || true) path(s) in removed.txt"
+
+      - name: Crawl
+        env:
+          KNOWN_FILE: crawl-prev/known.json
+          REMOVED_FILE: removed.txt
+          OUT: crawl-out
+        run: node ops/crawl.mjs
+
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: site-crawl
+          path: crawl-out
+          retention-days: 30
+          if-no-files-found: error
