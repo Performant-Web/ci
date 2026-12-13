@@ -1,8 +1,11 @@
 {
 	"_": "The planner's script gate (factory#328 step 2). Which queues it keeps and how deep. Until repos.yml (#318) exists, this is the list; planner.yml's token must name the same repos (planner-gate.test.mjs checks).",
-	"_queues": "Per repo: depth = how many unclaimed `ready` issues the developer should find. 10 for the active plugin, fewer for idle ones.",
+	"_queues": "Per repo: depth = how many unclaimed `ready` issues the developer should find. 10 for Cron Manager, 6 for each of the three plugins that started on 2026-12-12.",
 	"queues": {
-		"Performant-Web/performant-cron-manager": { "depth": 10 }
+		"Performant-Web/performant-cron-manager": { "depth": 10 },
+		"Performant-Web/performant-3d-viewer": { "depth": 6 },
+		"Performant-Web/performant-pdf-invoices": { "depth": 6 },
+		"Performant-Web/performant-activity-log": { "depth": 6 }
 	},
 	"_approvers": "Whose answer on a `proposed` issue counts. A plain yes flips the labels here; anything else is folded into the issue by the model.",
 	"approvers": [ "Mike-pw" ],
