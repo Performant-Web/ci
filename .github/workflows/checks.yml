@@ -17,7 +17,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  unit:
+  # Named `scripts` because that is the check the ruleset on main requires, as
+  # in the other repos. Under another name no pull request here can merge.
+  scripts:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
