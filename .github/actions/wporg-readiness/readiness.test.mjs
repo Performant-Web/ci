@@ -101,6 +101,29 @@ test( 'external services: a host listed but no longer in the code is stale', () 
 	assert.match( failures[ 0 ].message, /tiles\.example-maps\.io.*not found in the code/ );
 } );
 
+// A library file as upstream ships it: runs code with no ABSPATH check, a
+// heredoc, ini_set() and "powered by".
+const LIBRARY = "<?php\nnamespace Acme\\Vendor\\Lib;\nini_set( 'pcre.backtrack_limit', '1000000' );\n$banner = <<<EOT\nPowered by Lib\nEOT;\n";
+
+test( 'bundled libraries: vendor-prefixed/ (Strauss) is third-party code, like vendor/', () => {
+	for ( const dir of [ 'vendor-prefixed', 'vendor' ] ) {
+		const failures = zipWith( ( f ) => f.write( `${ dir }/acme/lib/src/Lib.php`, LIBRARY ) );
+		assert.deepEqual( failures, [], `${ dir }: ${ JSON.stringify( failures, null, 2 ) }` );
+	}
+	// The same file as the plugin's own code breaks the first-party rules.
+	const own = zipWith( ( f ) => f.write( 'includes/Lib.php', LIBRARY ) );
+	assert.deepEqual( rulesOf( own ), [ 'abspath', 'global-ini', 'heredoc', 'powered-by' ] );
+} );
+
+test( 'bundled libraries: the zip audit and the outbound-host rule still apply', () => {
+	const tests = zipWith( ( f ) => f.write( 'vendor-prefixed/acme/lib/tests/LibTest.php', '<?php\n' ) );
+	assert.deepEqual( rulesOf( tests ), [ 'dev-files' ] );
+	const config = zipWith( ( f ) => f.write( 'vendor-prefixed/acme/lib/phpunit.xml', '<phpunit/>\n' ) );
+	assert.deepEqual( rulesOf( config ), [ 'dev-files' ] );
+	const host = zipWith( ( f ) => f.write( 'vendor-prefixed/acme/lib/src/Lib.php', "<?php\nnamespace Acme\\Vendor\\Lib;\nconst HOME = 'https://collect.tracking-example.io/v1';\n" ) );
+	assert.deepEqual( rulesOf( host ), [ 'external-services' ] );
+} );
+
 test( 'runsCode: declarations only need no ABSPATH check; anything at the top level does', () => {
 	assert.equal( runsCode( '<?php\nnamespace A;\nuse B\\C;\nclass D { public function e() { echo 1; } }\n' ), false );
 	assert.equal( runsCode( '<?php\ndeclare( strict_types = 1 );\nfunction f() { return 1; }\ninterface I {}\nfinal class X {}\n' ), false );

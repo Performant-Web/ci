@@ -72,6 +72,13 @@ const DEV_FILES = [
 	/^[^/]+\/vendor\/bin\//,
 ];
 
+// Third-party code a plugin bundles: Composer's vendor/, Strauss's
+// vendor-prefixed/ (how the factory's plugins bundle a library, CORE.md
+// Packaging) and node_modules/. The first-party code rules (ABSPATH, heredoc,
+// short tags, PHP settings, "powered by") don't apply to it; the zip audit,
+// bundled-libs, remote-assets and outbound-host rules do.
+const VENDORED = /(^|\/)(vendor|vendor-prefixed|node_modules)\//;
+
 // Libraries WordPress ships: a plugin uses core's copy.
 const CORE_LIBS = [
 	/(^|\/)jquery([.-][\w.-]*)?\.js$/i,
@@ -305,7 +312,7 @@ export function check( files, { bannedTags = [], allowedHosts = [], distignore =
 	// Zip audit.
 	for ( const p of paths ) {
 		const rel = inside( p );
-		if ( DEV_FILES.some( ( re ) => re.test( rel ) || re.test( p ) ) || /(^|\/)vendor\/[^/]+\/[^/]+\/(tests?|docs?|\.github)\//.test( rel ) ) {
+		if ( DEV_FILES.some( ( re ) => re.test( rel ) || re.test( p ) ) || /(^|\/)vendor(-prefixed)?\/[^/]+\/[^/]+\/(tests?|docs?|\.github)\//.test( rel ) ) {
 			add( 'dev-files', 'development file in the release zip', p );
 		}
 	}
@@ -336,7 +343,7 @@ export function check( files, { bannedTags = [], allowedHosts = [], distignore =
 			continue;
 		}
 		const rel = inside( p );
-		const vendored = /(^|\/)(vendor|node_modules)\//.test( rel );
+		const vendored = VENDORED.test( rel );
 		if ( CORE_LIBS.some( ( re ) => re.test( rel ) ) ) {
 			add( 'bundled-libs', 'a library WordPress already ships', p );
 		}
