@@ -210,6 +210,8 @@ The org's recurring jobs live here as workflows under `.github/workflows/` with 
 
 The scripts are tested against recorded API responses in `ops/fixtures/` (`node --test ops`).
 
+**A new repo needs nothing in the digest** (factory#386). `digest.yml` lists the org's repos from the API with the agent app's token, so a repo is covered from the day the app can see it, and the brief's body ends with the repos it read. `lanes` in `ops/digest.rules.json` only groups the In flight table; a repo in no lane shows under Other. Under In flight there is also a **Developers** table: a row per repo that has a `developer.yml`, with its `ready` and `agent-working` counts, its open agent PRs, how long ago its last run started and its last three runs (the issue each worked on, the effort units of its run report, and the conclusion when it is not a success). So the task that renders Mike's doc needs to read the factory only.
+
 ## Running the tests locally
 
 Unit tests (Node 22; `wporg-readiness` also needs `zip` and `unzip`):

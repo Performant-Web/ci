@@ -347,6 +347,38 @@ export function decide( f ) {
 	return { work: reasons.length > 0, reasons };
 }
 
+// The last developer runs of one repo, newest first (factory#386): when each
+// started, how it ended and what it worked on. The issue is where the run
+// left its "Agent run started: <run url>" comment; the effort is its run
+// report's cost (one unit = $1 of tokens at list price, factory#385). A run
+// that left neither found nothing to do.
+export function developerRuns( runs, comments, { max = 3 } = {} ) {
+	return runs.slice( 0, max ).map( ( r ) => {
+		const mine = comments.filter( ( c ) => ( c.body || '' ).includes( `/actions/runs/${ r.id }` ) );
+		const started = mine.find( ( c ) => /^Agent (run|follow-up)[^\n]* started/.test( c.body ) );
+		const issue = started ? Number( /\/(?:issues|pull)\/(\d+)/.exec( started.html_url || '' )?.[ 1 ] ) || null : null;
+		const report = agentRuns( mine, 0 ).runs[ 0 ] ?? null;
+		return { at: r.created_at, url: r.html_url, conclusion: r.conclusion || r.status, issue, units: report ? report.cost : null };
+	} );
+}
+
+// The In flight section's second table: a row per repo that has a developer
+// workflow. Times are UTC.
+export function developerRows( developers, now ) {
+	return developers.map( ( d ) => {
+		const runs = d.runs.map( ( r ) => `[${ r.at.slice( 11, 16 ) }](${ r.url }) ${ r.issue ? `#${ r.issue }` : 'nothing to do' }${ r.units === null ? '' : ` (${ r.units } units)` }${ r.conclusion === 'success' ? '' : ` **${ r.conclusion }**` }` );
+		const last = d.runs[ 0 ] ? hoursAgo( d.runs[ 0 ].at, now ) : null;
+		return {
+			repo: short( d.repo ),
+			ready: d.ready,
+			working: d.working,
+			prs: d.agentPrs,
+			last: last === null ? 'never' : last < 1 ? 'under 1 h ago' : `${ last } h ago`,
+			runs: runs.join( ' · ' ) || 'none',
+		};
+	} );
+}
+
 // The In flight table's rows (factory#358): one per lane in rules order, then
 // "Other" for a repo in no lane that has something open. State is counts and
 // links; Next is the first issue the developer would pick.
@@ -433,6 +465,9 @@ export function digestMarkdown( f, model = null ) {
 	shipped.push( `- **Removed URLs:** ${ removed === null ? 'not checked yet (the nightly crawl is ci#13).' : removed.length ? removed.join( ', ' ) : 'none.' }` );
 	L.push( `## Shipped (last ${ f.windowHours } h)`, ...shipped, '' );
 	L.push( '## In flight', '| Lane | State | Next |', '|---|---|---|', ...inFlightRows( f.inFlight || [] ).map( ( r ) => `| ${ r.lane } | ${ r.state } | ${ r.next } |` ), '' );
+	// Per repo with a developer workflow (#386): the queue and its last runs.
+	const devs = developerRows( f.developers || [], f.now ?? Date.now() );
+	L.push( '**Developers** (times in UTC; one effort unit is $1 of tokens at list price):', ...( devs.length ? [ '| Repo | Ready | Being worked on | Open agent PRs | Last run | Last 3 runs |', '|---|---|---|---|---|---|', ...devs.map( ( d ) => `| ${ d.repo } | ${ d.ready } | ${ d.working } | ${ d.prs } | ${ d.last } | ${ d.runs } |` ) ] : [ 'none' ] ), '' );
 	const well = [];
 	if ( f.merged.length ) {
 		well.push( `${ f.merged.length } PR(s) merged in the last ${ f.windowHours } h` );
@@ -455,7 +490,7 @@ export function digestMarkdown( f, model = null ) {
 	}
 	L.push( '## Working / not', `**Going well:** ${ well.length ? `${ well.join( '; ' ) }.` : 'nothing to report.' }`, ...( broken.length ? [ '**Not so well:**', ...broken ] : [ '**Not so well:** nothing broken.' ] ), '' );
 	L.push( '## Traffic', trafficLine( f.traffic ), '' );
-	const spend = [ `- ${ f.agentRuns.count } agent run(s), $${ f.agentRuns.costUsd.toFixed( 2 ) }` ];
+	const spend = [ `- ${ f.agentRuns.count } agent run(s), ${ f.agentRuns.costUsd.toFixed( 2 ) } effort units ($ of tokens at list price)${ RULES.effortLog ? `; [what broke, and the weekly rollup](https://github.com/${ RULES.effortLog.replace( '#', '/issues/' ) })` : '' }` ];
 	if ( f.waitingLead ) {
 		spend.push( `- ${ f.waitingLead } PR(s) waiting for the lead review` );
 	}
@@ -473,6 +508,11 @@ export function digestMarkdown( f, model = null ) {
 	if ( f.errors.length ) {
 		L.push( '**Could not read:** ' + f.errors.join( '; ' ), '' );
 	}
+	// Which repos these facts cover, so the task that renders the doc needs
+	// no access of its own and a blind spot is visible (#386).
+	if ( f.repos?.length ) {
+		L.push( `_Repos read (${ f.repos.length }): ${ f.repos.join( ', ' ) }._`, '' );
+	}
 	L.push( `<!-- digest date=${ f.date } -->` );
 	return L.join( '\n' );
 }
@@ -484,7 +524,7 @@ export async function collect( { api, fetchText, rum = null, now = Date.now(), r
 	const since = now - hours * 36e5;
 	const sinceIso = new Date( since ).toISOString();
 	const errors = [];
-	const f = { date: toronto( now ).date, weekday: WEEKDAYS[ toronto( now ).weekday ] || toronto( now ).weekday, removedUrls: null, inFlight: [], windowHours: hours, since: sinceIso, merged: [], waitingMike: [], waitingLead: 0, needsHuman: [], failedMain: [], agentRuns: { count: 0, costUsd: 0, runs: [], blocked: [] }, alarms: [], ideas: [], p0: [], forMike: [], trialApprovals: [], contact: null, usageAlert: null, forum: [], previews: [], indexing: [], traffic: null, errors };
+	const f = { now, date: toronto( now ).date, weekday: WEEKDAYS[ toronto( now ).weekday ] || toronto( now ).weekday, removedUrls: null, inFlight: [], windowHours: hours, since: sinceIso, merged: [], waitingMike: [], waitingLead: 0, needsHuman: [], failedMain: [], agentRuns: { count: 0, costUsd: 0, runs: [], blocked: [] }, developers: [], repos: [], alarms: [], ideas: [], p0: [], forMike: [], trialApprovals: [], contact: null, usageAlert: null, forum: [], previews: [], indexing: [], traffic: null, errors };
 	const tryIt = async ( what, fn ) => {
 		try {
 			return await fn();
@@ -523,6 +563,19 @@ export async function collect( { api, fetchText, rum = null, now = Date.now(), r
 		}
 		const comments = await tryIt( `${ repo } comments`, () => api( `repos/${ repo }/issues/comments?since=${ encodeURIComponent( sinceIso ) }&per_page=100`, { paginate: true } ) );
 		allComments = allComments.concat( ( comments || [] ).map( ( c ) => ( { ...c, repo } ) ) );
+		// A repo with a developer workflow gets a row of its own (#386). No
+		// such workflow is a 404, which is not an error.
+		const dev = await tryIt( `${ repo } developer runs`, () => api( `repos/${ repo }/actions/workflows/developer.yml/runs?per_page=5`, { allow404: true } ) );
+		if ( dev ) {
+			f.developers.push( {
+				repo,
+				ready: queue.filter( ( i ) => ! label( i, 'agent-working' ) ).length,
+				working: queue.filter( ( i ) => label( i, 'agent-working' ) ).length,
+				agentPrs: ( open || [] ).filter( ( p ) => /^agent\/\d+-/.test( p.head?.ref || '' ) ).length,
+				runs: developerRuns( dev.workflow_runs || [], comments || [] ),
+			} );
+		}
+		f.repos.push( short( repo ) );
 	}
 	f.agentRuns = agentRuns( allComments, since );
 	f.trialApprovals = trialApprovals( allComments, { since, until: rules.trialUntil, now } );

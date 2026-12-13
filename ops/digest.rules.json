@@ -12,6 +12,8 @@
 	],
 	"_scorecard": "The latest scorecard's URL, linked at the end of the brief; empty until scorecard.mjs exists (factory#328 step 4).",
 	"scorecard": "",
+	"_effortLog": "The what-broke log and the weekly effort rollup (factory#385), linked beside the day's effort under Spend.",
+	"effortLog": "Performant-Web/factory#393",
 	"_usageIssue": "The pinned Actions-usage issue; a new <!-- usage-alert --> comment in the window is reported under Spend.",
 	"usageIssue": "Performant-Web/factory#188",
 	"approvers": [ "Mike-pw" ],

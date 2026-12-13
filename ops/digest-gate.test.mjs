@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { parseModel } from './digest-compose.mjs';
-import { agentRuns, collect, contactHealth, decide, digestMarkdown, factsMarkdown, inFlightRows, failedRuns, openAsks, firstLine, forMikeAsks, forumItems, isSlot, mergedSince, previewOf, refsOf, rumQuery, rumViews, RULES, sitemapUpdates, statusUpdate, topicText, toronto, trafficLine, trafficWindows, trialApprovals, usageAlert, waiting, windowHours } from './digest-gate.mjs';
+import { agentRuns, collect, developerRows, developerRuns, contactHealth, decide, digestMarkdown, factsMarkdown, inFlightRows, failedRuns, openAsks, firstLine, forMikeAsks, forumItems, isSlot, mergedSince, previewOf, refsOf, rumQuery, rumViews, RULES, sitemapUpdates, statusUpdate, topicText, toronto, trafficLine, trafficWindows, trialApprovals, usageAlert, waiting, windowHours } from './digest-gate.mjs';
 
 const fx = ( name ) => JSON.parse( readFileSync( new URL( `./fixtures/${ name }.json`, import.meta.url ), 'utf8' ) );
 const text = ( name ) => readFileSync( new URL( `./fixtures/${ name }`, import.meta.url ), 'utf8' );
@@ -355,7 +355,9 @@ test( 'request indexing: lastmod on or after the window\'s date, URLs without la
 	// The pinned brief keeps every section (Mike, 12-12): "none" when empty, the forum "none new".
 	assert.match( md, /\*\*Forum:\*\* none new\.\n\n## Content to preview\n- none\n\n\*\*Request indexing:\*\* none\.\n/ );
 	assert.match( md, /## Traffic\nnot wired yet: the Cloudflare analytics token and site tag are For Mike on factory#328\n/ );
-	assert.match( md, /## Spend and minutes\n- 0 agent run\(s\), \$0\.00\n- Scorecard: not built yet \(factory#328 step 4\)\n/ );
+	assert.match( md, /## Spend and minutes\n- 0 agent run\(s\), 0\.00 effort units \(\$ of tokens at list price\); \[what broke, and the weekly rollup\]\(https:\/\/github\.com\/Performant-Web\/factory\/issues\/\d+\)\n- Scorecard: not built yet \(factory#328 step 4\)\n/ );
+	// No repo with a developer workflow: the table says so, and the section stays.
+	assert.match( md, /\n\*\*Developers\*\* \(times in UTC; one effort unit is \$1 of tokens at list price\):\nnone\n\n## Working \/ not\n/ );
 	assert.match( md, /\*\*Going well:\*\* 11 PR\(s\) merged in the last 24 h; `main` green in every repo; contact form open\.\n\*\*Not so well:\*\* nothing broken\.\n/ );
 	// Removed URLs: not checked, none, or the list.
 	assert.match( digestMarkdown( { ...f, removedUrls: [] } ), /- \*\*Removed URLs:\*\* none\.\n/ );
@@ -430,4 +432,57 @@ test( 'asks: one about a pull request leaves the brief when that pull request is
 	};
 	assert.deepEqual( await run( 'open' ), [ ask.html_url ] );
 	assert.deepEqual( await run( 'closed' ), [] );
+} );
+
+// factory#386: the brief carries each developer repo's queue and last runs,
+// so the task that renders Mike's doc needs no access to those repos.
+test( 'developers: the last three runs with their issue and effort; a run that left no comment found nothing to do', () => {
+	const run = ( id, at, conclusion = 'success' ) => ( { id, created_at: at, conclusion, status: 'completed', html_url: `https://github.com/o/r/actions/runs/${ id }` } );
+	const comments = [
+		{ html_url: 'https://github.com/o/r/issues/4#issuecomment-1', body: 'Agent run started: https://github.com/o/r/actions/runs/30' },
+		{ html_url: 'https://github.com/o/r/issues/4#issuecomment-2', created_at: '2026-12-13T13:28:00Z', body: '### Agent run report\n\nRun: https://github.com/o/r/actions/runs/30\n\n<!-- agent-run {"outcome":"success","cost_usd":0.24} -->' },
+		{ html_url: 'https://github.com/o/r/issues/7#issuecomment-3', body: 'Agent follow-up 2 of 4 started: https://github.com/o/r/actions/runs/20 (CI finished on #9)' },
+		{ html_url: 'https://github.com/o/r/issues/8#issuecomment-4', body: 'Someone mentions https://github.com/o/r/actions/runs/10 in passing' },
+	];
+	const runs = developerRuns( [ run( 30, '2026-12-13T13:26:00Z' ), run( 20, '2026-12-13T12:56:00Z', 'failure' ), run( 10, '2026-12-13T12:26:00Z' ), run( 5, '2026-12-13T11:56:00Z' ) ], comments );
+	assert.deepEqual( runs.map( ( r ) => [ r.issue, r.units, r.conclusion ] ), [ [ 4, 0.24, 'success' ], [ 7, null, 'failure' ], [ null, null, 'success' ] ] );
+
+	const [ row ] = developerRows( [ { repo: 'o/r', ready: 5, working: 1, agentPrs: 3, runs } ], Date.parse( '2026-12-13T16:30:00Z' ) );
+	assert.deepEqual( { ...row, runs: undefined }, { repo: 'r', ready: 5, working: 1, prs: 3, last: '3 h ago', runs: undefined } );
+	assert.equal( row.runs, '[13:26](https://github.com/o/r/actions/runs/30) #4 (0.24 units) · [12:56](https://github.com/o/r/actions/runs/20) #7 **failure** · [12:26](https://github.com/o/r/actions/runs/10) nothing to do' );
+	assert.equal( developerRows( [ { repo: 'o/r', ready: 0, working: 0, agentPrs: 0, runs: [] } ], 0 )[ 0 ].last, 'never' );
+} );
+
+test( 'collect: a repo with a developer workflow gets a Developers row, one without is only named as read', async () => {
+	const NOW = Date.parse( '2026-12-13T13:40:00Z' );
+	const api = async ( path, { allow404 = false } = {} ) => {
+		if ( path.startsWith( 'orgs/' ) ) {
+			return [ { full_name: 'o/plugin', default_branch: 'main' }, { full_name: 'o/docs', default_branch: 'main' } ];
+		}
+		if ( path.includes( 'workflows/developer.yml/runs' ) ) {
+			if ( path.includes( 'o/docs' ) ) {
+				assert.ok( allow404, 'a repo without the workflow must not be an error' );
+				return null;
+			}
+			return { workflow_runs: [ { id: 30, created_at: '2026-12-13T13:26:00Z', conclusion: 'success', status: 'completed', html_url: 'https://github.com/o/plugin/actions/runs/30' } ] };
+		}
+		if ( path.includes( 'o/plugin/pulls?state=open' ) ) {
+			return [ { number: 9, html_url: 'u9', draft: false, labels: [], head: { ref: 'agent/4-recorder' } }, { number: 10, html_url: 'u10', draft: false, labels: [], head: { ref: 'dependabot/npm/x' } } ];
+		}
+		if ( path.includes( 'o/plugin/issues?state=open&labels=ready' ) ) {
+			return [ { number: 4, title: 'a', html_url: 'i4', labels: [ { name: 'ready' }, { name: 'agent-working' } ] }, { number: 5, title: 'b', html_url: 'i5', labels: [ { name: 'ready' } ] } ];
+		}
+		if ( path.includes( 'o/plugin/issues/comments' ) ) {
+			return [ { html_url: 'https://github.com/o/plugin/issues/4#issuecomment-1', created_at: '2026-12-13T13:26:30Z', body: 'Agent run started: https://github.com/o/plugin/actions/runs/30' } ];
+		}
+		return path.includes( 'actions/runs?' ) ? { workflow_runs: [] } : [];
+	};
+	const f = await collect( { api, fetchText: async () => '{}', now: NOW, rules: { ...RULES, feeds: [], contentRepo: '', sitemap: '' }, org: 'o' } );
+	assert.deepEqual( f.repos, [ 'plugin', 'docs' ] );
+	assert.equal( f.developers.length, 1 );
+	assert.deepEqual( { ...f.developers[ 0 ], runs: f.developers[ 0 ].runs.length }, { repo: 'o/plugin', ready: 1, working: 1, agentPrs: 1, runs: 1 } );
+	assert.deepEqual( f.errors, [] );
+	const md = digestMarkdown( f );
+	assert.match( md, /\| Repo \| Ready \| Being worked on \| Open agent PRs \| Last run \| Last 3 runs \|\n\|---\|---\|---\|---\|---\|---\|\n\| plugin \| 1 \| 1 \| 1 \| under 1 h ago \| \[13:26\]\(https:\/\/github\.com\/o\/plugin\/actions\/runs\/30\) #4 \|\n/ );
+	assert.match( md, /\n_Repos read \(2\): plugin, docs\._\n\n<!-- digest date=2026-12-13 -->$/ );
 } );
