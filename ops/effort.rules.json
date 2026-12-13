@@ -1,0 +1,27 @@
+{
+	"_": "Effort and the what-broke log (factory#385). No AI: ops/effort.mjs reads the run reports the developer runs leave.",
+	"_repos": "The repos with a developer workflow. Until repos.yml (factory#386) exists, this is the list; effort.yml's read token covers the whole org.",
+	"repos": [
+		"Performant-Web/performant-cron-manager",
+		"Performant-Web/performant-3d-viewer",
+		"Performant-Web/performant-pdf-invoices",
+		"Performant-Web/performant-activity-log"
+	],
+	"workflow": "developer.yml",
+	"_log": "The issue whose body is the what-broke table and whose comments are the weekly rollups.",
+	"log": "Performant-Web/factory#393",
+	"_logDays": "How far back each daily pass looks for rows. A run already in the table gets no second row, so the overlap costs nothing.",
+	"logDays": 3,
+	"_heavy": "The rollup's heavy runs: the top share by effort, and how many times the median counts as far above it (factory#385 item 3).",
+	"heavyShare": 0.2,
+	"heavyTimes": 2,
+	"issueRows": 25,
+	"_signals": "When a number in a run's report is worth a word: job minutes beyond the agent's minutes (waiting), agent minutes beyond the model's (tools: tests and builds), picks of one issue that left no PR, turns (run.sh stops the developer at 80), check runs, failed tool calls, reads of a file already read.",
+	"waitMinutes": 15,
+	"toolMinutes": 10,
+	"repeatPicks": 3,
+	"turnLimit": 80,
+	"manyChecks": 4,
+	"manyErrors": 8,
+	"manyRereads": 8
+}

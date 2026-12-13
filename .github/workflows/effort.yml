@@ -1,0 +1,88 @@
+name: effort
+
+# Effort and the what-broke log (factory#385; here because org-wide jobs live
+# in this public repo, factory#328). A plain script, no AI: ops/effort.mjs
+# reads the run report every developer run leaves on its PR or issue, joins it
+# to the workflow run, and
+#   daily   : appends a row to the table in the log issue's body
+#             (ops/effort.rules.json `log`) for each run that failed, was
+#             reworked, ended without a PR, was picked again and again, or
+#             waited a long time. It never changes a row that is there: the
+#             Why and Fix columns are a person's.
+#   Mondays : posts the week's rollup on the same issue: effort units by repo
+#             and by issue, per merged PR, the heavy 20% of runs and the runs
+#             above twice the median. One comment per week; a second run
+#             updates it.
+#
+# One effort unit is $1 of tokens at list price, as the run report says. Reads
+# go through the agent app (every repo); the only write is the log issue in
+# the factory. `schedule` and `workflow_dispatch` only: nothing an outsider
+# writes reaches this job.
+
+on:
+  schedule:
+    # 06:15 UTC: after the day's last run in any North American evening.
+    - cron: "15 6 * * *"
+  workflow_dispatch:
+    inputs:
+      rollup:
+        description: "Post the rollup now, not only on a Monday"
+        type: boolean
+        default: false
+      days:
+        description: "The rollup's window in days"
+        type: string
+        default: "7"
+
+permissions: {}
+
+concurrency:
+  group: effort
+  cancel-in-progress: false
+
+jobs:
+  effort:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: ops
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      # Read-only, every repo the app is installed on.
+      - id: read
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.AGENT_APP_ID }}
+          private-key: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
+          # Every repo on purpose: the rollup covers each plugin repo. Read-only.
+          owner: ${{ github.repository_owner }} # zizmor: ignore[github-app]
+          permission-actions: read
+          permission-issues: read
+          permission-pull-requests: read
+          permission-metadata: read
+
+      # The log issue lives in the factory.
+      - id: write
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.AGENT_APP_ID }}
+          private-key: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: factory
+          permission-issues: write
+
+      - name: Log and rollup
+        env:
+          READ_TOKEN: ${{ steps.read.outputs.token }}
+          WRITE_TOKEN: ${{ steps.write.outputs.token }}
+          ROLLUP: ${{ github.event_name == 'workflow_dispatch' && inputs.rollup && 'true' || '' }}
+          DAYS: ${{ inputs.days }}
+        run: node ops/effort.mjs
