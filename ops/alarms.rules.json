@@ -20,10 +20,10 @@
 		"idleHours": 24
 	},
 	"guardrail": {
-		"_": "Rule 3: a PR merged in the last `days` days that touched a keep-list path (factory#305) without mike-approved last added by an approver. Dependabot PRs that touch only dependency manifests are exempt (rows 65, 85). Mike clears one by adding mike-approved after the fact, or by reverting it.",
+		"_": "Rule 3: a PR merged in the last `days` days that touched a keep-list path (factory#305) without mike-approved last added by an approver. The list follows the plugin repos' labelers, because the gate wins (AGENTS.md): SPEC.md and ROADMAP.md are medium there (cm#145, factory#384), so they are not here. readme.txt is medium there too but stays here until its promises are protected another way (factory#384 steps 2 and 3). Dependabot PRs that touch only dependency manifests are exempt (rows 65, 85). Mike clears one by adding mike-approved after the fact, or by reverting it.",
 		"days": 7,
 		"prefixes": [ ".github/", "src/Pro/" ],
-		"rootFiles": [ "AGENTS.md", "CLAUDE.md", "SPEC.md", "ROADMAP.md", "uninstall.php", "readme.txt", ".distignore", "CODEOWNERS" ],
+		"rootFiles": [ "AGENTS.md", "CLAUDE.md", "uninstall.php", "readme.txt", ".distignore", "CODEOWNERS" ],
 		"manifests": [ "package.json", "package-lock.json", "composer.json", "composer.lock" ]
 	},
 	"release": {
