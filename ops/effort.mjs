@@ -127,7 +127,8 @@ export function broke( entries, rules = RULES ) {
 
 export const LOG_MARK = '<!-- what-broke -->';
 const LOG_HEAD = [ '| Date | Run | Issue | What happened | Why | Fix or rule |', '| --- | --- | --- | --- | --- | --- |' ];
-const cell = ( text ) => String( text ).replace( /\|/g, '\\|' ).replace( /\n/g, ' ' );
+// A table cell: a backslash and a pipe are escaped (the backslash first), a line break is a space.
+const cell = ( text ) => String( text ).replace( /\\/g, '\\\\' ).replace( /\|/g, '\\|' ).replace( /\r?\n/g, ' ' );
 export const logRow = ( r ) => `| ${ r.at.slice( 5, 10 ) } | [${ r.key }](${ r.url }) | ${ r.issue } | ${ cell( r.what ) } | ${ cell( r.why ) } | |`;
 
 // The log body with the new rows after the table's last row. A run already

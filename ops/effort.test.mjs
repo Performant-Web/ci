@@ -89,7 +89,7 @@ test( 'broke: an old report (no parts) is not judged on waiting', () => {
 } );
 
 test( 'appendRows: new rows go after the table, a run already there is skipped, nothing else changes', () => {
-	const row = { key: 5, at: '2026-12-12T10:00:00Z', url: runUrl( 5 ), issue: 'example#7', what: 'A | pipe\nand a line', why: '' };
+	const row = { key: 5, at: '2026-12-12T10:00:00Z', url: runUrl( 5 ), issue: 'example#7', what: 'A | pipe\nand a line', why: 'a \\ backslash' };
 	const body = [ 'Intro.', '', '| Date | Run | Issue | What happened | Why | Fix or rule |', '| --- | --- | --- | --- | --- | --- |', `| 12-11 | [1](${ runUrl( 1 ) }) | example#1 | Old. | A person wrote this. | A rule. |`, '', '---', 'Footer' ].join( '\n' );
 	const next = appendRows( body, [ row, { ...row, key: 1 } ] );
 	assert.equal( next.added, 1 );
@@ -97,6 +97,7 @@ test( 'appendRows: new rows go after the table, a run already there is skipped, 
 	assert.equal( lines[ 4 ], body.split( '\n' )[ 4 ], 'the old row is untouched' );
 	assert.equal( lines[ 5 ], logRow( row ) );
 	assert.match( lines[ 5 ], /A \\\| pipe and a line/ );
+	assert.ok( lines[ 5 ].includes( 'a \\\\ backslash' ), 'a backslash is escaped too' );
 	assert.deepEqual( lines.slice( 6 ), [ '', '---', 'Footer' ] );
 	assert.deepEqual( appendRows( next.body, [ row ] ), { body: next.body, added: 0 } );
 	// A body without a table gets one.
