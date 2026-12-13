@@ -56,7 +56,7 @@ jobs:
           app-id: ${{ vars.AGENT_APP_ID }}
           private-key: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-          repositories: performant-cron-manager
+          repositories: performant-cron-manager,performant-3d-viewer,performant-pdf-invoices,performant-activity-log
           permission-issues: write
 
       - id: gate
@@ -124,7 +124,7 @@ jobs:
           app-id: ${{ vars.AGENT_APP_ID }}
           private-key: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-          repositories: performant-cron-manager
+          repositories: performant-cron-manager,performant-3d-viewer,performant-pdf-invoices,performant-activity-log
           permission-issues: write
 
       # The queue repos that need work, public, read-only clones (ROADMAP,

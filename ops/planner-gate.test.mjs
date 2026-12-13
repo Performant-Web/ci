@@ -3,7 +3,9 @@
 // recorded cm issues (ops/fixtures/cm-open-issues.json, 2026-12-12). Also the
 // contract planner.yml keeps. Run: node --test ops
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 
 import { answerOf, collectRepo, decide, factsMarkdown, proposedAt, queueState, RULES, run } from './planner-gate.mjs';
@@ -15,7 +17,14 @@ const label = ( ...names ) => names.map( ( name ) => ( { name } ) );
 const comment = ( login, body, created_at = '2026-12-12T01:00:00Z' ) => ( { user: { login }, body, created_at } );
 
 test( 'rules: one queue per repo with a depth, approvers, the yes words, the log issue', () => {
-	assert.ok( Object.keys( RULES.queues ).length >= 1 );
+	// Every plugin repo the developer runs on: Cron Manager at 10, the three
+	// that started on 2026-12-12 at 6.
+	assert.deepEqual( RULES.queues, {
+		[ CM ]: { depth: 10 },
+		'Performant-Web/performant-3d-viewer': { depth: 6 },
+		'Performant-Web/performant-pdf-invoices': { depth: 6 },
+		'Performant-Web/performant-activity-log': { depth: 6 },
+	} );
 	for ( const [ repo, q ] of Object.entries( RULES.queues ) ) {
 		assert.match( repo, /^Performant-Web\/[a-z0-9-]+$/ );
 		assert.ok( Number.isInteger( q.depth ) && q.depth > 0, repo );
@@ -146,6 +155,35 @@ test( 'run: a yes is applied (labels and one comment), a fold is left to the mod
 	assert.equal( log2.filter( ( l ) => l.method !== 'GET' ).length, 0, 'the gate changes nothing the model must judge' );
 } );
 
+test( 'run over the four queues: each repo is counted against its own depth, and only the short ones go to the model', async () => {
+	const ready = ( n, ...extra ) => Array.from( { length: n }, ( _, k ) => ( { number: k + 2, state: 'open', labels: label( 'ready', ...extra ) } ) );
+	const byRepo = {
+		[ CM ]: ISSUES,
+		'Performant-Web/performant-3d-viewer': ready( 6 ),
+		'Performant-Web/performant-pdf-invoices': [ ...ready( 4 ), { number: 9, state: 'open', labels: label( 'ready', 'agent-working' ) }, { number: 10, state: 'open', pull_request: {}, labels: label( 'ready' ) } ],
+		'Performant-Web/performant-activity-log': [],
+	};
+	const asked = [];
+	const api = async ( path, { method = 'GET' } = {} ) => {
+		const m = path.match( /^repos\/(Performant-Web\/[a-z0-9-]+)\/issues\?state=open/ );
+		assert.ok( m && method === 'GET', `only the issues pages are read: ${ method } ${ path }` );
+		asked.push( m[ 1 ] );
+		return byRepo[ m[ 1 ] ];
+	};
+	const githubOutput = join( mkdtempSync( join( tmpdir(), 'planner-' ) ), 'out' );
+	const r = await run( { api, out: { githubOutput } } );
+	assert.deepEqual( asked, Object.keys( RULES.queues ) );
+	assert.deepEqual( r.states.map( ( s ) => [ s.repo.split( '/' )[ 1 ], s.depth, s.ready, s.need ] ), [
+		[ 'performant-cron-manager', 10, 3, 7 ],
+		[ 'performant-3d-viewer', 6, 6, 0 ],
+		[ 'performant-pdf-invoices', 6, 4, 2 ],
+		[ 'performant-activity-log', 6, 0, 6 ],
+	] );
+	assert.equal( readFileSync( githubOutput, 'utf8' ), 'work=true\nrepos=performant-cron-manager,performant-pdf-invoices,performant-activity-log\ncount=15\n' );
+	assert.match( r.md, /### Performant-Web\/performant-3d-viewer\n\n- Queue: 6 unclaimed `ready` \(0 claimed\), 0 `proposed` \(0 still waiting for Mike\)\. Depth 6\.\n- The queue is full: draft nothing here\./ );
+	assert.match( r.md, /\*\*Draft 6 new issue\(s\)\*\* from ROADMAP order\. The repo is checked out read-only in repos\/performant-activity-log\// );
+} );
+
 test( 'an answer from before the issue was (re)proposed is ignored', async () => {
 	const comments = { 37: [ comment( 'Mike-pw', 'yes', '2026-12-10T00:00:00Z' ) ] };
 	const events = { 37: [ { event: 'labeled', label: { name: 'proposed' }, created_at: '2026-12-11T00:00:00Z' } ] };
@@ -186,6 +224,7 @@ test( 'planner.yml: schedule + dispatch only, gate first, the model only when th
 test( 'planner.yml: the tokens name exactly the rules\' queue repos, and the model never gets contents: write', () => {
 	const want = Object.keys( RULES.queues ).map( ( r ) => r.split( '/' )[ 1 ] ).sort().join( ',' );
 	const lists = [ ...yml.matchAll( /^ {10}repositories: ([a-z0-9,-]+)$/gm ) ].map( ( m ) => m[ 1 ] ).filter( ( l ) => l !== 'factory' );
+	assert.equal( want.split( ',' ).length, 4, 'the four plugin repos' );
 	assert.ok( lists.length >= 2, 'the gate and the plan job each mint a token for the queue repos' );
 	for ( const l of lists ) {
 		assert.equal( l.split( ',' ).sort().join( ',' ), want );
