@@ -17,13 +17,13 @@ const label = ( ...names ) => names.map( ( name ) => ( { name } ) );
 const comment = ( login, body, created_at = '2026-12-12T01:00:00Z' ) => ( { user: { login }, body, created_at } );
 
 test( 'rules: one queue per repo with a depth, approvers, the yes words, the log issue', () => {
-	// Every plugin repo the developer runs on: Cron Manager at 10, the three
-	// that started on 2026-12-12 at 6.
+	// Every plugin repo the developer runs on, each kept at 25 ready issues
+	// (2026-12-13; lower it if usage or review becomes the bottleneck).
 	assert.deepEqual( RULES.queues, {
-		[ CM ]: { depth: 10 },
-		'Performant-Web/performant-3d-viewer': { depth: 6 },
-		'Performant-Web/performant-pdf-invoices': { depth: 6 },
-		'Performant-Web/performant-activity-log': { depth: 6 },
+		[ CM ]: { depth: 25 },
+		'Performant-Web/performant-3d-viewer': { depth: 25 },
+		'Performant-Web/performant-pdf-invoices': { depth: 25 },
+		'Performant-Web/performant-activity-log': { depth: 25 },
 	} );
 	for ( const [ repo, q ] of Object.entries( RULES.queues ) ) {
 		assert.match( repo, /^Performant-Web\/[a-z0-9-]+$/ );
@@ -171,7 +171,9 @@ test( 'run over the four queues: each repo is counted against its own depth, and
 		return byRepo[ m[ 1 ] ];
 	};
 	const githubOutput = join( mkdtempSync( join( tmpdir(), 'planner-' ) ), 'out' );
-	const r = await run( { api, out: { githubOutput } } );
+	// Depths are fixed here: this tests counting, not what planner.rules.json asks for today.
+	const rules = { ...RULES, queues: Object.fromEntries( Object.keys( RULES.queues ).map( ( repo ) => [ repo, { depth: repo === CM ? 10 : 6 } ] ) ) };
+	const r = await run( { api, rules, out: { githubOutput } } );
 	assert.deepEqual( asked, Object.keys( RULES.queues ) );
 	assert.deepEqual( r.states.map( ( s ) => [ s.repo.split( '/' )[ 1 ], s.depth, s.ready, s.need ] ), [
 		[ 'performant-cron-manager', 10, 3, 7 ],
