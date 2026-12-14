@@ -20,6 +20,8 @@ test( 'rules.json has every rule, with a comment each', () => {
 	}
 	assert.equal( RULES.assignee, 'Mike-pw' );
 	assert.equal( LABEL, 'alarm' );
+	// Rule 2 watches every plugin repo with a developer run (factory#402, round 3: it watched cron-manager only).
+	assert.deepEqual( RULES.developer.repos, [ 'Performant-Web/performant-cron-manager', 'Performant-Web/performant-3d-viewer', 'Performant-Web/performant-pdf-invoices', 'Performant-Web/performant-activity-log' ] );
 } );
 
 test( 'rule 1: main red for over 2 h fires; a fresh failure, a fixed one, cancelled or skipped does not', () => {
