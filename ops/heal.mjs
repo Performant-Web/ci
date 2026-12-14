@@ -13,10 +13,18 @@
 //   3. An issue the agent bot opened with no state label at all (not ready,
 //      proposed, needs-human, triage or agent-filed): labelled `agent-filed`,
 //      so the planner reads it (prompts/planner.md).
+//   4. A PR waiting for the lead with no review: the reviewer starts only when
+//      ci.yml finishes on a PR, so a PR that was `needs-human` or a draft at
+//      that moment, or whose CI event was missed, waits for ever once the
+//      label comes off (12-14: eleven PRs). When the gate says "Waiting for
+//      the lead", every check on the head has finished green, and the
+//      reviewer app has no review on that head, review.yml is dispatched
+//      for it (its guard still decides; a skip costs one script job).
 //
-// Pure: staleClaims(), unarmedDependabot(), unlabelledAgentIssues(). main()
-// wires the token. Env: TOKEN (the agent app's, issues + pull-requests write
-// on the repos), GITHUB_STEP_SUMMARY, DRY_RUN=true to print only.
+// Pure: staleClaims(), unarmedDependabot(), unlabelledAgentIssues(),
+// unreviewed(). main() wires the token. Env: TOKEN (the agent app's, issues +
+// pull-requests write, actions write for the dispatch, on the repos),
+// GITHUB_STEP_SUMMARY, DRY_RUN=true to print only.
 
 import { appendFileSync, readFileSync } from 'node:fs';
 import { makeApi } from './alarms.mjs';
@@ -50,6 +58,23 @@ export function unlabelledAgentIssues( issues, bot, rules = RULES ) {
 	return issues.filter( isIssue ).filter( ( i ) => i.state === 'open' && i.user?.login === bot && ! rules.stateLabels.some( ( l ) => has( i, l ) ) );
 }
 
+/**
+ * PRs the gate holds for the lead that no review has reached: the gate status
+ * on the head is pending "Waiting for the lead", every check run on the head
+ * finished without failure, and the reviewer app has no review on that head.
+ * Inputs are per PR: { pr, gate: the combined status, checks: check-runs, reviews }.
+ */
+export function unreviewed( items, rules = RULES ) {
+	return items.filter( ( { pr, gate, checks, reviews } ) => {
+		if ( pr.state !== 'open' || pr.draft ) return false;
+		const g = ( gate?.statuses ?? [] ).find( ( s ) => s.context === 'risk-gate' );
+		if ( ! g || g.state !== 'pending' || ! /Waiting for the lead/.test( g.description ?? '' ) ) return false;
+		const runs = ( checks?.check_runs ?? [] ).filter( ( c ) => ! rules.ignoreChecks.some( ( n ) => c.name.startsWith( n ) ) );
+		if ( runs.some( ( c ) => c.status !== 'completed' || [ 'failure', 'timed_out', 'cancelled', 'action_required' ].includes( c.conclusion ) ) ) return false;
+		return ! ( reviews ?? [] ).some( ( v ) => v.user?.login === rules.reviewer && v.commit_id === pr.head?.sha );
+	} ).map( ( x ) => x.pr );
+}
+
 export async function healRepo( { api, repo, bot, now, rules = RULES, dry = false } ) {
 	const r = `repos/${ repo }`;
 	const issues = await api( `${ r }/issues?state=open&per_page=100`, { paginate: true } );
@@ -70,6 +95,22 @@ export async function healRepo( { api, repo, bot, now, rules = RULES, dry = fals
 		did.push( `armed auto-merge on Dependabot #${ p.number }` );
 		if ( ! dry ) {
 			await api( `${ r }/pulls/${ p.number }/ccr/auto_merge`, { method: 'PUT', body: { merge_method: 'squash' } } );
+		}
+	}
+	const waiting = [];
+	for ( const p of pulls.filter( ( x ) => x.state === 'open' && ! x.draft && ! [ 'lead-approved', 'mike-approved', 'needs-human', 'changes-requested' ].some( ( l ) => has( x, l ) ) ) ) {
+		const sha = p.head?.sha;
+		waiting.push( {
+			pr: p,
+			gate: await api( `${ r }/commits/${ sha }/status` ),
+			checks: await api( `${ r }/commits/${ sha }/check-runs?per_page=100` ),
+			reviews: await api( `${ r }/pulls/${ p.number }/reviews?per_page=100` ),
+		} );
+	}
+	for ( const p of unreviewed( waiting, rules ) ) {
+		did.push( `dispatched the reviewer for #${ p.number } (waiting for the lead, green, no review on ${ p.head.sha.slice( 0, 7 ) })` );
+		if ( ! dry ) {
+			await api( `${ r }/actions/workflows/${ rules.review }/dispatches`, { method: 'POST', body: { ref: 'main', inputs: { pr: String( p.number ) } } } );
 		}
 	}
 	for ( const i of unlabelledAgentIssues( issues, bot, rules ) ) {

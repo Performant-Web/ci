@@ -7,6 +7,11 @@
 	"workflow": "developer.yml",
 	"_staleHours": "A claim older than this with no open agent PR and no run in flight is freed.",
 	"staleHours": 3,
+	"_review": "The reviewer workflow, dispatched for a green PR the gate holds for the lead that the reviewer app has not reviewed on its head.",
+	"review": "review.yml",
+	"reviewer": "performant-reviewer[bot]",
+	"_ignoreChecks": "Check runs ignored when deciding a head is green (name prefixes): the gate's own job, and the reviewer's, which may still be running.",
+	"ignoreChecks": [ "risk-gate", "review", "re-run risk-gate" ],
 	"_stateLabels": "An issue the bot opened with none of these is labelled agent-filed so the planner reads it.",
 	"stateLabels": [ "ready", "proposed", "needs-human", "triage", "agent-filed", "agent-working" ]
 }
