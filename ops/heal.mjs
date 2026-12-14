@@ -70,13 +70,29 @@ export function unreviewed( items, rules = RULES ) {
 		const g = ( gate?.statuses ?? [] ).find( ( s ) => s.context === 'risk-gate' );
 		if ( ! g || g.state !== 'pending' || ! /Waiting for the lead/.test( g.description ?? '' ) ) return false;
 		const runs = ( checks?.check_runs ?? [] ).filter( ( c ) => ! rules.ignoreChecks.some( ( n ) => c.name.startsWith( n ) ) );
-		if ( runs.some( ( c ) => c.status !== 'completed' || [ 'failure', 'timed_out', 'cancelled', 'action_required' ].includes( c.conclusion ) ) ) return false;
+		// A check run with a conclusion is finished, whatever its status says (review-guard.mjs).
+		if ( runs.some( ( c ) => ( c.status !== 'completed' && ! c.conclusion ) || [ 'failure', 'timed_out', 'cancelled', 'action_required' ].includes( c.conclusion ) ) ) return false;
 		return ! ( reviews ?? [] ).some( ( v ) => v.user?.login === rules.reviewer && v.commit_id === pr.head?.sha );
 	} ).map( ( x ) => x.pr );
 }
 
+/** One GraphQL call through the same token; api() is REST, so the URL is absolute. */
+export async function graphql( api, query, variables ) {
+	return api( 'https://api.github.com/graphql', { method: 'POST', body: { query, variables } } );
+}
+
 export async function healRepo( { api, repo, bot, now, rules = RULES, dry = false } ) {
 	const r = `repos/${ repo }`;
+	// Each rule runs on its own: one failing rule is one line in the summary,
+	// never the end of healing for the repo (heal was dead on cron-manager for
+	// 14 h behind one 404; Fable as Operator, 12-14).
+	const step = async ( name, fn ) => {
+		try {
+			await fn();
+		} catch ( e ) {
+			did.push( `${ name }: error: ${ e.message.slice( 0, 160 ) }` );
+		}
+	};
 	const issues = await api( `${ r }/issues?state=open&per_page=100`, { paginate: true } );
 	const pulls = await api( `${ r }/pulls?state=open&per_page=100`, { paginate: true } );
 	const runs = ( await api( `${ r }/actions/workflows/${ rules.workflow }/runs?per_page=10`, { allow404: true } ) )?.workflow_runs ?? [];
@@ -84,19 +100,21 @@ export async function healRepo( { api, repo, bot, now, rules = RULES, dry = fals
 	for ( const i of issues.filter( ( x ) => isIssue( x ) && has( x, 'agent-working' ) ) ) {
 		i.events = await api( `${ r }/issues/${ i.number }/events?per_page=100`, { paginate: true } );
 	}
-	for ( const i of staleClaims( { issues, pulls, runs, now, rules } ) ) {
+	await step( 'stale claims', async () => { for ( const i of staleClaims( { issues, pulls, runs, now, rules } ) ) {
 		did.push( `freed #${ i.number }: agent-working for ${ Math.round( ( now - new Date( claimedAt( i ) ).getTime() ) / HOUR ) } h with no PR and no run` );
 		if ( ! dry ) {
 			await api( `${ r }/issues/${ i.number }/labels/agent-working`, { method: 'DELETE', allow404: true } );
 			await api( `${ r }/issues/${ i.number }/comments`, { method: 'POST', body: { body: `Heal: \`agent-working\` removed after ${ rules.staleHours } h with no open PR and no run in flight; the picker may take this again. (ci alarms.yml, heal; factory#402)` } } );
 		}
-	}
-	for ( const p of unarmedDependabot( pulls ) ) {
+	} } );
+	await step( 'dependabot', async () => { for ( const p of unarmedDependabot( pulls ) ) {
 		did.push( `armed auto-merge on Dependabot #${ p.number }` );
 		if ( ! dry ) {
-			await api( `${ r }/pulls/${ p.number }/ccr/auto_merge`, { method: 'PUT', body: { merge_method: 'squash' } } );
+			// REST has no auto-merge call; GraphQL does (gh pr merge --auto does the same).
+			await graphql( api, 'mutation($id: ID!) { enablePullRequestAutoMerge(input: { pullRequestId: $id, mergeMethod: SQUASH }) { clientMutationId } }', { id: p.node_id } );
 		}
-	}
+	} } );
+	await step( 'reviewer', async () => {
 	const waiting = [];
 	for ( const p of pulls.filter( ( x ) => x.state === 'open' && ! x.draft && ! [ 'lead-approved', 'mike-approved', 'needs-human', 'changes-requested' ].some( ( l ) => has( x, l ) ) ) ) {
 		const sha = p.head?.sha;
@@ -113,12 +131,13 @@ export async function healRepo( { api, repo, bot, now, rules = RULES, dry = fals
 			await api( `${ r }/actions/workflows/${ rules.review }/dispatches`, { method: 'POST', body: { ref: 'main', inputs: { pr: String( p.number ) } } } );
 		}
 	}
-	for ( const i of unlabelledAgentIssues( issues, bot, rules ) ) {
+	} );
+	await step( 'agent-filed', async () => { for ( const i of unlabelledAgentIssues( issues, bot, rules ) ) {
 		did.push( `labelled #${ i.number } agent-filed` );
 		if ( ! dry ) {
 			await api( `${ r }/issues/${ i.number }/labels`, { method: 'POST', body: { labels: [ 'agent-filed' ] } } );
 		}
-	}
+	} } );
 	return did;
 }
 

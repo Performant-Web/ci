@@ -61,7 +61,10 @@ export function eligible( { pr, repo, headSha, checks, reviews = [], reviewer } 
 	if ( ! ci.length ) {
 		return { ok: false, reason: 'no CI on the head yet' };
 	}
-	const running = ci.filter( ( c ) => c.status !== 'completed' );
+	// A check run that already has a conclusion is finished, whatever its status
+	// says: GitHub leaves some `in_progress` with `success` (activity-log#78 sat
+	// 14 h on one; Fable as Operator, 12-14).
+	const running = ci.filter( ( c ) => c.status !== 'completed' && ! c.conclusion );
 	if ( running.length ) {
 		return { ok: false, reason: `CI still running: ${ running.map( ( c ) => c.name ).join( ', ' ) }` };
 	}
