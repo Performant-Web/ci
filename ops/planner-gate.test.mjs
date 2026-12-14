@@ -105,7 +105,7 @@ test( 'a yes counts toward the depth and flips; a real answer folds and does not
 test( 'the facts the model reads name the repo, the counts, the issues to fold and how many to draft', () => {
 	const md = factsMarkdown( [ queueState( { repo: CM, depth: 10, issues: proposed37(), answers: { 37: 'fold' } } ) ], new Date( '2026-12-12T11:53:00Z' ) );
 	assert.match( md, /^## This run \(planner\.yml, 2026-12-12\)/ );
-	assert.match( md, /3 unclaimed `ready` \(2 claimed\), 1 `proposed` \(0 still waiting for Mike\)\. Depth 10\./ );
+	assert.match( md, /3 unclaimed `ready` \(2 claimed\), 1 `proposed` \(0 waiting for Mike\)\. Depth 10\./ );
 	assert.match( md, /\*\*Answers to fold\*\*.*issues\/37/ );
 	assert.match( md, /\*\*Draft 7 new issue\(s\)\*\* from ROADMAP order\. The repo is checked out read-only in repos\/performant-cron-manager\// );
 	const full = factsMarkdown( [ queueState( { repo: CM, depth: 3, issues: ISSUES, answers: {} } ) ] );
@@ -182,7 +182,7 @@ test( 'run over the four queues: each repo is counted against its own depth, and
 		[ 'performant-activity-log', 6, 0, 6 ],
 	] );
 	assert.equal( readFileSync( githubOutput, 'utf8' ), 'work=true\nrepos=performant-cron-manager,performant-pdf-invoices,performant-activity-log\ncount=15\n' );
-	assert.match( r.md, /### Performant-Web\/performant-3d-viewer\n\n- Queue: 6 unclaimed `ready` \(0 claimed\), 0 `proposed` \(0 still waiting for Mike\)\. Depth 6\.\n- The queue is full: draft nothing here\./ );
+	assert.match( r.md, /### Performant-Web\/performant-3d-viewer\n\n- Queue: 6 unclaimed `ready` \(0 claimed\), 0 `proposed` \(0 waiting for Mike\)\. Depth 6\.\n- The queue is full: draft nothing here\./ );
 	assert.match( r.md, /\*\*Draft 6 new issue\(s\)\*\* from ROADMAP order\. The repo is checked out read-only in repos\/performant-activity-log\// );
 } );
 
@@ -232,4 +232,20 @@ test( 'planner.yml: the tokens name exactly the rules\' queue repos, and the mod
 		assert.equal( l.split( ',' ).sort().join( ',' ), want );
 	}
 	assert.doesNotMatch( yml, /permission-contents: write|permission-workflows|permission-actions: write/ );
+} );
+
+// factory row 92: a `proposed` issue without `needs-human` and without an answer
+// is a spec gap the planner decides itself, so it is work for the model even
+// when the queue is full, and it is listed for it; `needs-human` ones still wait.
+test( 'a parked proposed issue (no needs-human, no answer) is work for the model; a needs-human one waits', () => {
+	const parked = ISSUES.map( ( i ) => ( i.number === 37 ? { ...i, labels: label( 'proposed' ) } : i ) );
+	const s = queueState( { repo: CM, depth: 3, issues: parked, answers: {} } );
+	assert.deepEqual( s.parked, [ 37 ] );
+	assert.equal( s.waiting, 0 );
+	assert.equal( decide( [ s ] ).work, true );
+	assert.match( factsMarkdown( [ s ] ), /\*\*Decide the parked ones\*\*.*issues\/37/ );
+	const waits = queueState( { repo: CM, depth: 3, issues: proposed37(), answers: {} } );
+	assert.deepEqual( waits.parked, [] );
+	assert.equal( waits.waiting, 1 );
+	assert.equal( decide( [ waits ] ).work, false );
 } );

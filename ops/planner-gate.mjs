@@ -8,7 +8,8 @@
 //    written: this script removes proposed and needs-human, adds ready, and
 //    says so in a comment. Any other answer of his is judgement: the model
 //    folds it into the issue's Decisions block ("fold").
-// 3. Work for the model = a queue below depth, or an answer to fold. Nothing
+// 3. Work for the model = a queue below depth, an answer to fold, or a parked
+//    proposed issue (no needs-human, no answer) the planner decides itself. Nothing
 //    to do → `work=false` and the job ends before the model starts.
 //
 // Output: facts.json and facts.md (what the model gets), `work`, `repos`
@@ -58,6 +59,9 @@ export function queueState( { repo, depth, issues, answers } ) {
 	const proposed = open.filter( ( i ) => has( i, 'proposed' ) );
 	const flips = proposed.filter( ( i ) => answers[ i.number ] === 'yes' ).map( ( i ) => i.number );
 	const fold = proposed.filter( ( i ) => answers[ i.number ] === 'fold' ).map( ( i ) => i.number );
+	// Parked: proposed without needs-human and no answer yet. Since factory row 92
+	// the planner decides these itself (spec gaps), so they are work for the model.
+	const parked = proposed.filter( ( i ) => ! has( i, 'needs-human' ) && ! answers[ i.number ] ).map( ( i ) => i.number );
 	const readyAfter = ready.length + flips.length;
 	return {
 		repo,
@@ -65,9 +69,10 @@ export function queueState( { repo, depth, issues, answers } ) {
 		ready: ready.length,
 		claimed: claimed.length,
 		proposed: proposed.length,
-		waiting: proposed.length - flips.length - fold.length,
+		waiting: proposed.length - flips.length - fold.length - parked.length,
 		flips,
 		fold,
+		parked,
 		need: Math.max( 0, depth - readyAfter ),
 	};
 }
@@ -82,6 +87,9 @@ export function decide( states ) {
 		if ( s.fold.length ) {
 			reasons.push( `${ s.repo }: answers to fold on #${ s.fold.join( ', #' ) }` );
 		}
+		if ( s.parked?.length ) {
+			reasons.push( `${ s.repo }: ${ s.parked.length } parked issue(s) to decide` );
+		}
 	}
 	return { work: reasons.length > 0, reasons };
 }
@@ -92,7 +100,10 @@ export function factsMarkdown( states, now = new Date() ) {
 	for ( const s of states ) {
 		const url = `https://github.com/${ s.repo }`;
 		lines.push( `### ${ s.repo }`, '' );
-		lines.push( `- Queue: ${ s.ready } unclaimed \`ready\` (${ s.claimed } claimed), ${ s.proposed } \`proposed\` (${ s.waiting } still waiting for Mike). Depth ${ s.depth }.` );
+		lines.push( `- Queue: ${ s.ready } unclaimed \`ready\` (${ s.claimed } claimed), ${ s.proposed } \`proposed\` (${ s.waiting } waiting for Mike). Depth ${ s.depth }.` );
+		if ( s.parked?.length ) {
+			lines.push( `- **Decide the parked ones** (spec gaps you parked as \`proposed\`; decide each from SPEC and label \`ready\`, or \`needs-human\` if it is keep-list): ${ s.parked.map( ( n ) => `${ url }/issues/${ n }` ).join( ', ' ) }` );
+		}
 		if ( s.flips.length ) {
 			lines.push( `- Already moved to \`ready\` by the gate (Mike said yes; nothing to do): ${ s.flips.map( ( n ) => `${ url }/issues/${ n }` ).join( ', ' ) }` );
 		}
@@ -147,7 +158,7 @@ export async function run( { api, rules = RULES, now = new Date(), runUrl = '', 
 		writeFileSync( `${ out.facts }.md`, md );
 	}
 	if ( out.githubOutput ) {
-		const repos = states.filter( ( s ) => s.need > 0 || s.fold.length ).map( ( s ) => s.repo.split( '/' )[ 1 ] ).join( ',' );
+		const repos = states.filter( ( s ) => s.need > 0 || s.fold.length || s.parked?.length ).map( ( s ) => s.repo.split( '/' )[ 1 ] ).join( ',' );
 		appendFileSync( out.githubOutput, `work=${ d.work }\nrepos=${ repos }\ncount=${ states.reduce( ( n, s ) => n + s.need, 0 ) }\n` );
 	}
 	if ( out.summary ) {
