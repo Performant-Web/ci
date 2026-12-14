@@ -43,7 +43,7 @@ export function plan( { tier, verdict, body, sha } ) {
 	if ( ! VERDICTS.includes( verdict ) ) {
 		throw new Error( `unknown verdict ${ verdict }` );
 	}
-	const title = tier === 'high' ? 'Lead review (for Mike)' : 'Lead review';
+	const title = tier === 'high' ? 'Lead: for Mike' : 'Lead: review';
 	const outcome = { good: tier === 'high' ? 'Recommend approve.' : 'Good: approved.', 'not-good': 'Not good: changes needed.', 'needs-human': 'Needs a direction call: Mike decides.' }[ verdict ];
 	let label = null;
 	if ( verdict === 'needs-human' ) {

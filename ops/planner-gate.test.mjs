@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { answerOf, collectRepo, decide, factsMarkdown, proposedAt, queueState, RULES, run } from './planner-gate.mjs';
+import { answerOf, collectRepo, decide, factsMarkdown, proposedAt, queueState, RULES, run, exhaustedFrom } from './planner-gate.mjs';
 
 const fixture = ( name ) => JSON.parse( readFileSync( new URL( `./fixtures/${ name }.json`, import.meta.url ), 'utf8' ) );
 const CM = 'Performant-Web/performant-cron-manager';
@@ -122,6 +122,12 @@ function fakeApi( issues, { comments = {}, events = {} } = {}, log = [] ) {
 		if ( /\/issues\?state=open/.test( path ) ) {
 			return issues;
 		}
+		if ( /\/contents\/(SPEC|ROADMAP)\.md$/.test( path ) ) {
+			return { sha: /SPEC/.test( path ) ? 'aaaaaaa1111' : 'bbbbbbb2222' };
+		}
+		if ( /factory\/issues\/334\/comments/.test( path ) ) {
+			return comments.log || [];
+		}
 		const m = path.match( /\/issues\/(\d+)\/(events|comments)/ );
 		if ( m ) {
 			return ( m[ 2 ] === 'events' ? events : comments )[ m[ 1 ] ] || [];
@@ -134,7 +140,7 @@ test( 'collectRepo on the recorded cm: no proposed issue, so no comment is read;
 	const log = [];
 	const s = await collectRepo( { api: fakeApi( ISSUES, {}, log ), repo: CM, depth: 10 } );
 	assert.equal( s.need, 7 );
-	assert.equal( log.length, 1, 'one request: the issues page' );
+	assert.equal( log.length, 3, 'three requests: the issues page and the two scope blobs (SPEC.md, ROADMAP.md)' );
 } );
 
 test( 'run: a yes is applied (labels and one comment), a fold is left to the model, outputs say so', async () => {
@@ -248,4 +254,22 @@ test( 'a parked proposed issue (no needs-human, no answer) is work for the model
 	assert.deepEqual( waits.parked, [] );
 	assert.equal( waits.waiting, 1 );
 	assert.equal( decide( [ waits ] ).work, false );
+} );
+
+// Round 5 of factory#402: the gate counts pickable work, and stops asking for issues a SPEC does not contain.
+test( 'ready excludes needs-human; an EXHAUSTED line for the current scope sha sets need to 0 until SPEC or ROADMAP changes', async () => {
+	const base = queueState( { repo: CM, depth: 10, issues: ISSUES, answers: {} } ).ready;
+	const first = ISSUES.find( ( i ) => i.state === 'open' && ! i.pull_request && i.labels.some( ( l ) => l.name === 'ready' ) && ! i.labels.some( ( l ) => [ 'agent-working', 'needs-human' ].includes( l.name ) ) );
+	const withNh = ISSUES.map( ( i ) => ( i.number === first.number ? { ...i, labels: [ ...i.labels, { name: 'needs-human' } ] } : i ) );
+	assert.equal( queueState( { repo: CM, depth: 10, issues: withNh, answers: {} } ).ready, base - 1, 'a ready issue waiting on a person is not pickable' );
+	assert.deepEqual( exhaustedFrom( [ { body: 'report\nEXHAUSTED: performant-cron-manager@aaaaaaa+bbbbbbb, Performant-Web/performant-3d-viewer@ccccccc+ddddddd' } ] ), { 'performant-cron-manager': 'aaaaaaa+bbbbbbb', 'performant-3d-viewer': 'ccccccc+ddddddd' } );
+	const s = await collectRepo( { api: fakeApi( ISSUES, { comments: {} } ), repo: CM, depth: 10, exhausted: { 'performant-cron-manager': 'aaaaaaa+bbbbbbb' } } );
+	assert.equal( s.scope, 'aaaaaaa+bbbbbbb' );
+	assert.equal( s.exhausted, true );
+	assert.equal( s.need, 0 );
+	assert.match( factsMarkdown( [ s ] ), /scope exhausted at this sha/ );
+	const changed = await collectRepo( { api: fakeApi( ISSUES, { comments: {} } ), repo: CM, depth: 10, exhausted: { 'performant-cron-manager': 'old0000+old0000' } } );
+	assert.equal( changed.exhausted, false );
+	assert.equal( changed.need, 7 );
+	assert.match( factsMarkdown( [ changed ] ), /EXHAUSTED: performant-cron-manager@aaaaaaa\+bbbbbbb/ );
 } );
