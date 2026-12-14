@@ -40,7 +40,8 @@ export function eligible( { pr, repo, headSha, checks, reviews = [], reviewer } 
 		return { ok: false, reason: `from ${ pr.head?.repo?.full_name ?? 'a deleted fork' }, not ${ repo }: Mike reviews outside PRs` };
 	}
 	const login = pr.user?.login;
-	if ( ! TEAM.includes( pr.author_association ) && login !== AGENT_BOT && ! TEAM_LOGINS.includes( login ) ) {
+	// Dependabot's PRs are medium (factory rows 65, 85) and nobody else reviews them in the plugin repos (round 5, factory#402).
+	if ( ! TEAM.includes( pr.author_association ) && login !== AGENT_BOT && login !== 'dependabot[bot]' && ! TEAM_LOGINS.includes( login ) ) {
 		return { ok: false, reason: `author ${ login } (${ pr.author_association }) is not the team or our agent` };
 	}
 	if ( pr.draft ) {

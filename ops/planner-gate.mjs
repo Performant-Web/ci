@@ -52,9 +52,29 @@ export function proposedAt( issue, events = [] ) {
 }
 
 // One queue's state and what to do about it.
-export function queueState( { repo, depth, issues, answers } ) {
+/** The latest `EXHAUSTED: repo@sha, …` line in the log issue's comments, as { repo: sha }. */
+export function exhaustedFrom( comments ) {
+	const out = {};
+	for ( const c of comments ) {
+		const m = /^EXHAUSTED:\s*(.+)$/m.exec( c.body ?? '' );
+		if ( ! m ) {
+			continue;
+		}
+		for ( const part of m[ 1 ].split( ',' ) ) {
+			const [ repo, sha ] = part.trim().split( '@' );
+			if ( repo && sha ) {
+				out[ repo.replace( /^Performant-Web\//, '' ) ] = sha.trim();
+			}
+		}
+	}
+	return out;
+}
+
+export function queueState( { repo, depth, issues, answers, scope = null, exhausted = {} } ) {
 	const open = issues.filter( isIssue ).filter( ( i ) => i.state === 'open' );
-	const ready = open.filter( ( i ) => has( i, 'ready' ) && ! has( i, 'agent-working' ) );
+	// Pickable: ready, unclaimed, and not waiting on a person (round 5 of factory#402:
+	// counting labels called cron-manager full while the picker could take nothing).
+	const ready = open.filter( ( i ) => has( i, 'ready' ) && ! has( i, 'agent-working' ) && ! has( i, 'needs-human' ) );
 	const claimed = open.filter( ( i ) => has( i, 'ready' ) && has( i, 'agent-working' ) );
 	const proposed = open.filter( ( i ) => has( i, 'proposed' ) );
 	const flips = proposed.filter( ( i ) => answers[ i.number ] === 'yes' ).map( ( i ) => i.number );
@@ -63,9 +83,14 @@ export function queueState( { repo, depth, issues, answers } ) {
 	// the planner decides these itself (spec gaps), so they are work for the model.
 	const parked = proposed.filter( ( i ) => ! has( i, 'needs-human' ) && ! answers[ i.number ] ).map( ( i ) => i.number );
 	const readyAfter = ready.length + flips.length;
+	// The planner said this repo's SPEC and ROADMAP hold nothing more, and neither has changed since.
+	const short = repo.split( '/' )[ 1 ];
+	const done = Boolean( scope && exhausted[ short ] && exhausted[ short ] === scope );
 	return {
 		repo,
 		depth,
+		scope,
+		exhausted: done,
 		ready: ready.length,
 		claimed: claimed.length,
 		proposed: proposed.length,
@@ -73,7 +98,7 @@ export function queueState( { repo, depth, issues, answers } ) {
 		flips,
 		fold,
 		parked,
-		need: Math.max( 0, depth - readyAfter ),
+		need: done ? 0 : Math.max( 0, depth - readyAfter ),
 	};
 }
 
@@ -110,14 +135,24 @@ export function factsMarkdown( states, now = new Date() ) {
 		if ( s.fold.length ) {
 			lines.push( `- **Answers to fold** (the latest answer from Mike's account, his or the planning chat's; update the Decisions block, then label \`ready\`): ${ s.fold.map( ( n ) => `${ url }/issues/${ n }` ).join( ', ' ) }` );
 		}
-		lines.push( s.need > 0 ? `- **Draft ${ s.need } new issue(s)** from ROADMAP order. The repo is checked out read-only in repos/${ s.repo.split( '/' )[ 1 ] }/.` : '- The queue is full: draft nothing here.' );
+		if ( s.scope ) {
+			lines.push( `- Scope sha (SPEC.md + ROADMAP.md): \`${ s.scope }\`. If nothing in them is left uncovered, end your report with \`EXHAUSTED: ${ s.repo.split( '/' )[ 1 ] }@${ s.scope }\` and draft nothing here.` );
+		}
+		lines.push( s.exhausted ? '- The planner found this scope exhausted at this sha: draft nothing here until SPEC.md or ROADMAP.md changes.' : s.need > 0 ? `- **Draft ${ s.need } new issue(s)** from ROADMAP order. The repo is checked out read-only in repos/${ s.repo.split( '/' )[ 1 ] }/.` : '- The queue is full: draft nothing here.' );
 		lines.push( '' );
 	}
 	return lines.join( '\n' );
 }
 
-export async function collectRepo( { api, repo, depth, rules = RULES, now = new Date() } ) {
+export async function collectRepo( { api, repo, depth, rules = RULES, now = new Date(), exhausted = {} } ) {
 	const issues = await api( `repos/${ repo }/issues?state=open&per_page=100`, { paginate: true } );
+	let scope = null;
+	try {
+		const [ spec, roadmap ] = await Promise.all( [ api( `repos/${ repo }/contents/SPEC.md` ), api( `repos/${ repo }/contents/ROADMAP.md` ) ] );
+		scope = `${ spec.sha.slice( 0, 7 ) }+${ roadmap.sha.slice( 0, 7 ) }`;
+	} catch {
+		scope = null; // a repo without both files: the planner just drafts
+	}
 	const answers = {};
 	for ( const i of issues.filter( isIssue ).filter( ( x ) => has( x, 'proposed' ) ) ) {
 		const [ events, comments ] = await Promise.all( [
@@ -129,7 +164,7 @@ export async function collectRepo( { api, repo, depth, rules = RULES, now = new 
 			answers[ i.number ] = a;
 		}
 	}
-	return queueState( { repo, depth, issues, answers, now } );
+	return queueState( { repo, depth, issues, answers, now, scope, exhausted } );
 }
 
 // Applies a plain yes: labels, and one comment saying what happened and why.
@@ -146,8 +181,15 @@ export async function applyFlips( { api, state, runUrl } ) {
 
 export async function run( { api, rules = RULES, now = new Date(), runUrl = '', out = {} } ) {
 	const states = [];
+	let exhausted = {};
+	try {
+		const [ logRepo, logNumber ] = rules.log.split( '#' );
+		exhausted = exhaustedFrom( await api( `repos/${ logRepo }/issues/${ logNumber }/comments?per_page=100`, { paginate: true } ) );
+	} catch {
+		exhausted = {};
+	}
 	for ( const [ repo, q ] of Object.entries( rules.queues ) ) {
-		const s = await collectRepo( { api, repo, depth: q.depth, rules, now } );
+		const s = await collectRepo( { api, repo, depth: q.depth, rules, now, exhausted } );
 		await applyFlips( { api, state: s, runUrl } );
 		states.push( s );
 	}
