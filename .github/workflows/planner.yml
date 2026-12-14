@@ -16,9 +16,10 @@ name: planner
 #          are clones it reads. Its run report goes on the log issue
 #          (rules.log) in the <!-- agent-run --> form the digest reads.
 
+# Started by the scheduler Worker (factory DECISIONS row 88) and by hand. GitHub's own
+# cron is gone from here: on 12-13 it fired twice about 15 hours late, outside the
+# Worker's guard window, and each late firing was an Opus run (factory#402 round 6).
 on:
-  schedule:
-    - cron: "53 11 * * *" # 06:53 Toronto in winter (07:53 in summer)
   workflow_dispatch:
 
 permissions: {}
