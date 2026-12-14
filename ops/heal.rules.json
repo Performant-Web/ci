@@ -1,0 +1,12 @@
+{
+	"_": "Heal (ops/heal.mjs; factory#402 round 5): the stuck states that are mechanical to fix are fixed every 30 minutes, with one comment each, instead of alarmed. Until repos.yml (factory#318) the repo list is kept here, the same as planner.rules.json.",
+	"repos": [ "Performant-Web/performant-cron-manager", "Performant-Web/performant-3d-viewer", "Performant-Web/performant-pdf-invoices", "Performant-Web/performant-activity-log" ],
+	"_bot": "The agent app's login: its claims and the issues it files.",
+	"bot": "performant-agent[bot]",
+	"_workflow": "The developer workflow: a run in flight means a claim may be live, so nothing is freed meanwhile.",
+	"workflow": "developer.yml",
+	"_staleHours": "A claim older than this with no open agent PR and no run in flight is freed.",
+	"staleHours": 3,
+	"_stateLabels": "An issue the bot opened with none of these is labelled agent-filed so the planner reads it.",
+	"stateLabels": [ "ready", "proposed", "needs-human", "triage", "agent-filed", "agent-working" ]
+}
