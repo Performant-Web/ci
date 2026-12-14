@@ -110,7 +110,8 @@ jobs:
   # Heal (ops/heal.mjs; factory#402 round 5): the stuck states that are
   # mechanical to fix are fixed, not alarmed: a stale `agent-working` claim is
   # freed, a Dependabot PR gets auto-merge, an issue the agent filed with no
-  # state label gets `agent-filed`. One comment each; the rest is left to the
+  # state label gets `agent-filed`, a green PR the gate holds for the lead with
+  # no review gets the reviewer dispatched. One comment each; the rest is left to the
   # rule that owns it. Its summary is what the digest reads.
   heal:
     runs-on: ubuntu-latest
@@ -137,7 +138,8 @@ jobs:
           repositories: performant-cron-manager,performant-3d-viewer,performant-pdf-invoices,performant-activity-log
           permission-issues: write
           permission-pull-requests: write
-          permission-actions: read
+          # actions: write only to dispatch review.yml (rule 4); nothing else is written there.
+          permission-actions: write
 
       - name: Heal
         env:

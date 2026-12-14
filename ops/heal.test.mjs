@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { healRepo, RULES, run, staleClaims, unarmedDependabot, unlabelledAgentIssues } from './heal.mjs';
+import { healRepo, RULES, run, staleClaims, unarmedDependabot, unlabelledAgentIssues, unreviewed } from './heal.mjs';
 
 const NOW = Date.parse( '2026-12-14T03:00:00Z' );
 const H = 36e5;
@@ -42,9 +42,31 @@ test( 'an issue the bot opened with no state label gets agent-filed; labelled on
 	assert.deepEqual( unlabelledAgentIssues( issues, 'performant-agent[bot]' ).map( ( i ) => i.number ), [ 10, 11 ] );
 } );
 
-test( 'healRepo does the three things with one write each, and a dry run writes nothing', async () => {
+const waiting = ( n, { desc = 'Waiting for the lead', checks = [ { name: 'dev-check', status: 'completed', conclusion: 'success' } ], reviews = [], labels = [], draft = false, sha = 'abc1234def' } = {} ) => ( {
+	pr: { number: n, state: 'open', draft, labels: labels.map( ( name ) => ( { name } ) ), head: { ref: `agent/${ n }-x`, sha } },
+	gate: { statuses: [ { context: 'risk-gate', state: 'pending', description: desc } ] },
+	checks: { check_runs: checks },
+	reviews,
+} );
+
+test( 'unreviewed: pending "Waiting for the lead", every check green, no reviewer review on the head', () => {
+	const ok = waiting( 1 );
+	const reviewed = waiting( 2, { reviews: [ { user: { login: 'performant-reviewer[bot]' }, commit_id: 'abc1234def' } ] } );
+	const oldReview = waiting( 3, { reviews: [ { user: { login: 'performant-reviewer[bot]' }, commit_id: 'older' } ] } );
+	const red = waiting( 4, { checks: [ { name: 'dev-check', status: 'completed', conclusion: 'failure' } ] } );
+	const running = waiting( 5, { checks: [ { name: 'lint', status: 'in_progress', conclusion: null } ] } );
+	const forMike = waiting( 6, { desc: 'Waiting for Mike' } );
+	const draft = waiting( 7, { draft: true } );
+	const gateRunning = waiting( 8, { checks: [ { name: 'risk-gate (decide)', status: 'queued', conclusion: null }, { name: 'review / guard', status: 'in_progress', conclusion: null }, { name: 'dev-check', status: 'completed', conclusion: 'success' } ] } );
+	assert.deepEqual( unreviewed( [ ok, reviewed, oldReview, red, running, forMike, draft, gateRunning ] ).map( ( p ) => p.number ), [ 1, 3, 8 ] );
+} );
+
+test( 'healRepo does the four things with one write each, and a dry run writes nothing', async () => {
 	const issues = [ claimed( 1, 4 ), issue( 10, [] ) ];
-	const pulls = [ { number: 7, state: 'open', draft: false, user: { login: 'dependabot[bot]' }, auto_merge: null, head: { ref: 'dependabot/x' } } ];
+	const pulls = [
+		{ number: 7, state: 'open', draft: false, user: { login: 'dependabot[bot]' }, auto_merge: null, head: { ref: 'dependabot/x', sha: 'd1' }, labels: [] },
+		{ number: 8, state: 'open', draft: false, user: { login: 'performant-agent[bot]' }, auto_merge: {}, head: { ref: 'agent/5-x', sha: 'a8' }, labels: [] },
+	];
 	const writes = [];
 	const api = async ( path, { method = 'GET', body } = {} ) => {
 		if ( method !== 'GET' ) {
@@ -63,16 +85,32 @@ test( 'healRepo does the three things with one write each, and a dry run writes 
 		if ( /issues\/1\/events/.test( path ) ) {
 			return issues[ 0 ].events;
 		}
+		if ( /commits\/d1\/status/.test( path ) ) {
+			return { statuses: [ { context: 'risk-gate', state: 'pending', description: 'Waiting for the lead' } ] };
+		}
+		if ( /commits\/a8\/status/.test( path ) ) {
+			return { statuses: [ { context: 'risk-gate', state: 'pending', description: 'Waiting for the lead' } ] };
+		}
+		if ( /check-runs/.test( path ) ) {
+			return { check_runs: [ { name: 'dev-check', status: 'completed', conclusion: 'success' } ] };
+		}
+		if ( /pulls\/7\/reviews/.test( path ) ) {
+			return [];
+		}
+		if ( /pulls\/8\/reviews/.test( path ) ) {
+			return [ { user: { login: 'performant-reviewer[bot]' }, commit_id: 'a8' } ];
+		}
 		throw new Error( `no fixture for ${ path }` );
 	};
 	const did = await healRepo( { api, repo: 'Performant-Web/x', bot: 'performant-agent[bot]', now: NOW } );
-	assert.equal( did.length, 3, did.join( '; ' ) );
+	assert.equal( did.length, 4, did.join( '; ' ) );
 	assert.deepEqual( writes.map( ( w ) => `${ w.method } ${ w.path.replace( 'repos/Performant-Web/x/', '' ) }` ), [
-		'DELETE issues/1/labels/agent-working', 'POST issues/1/comments', 'PUT pulls/7/ccr/auto_merge', 'POST issues/10/labels',
+		'DELETE issues/1/labels/agent-working', 'POST issues/1/comments', 'PUT pulls/7/ccr/auto_merge', 'POST actions/workflows/review.yml/dispatches', 'POST issues/10/labels',
 	] );
+	assert.deepEqual( writes[ 3 ].body, { ref: 'main', inputs: { pr: '7' } } );
 	writes.length = 0;
 	const dry = await healRepo( { api, repo: 'Performant-Web/x', bot: 'performant-agent[bot]', now: NOW, dry: true } );
-	assert.equal( dry.length, 3 );
+	assert.equal( dry.length, 4 );
 	assert.equal( writes.length, 0, 'a dry run only reads' );
 	const md = await run( { api, repos: [ 'Performant-Web/x' ], now: NOW, dry: true } );
 	assert.match( md, /### Heal, 2026-12-14T03:00:00.000Z \(dry run\)\n\n- Performant-Web\/x: freed #1/ );
@@ -88,6 +126,7 @@ test( 'alarms.yml heal job: token repos match the rules, writes issues and pull-
 	assert.deepEqual( repos, RULES.repos );
 	assert.match( job, /permission-issues: write/ );
 	assert.match( job, /permission-pull-requests: write/ );
+	assert.match( job, /permission-actions: write/, 'dispatches review.yml (rule 4)' );
 	assert.doesNotMatch( job, /permission-contents: write|permission-workflows/ );
 	assert.match( job, /run: node ops\/heal\.mjs/ );
 } );
