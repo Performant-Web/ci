@@ -200,7 +200,7 @@ test( 'an answer from before the issue was (re)proposed is ignored', async () =>
 	assert.equal( s.waiting, 1 );
 } );
 
-// planner.yml: schedule and dispatch only, the gate before the model, the
+// planner.yml: dispatch only, the gate before the model, the
 // token's repos equal to the rules' queues, read-only checkouts, no secret in the gate.
 const yml = readFileSync( new URL( '../.github/workflows/planner.yml', import.meta.url ), 'utf8' );
 const job = ( id ) => {
@@ -211,9 +211,9 @@ const job = ( id ) => {
 	return next < 0 ? rest : rest.slice( 0, next + 2 );
 };
 
-test( 'planner.yml: schedule + dispatch only, gate first, the model only when the gate found work', () => {
+test( 'planner.yml: dispatch only (the scheduler Worker, row 88; GitHub cron fired 15 h late on 12-13), gate first, the model only when the gate found work', () => {
 	const on = yml.slice( yml.search( /^on:$/m ), yml.search( /^permissions:/m ) );
-	assert.match( on, /^ {2}schedule:$/m );
+	assert.doesNotMatch( on, /^ {2}schedule:$/m, 'no GitHub cron: a late firing is an Opus run outside the guard' );
 	assert.match( on, /^ {2}workflow_dispatch:$/m );
 	assert.doesNotMatch( on, /pull_request|workflow_run|issue_comment|issues:|push:/ );
 	assert.match( yml, /^permissions: \{\}$/m );
