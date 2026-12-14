@@ -96,14 +96,15 @@ test( 'parseVerdict: the last json block, one of three verdicts, a body', () => 
 	assert.throws( () => parseVerdict( '```json\n{"verdict":"good"}\n```' ), /no review body/ );
 } );
 
-test( 'plan: lead-approved only for a good medium; high is for Mike; needs-human labels; not-good labels nothing; never mike-approved', () => {
+test( 'plan: lead-approved only for a good medium; high is for Mike; needs-human labels; not-good labels changes-requested; never mike-approved', () => {
 	const good = plan( { tier: 'medium', verdict: 'good', body: 'ok', sha: SHA } );
 	assert.equal( good.label, 'lead-approved' );
 	assert.match( good.body, new RegExp( `^\\*\\*Lead review\\*\\* at ${ SHA.slice( 0, 7 ) }\\. Good: approved\\.` ) );
 	const high = plan( { tier: 'high', verdict: 'good', body: 'ok', sha: SHA } );
 	assert.equal( high.label, null, 'the app never approves high' );
 	assert.match( high.body, /^\*\*Lead review \(for Mike\)\*\* .* Recommend approve\./ );
-	assert.equal( plan( { tier: 'medium', verdict: 'not-good', body: 'fix', sha: SHA } ).label, null );
+	assert.equal( plan( { tier: 'medium', verdict: 'not-good', body: 'fix', sha: SHA } ).label, 'changes-requested', 'factory#412: a changes verdict is a label the picker resumes' );
+	assert.equal( plan( { tier: 'high', verdict: 'not-good', body: 'fix', sha: SHA } ).label, 'changes-requested' );
 	assert.equal( plan( { tier: 'medium', verdict: 'needs-human', body: 'why', sha: SHA } ).label, 'needs-human' );
 	assert.equal( plan( { tier: 'high', verdict: 'needs-human', body: 'why', sha: SHA } ).label, 'needs-human' );
 	assert.throws( () => plan( { tier: 'low', verdict: 'good', body: 'x', sha: SHA } ), /tier must be/ );
