@@ -280,7 +280,8 @@ export async function collectRepo( { api, sec, repo, now, rules = RULES } ) {
 	const found = [];
 	found.push( evaluateMainRed( { repo, headSha: head.sha, runs: headRuns }, now, rules.mainRed ) );
 
-	if ( repo === rules.developer.repo ) {
+	const watched = rules.developer.repos ?? [ rules.developer.repo ];
+	if ( watched.includes( repo ) ) {
 		const wf = await api( `${ r }/actions/workflows/${ rules.developer.workflow }`, { allow404: true } );
 		if ( wf ) {
 			const runs = ( await api( `${ r }/actions/workflows/${ rules.developer.workflow }/runs?per_page=30` ) ).workflow_runs;
