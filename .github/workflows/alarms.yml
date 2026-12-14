@@ -106,3 +106,40 @@ jobs:
           ORG: ${{ github.repository_owner }}
           HOME: ${{ github.repository_owner }}/factory
         run: node ops/alarms.mjs
+
+  # Heal (ops/heal.mjs; factory#402 round 5): the stuck states that are
+  # mechanical to fix are fixed, not alarmed: a stale `agent-working` claim is
+  # freed, a Dependabot PR gets auto-merge, an issue the agent filed with no
+  # state label gets `agent-filed`. One comment each; the rest is left to the
+  # rule that owns it. Its summary is what the digest reads.
+  heal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: ops
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      # Issues and PRs on the plugin repos: the list matches ops/heal.rules.json (heal.test.mjs checks).
+      - id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.AGENT_APP_ID }}
+          private-key: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: performant-cron-manager,performant-3d-viewer,performant-pdf-invoices,performant-activity-log
+          permission-issues: write
+          permission-pull-requests: write
+          permission-actions: read
+
+      - name: Heal
+        env:
+          TOKEN: ${{ steps.app.outputs.token }}
+        run: node ops/heal.mjs
