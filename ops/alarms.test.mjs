@@ -53,12 +53,12 @@ test( 'rule 2: three failures in a row, or idle 24 h with ready work; a disabled
 } );
 
 test( 'keep-list paths: prefixes, root files and manifests anywhere', () => {
-	for ( const f of [ '.github/workflows/ci.yml', '.github/labeler.yml', 'src/Pro/Licence.php', 'AGENTS.md', 'uninstall.php', 'readme.txt', 'package.json', 'tools/x/composer.lock', '.distignore' ] ) {
+	for ( const f of [ '.github/workflows/ci.yml', '.github/labeler.yml', 'src/Pro/Licence.php', 'AGENTS.md', 'uninstall.php', 'package.json', 'tools/x/composer.lock', '.distignore' ] ) {
 		assert.equal( onKeepList( f ), true, f );
 	}
 	// SPEC.md and ROADMAP.md are medium in the plugin repos' labelers (cm#145),
 	// and the gate wins: they are not on the alarm's list either (factory#384).
-	for ( const f of [ 'src/Plugin.php', 'docs/AGENTS.md', 'tests/x.test.mjs', 'README.md', 'assets/readme.txt.bak', 'SPEC.md', 'ROADMAP.md' ] ) {
+	for ( const f of [ 'src/Plugin.php', 'docs/AGENTS.md', 'tests/x.test.mjs', 'README.md', 'assets/readme.txt.bak', 'readme.txt', 'SPEC.md', 'ROADMAP.md' ] ) {
 		assert.equal( onKeepList( f ), false, f );
 	}
 } );
@@ -75,9 +75,9 @@ test( 'rule 3: a keep-list merge without Mike fires; his label, a revert, Depend
 	assert.match( byBot.body, /mike-approved was added by 'performant-agent\[bot\]'/ );
 	assert.equal( evaluateGuardrail( { repo: REPO, prs: [ pr( { files: [ 'uninstall.php' ], events: [ labeled( 'mike-approved', 'Mike-pw' ) ] } ) ] }, NOW ), null, 'Mike approved, before or after the merge' );
 	assert.equal( evaluateGuardrail( { repo: REPO, prs: [ pr( { files: [ 'uninstall.php' ], events: [ labeled( 'mike-approved', 'Mike-pw' ), labeled( 'mike-approved', 'performant-agent[bot]', h( 1 ) ) ] } ) ] }, NOW )?.rule, 'guardrail', 'the last add decides' );
-	assert.equal( evaluateGuardrail( { repo: REPO, prs: [ pr( { files: [ 'readme.txt' ] } ) ], reverts: [ 'Revert "F7 readme" (#10)' ] }, NOW ), null, 'reverted' );
+	assert.equal( evaluateGuardrail( { repo: REPO, prs: [ pr( { files: [ 'uninstall.php' ] } ) ], reverts: [ 'Revert "F7 uninstall" (#10)' ] }, NOW ), null, 'reverted' );
 	assert.equal( evaluateGuardrail( { repo: REPO, prs: [ pr( { files: [ 'SPEC.md', 'ROADMAP.md', 'src/a.php' ] } ) ] }, NOW ), null, 'the spec and the roadmap are medium: the lead approves them' );
-	assert.match( evaluateGuardrail( { repo: REPO, prs: [ pr( { files: [ 'SPEC.md', 'readme.txt' ] } ) ] }, NOW ).body, /pull\/10 by performant-agent\[bot\]: readme\.txt$/m, 'readme.txt still counts, and only it is named' );
+	assert.equal( evaluateGuardrail( { repo: REPO, prs: [ pr( { files: [ 'SPEC.md', 'readme.txt' ] } ) ] }, NOW ), null, 'readme.txt is medium in the plugin repos (cm#145): no alarm' );
 	assert.equal( evaluateGuardrail( { repo: REPO, prs: [ pr( { author: 'dependabot[bot]', files: [ 'package.json', 'package-lock.json' ] } ) ] }, NOW ), null, 'Dependabot, manifests only (rows 65, 85)' );
 	assert.ok( evaluateGuardrail( { repo: REPO, prs: [ pr( { author: 'dependabot[bot]', files: [ 'package.json', '.github/workflows/ci.yml' ] } ) ] }, NOW ), 'Dependabot touching a workflow is not exempt' );
 	assert.equal( evaluateGuardrail( { repo: REPO, prs: [ pr() ] }, NOW ), null, 'plain code' );
