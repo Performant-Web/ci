@@ -64,7 +64,7 @@ test( 'unreviewed: pending "Waiting for the lead", every check green, no reviewe
 test( 'healRepo does the four things with one write each, and a dry run writes nothing', async () => {
 	const issues = [ claimed( 1, 4 ), issue( 10, [] ) ];
 	const pulls = [
-		{ number: 7, state: 'open', draft: false, user: { login: 'dependabot[bot]' }, auto_merge: null, head: { ref: 'dependabot/x', sha: 'd1' }, labels: [] },
+		{ number: 7, node_id: 'PR_7', state: 'open', draft: false, user: { login: 'dependabot[bot]' }, auto_merge: null, head: { ref: 'dependabot/x', sha: 'd1' }, labels: [] },
 		{ number: 8, state: 'open', draft: false, user: { login: 'performant-agent[bot]' }, auto_merge: {}, head: { ref: 'agent/5-x', sha: 'a8' }, labels: [] },
 	];
 	const writes = [];
@@ -105,8 +105,10 @@ test( 'healRepo does the four things with one write each, and a dry run writes n
 	const did = await healRepo( { api, repo: 'Performant-Web/x', bot: 'performant-agent[bot]', now: NOW } );
 	assert.equal( did.length, 4, did.join( '; ' ) );
 	assert.deepEqual( writes.map( ( w ) => `${ w.method } ${ w.path.replace( 'repos/Performant-Web/x/', '' ) }` ), [
-		'DELETE issues/1/labels/agent-working', 'POST issues/1/comments', 'PUT pulls/7/ccr/auto_merge', 'POST actions/workflows/review.yml/dispatches', 'POST issues/10/labels',
+		'DELETE issues/1/labels/agent-working', 'POST issues/1/comments', 'POST https://api.github.com/graphql', 'POST actions/workflows/review.yml/dispatches', 'POST issues/10/labels',
 	] );
+	assert.match( writes[ 2 ].body.query, /enablePullRequestAutoMerge/ );
+	assert.deepEqual( writes[ 2 ].body.variables, { id: 'PR_7' } );
 	assert.deepEqual( writes[ 3 ].body, { ref: 'main', inputs: { pr: '7' } } );
 	writes.length = 0;
 	const dry = await healRepo( { api, repo: 'Performant-Web/x', bot: 'performant-agent[bot]', now: NOW, dry: true } );
@@ -117,6 +119,31 @@ test( 'healRepo does the four things with one write each, and a dry run writes n
 } );
 
 // alarms.yml's heal job: the token's repos equal the rules' repos; write only on issues and PRs; reads actions.
+test( 'one failing rule is one line; the other rules still run', async () => {
+	const issues = [ claimed( 1, 4 ), issue( 10, [] ) ];
+	const writes = [];
+	const api = async ( path, { method = 'GET', body } = {} ) => {
+		if ( /graphql/.test( path ) ) throw new Error( 'POST graphql: 404 not found' );
+		if ( method !== 'GET' ) { writes.push( path ); return {}; }
+		if ( /issues\?state=open/.test( path ) ) return issues;
+		if ( /pulls\?state=open/.test( path ) ) return [ { number: 7, node_id: 'PR_7', state: 'open', draft: false, user: { login: 'dependabot[bot]' }, auto_merge: null, head: { ref: 'dependabot/x', sha: 'd1' }, labels: [] } ];
+		if ( /runs\?per_page/.test( path ) ) return { workflow_runs: [] };
+		if ( /issues\/1\/events/.test( path ) ) return issues[ 0 ].events;
+		if ( /commits\/d1\/status/.test( path ) ) return { statuses: [] };
+		if ( /check-runs/.test( path ) ) return { check_runs: [] };
+		if ( /reviews/.test( path ) ) return [];
+		throw new Error( `no fixture for ${ path }` );
+	};
+	const did = await healRepo( { api, repo: 'Performant-Web/x', bot: 'performant-agent[bot]', now: NOW } );
+	assert.ok( did.some( ( d ) => /^dependabot: error: POST graphql: 404/.test( d ) ), did.join( '; ' ) );
+	assert.ok( writes.some( ( w ) => /issues\/10\/labels/.test( w ) ), 'agent-filed still ran after the failure' );
+} );
+
+test( 'unreviewed: a check run with a conclusion counts as finished even if its status is in_progress', () => {
+	const w = waiting( 9, { checks: [ { name: 'agent-files', status: 'in_progress', conclusion: 'success' } ] } );
+	assert.deepEqual( unreviewed( [ w ] ).map( ( p ) => p.number ), [ 9 ] );
+} );
+
 test( 'alarms.yml heal job: token repos match the rules, writes issues and pull-requests only', () => {
 	const yml = readFileSync( new URL( '../.github/workflows/alarms.yml', import.meta.url ), 'utf8' );
 	const at = yml.indexOf( '\n  heal:\n' );

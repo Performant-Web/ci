@@ -72,6 +72,7 @@ test( 'CI must be finished and green on the very head CI ran on; the gate and th
 	assert.match( running.reason, /CI still running: security/ );
 	assert.match( running.reason, RETRY, 'the guard waits for this one' );
 	assert.match( check( {}, [] ).reason, RETRY, 'and for CI that has not started' );
+	assert.equal( check( {}, [ ...CHECKS117, { name: 'agent-files', status: 'in_progress', conclusion: 'success' } ] ).ok, true, 'a conclusion means finished, whatever the status (activity-log#78)' );
 	for ( const c of [ 'failure', 'cancelled', 'timed_out', 'action_required', 'startup_failure' ] ) {
 		assert.match( check( {}, [ ...CHECKS117, { name: 'stack / tests (newest)', status: 'completed', conclusion: c } ] ).reason, /CI failed: stack \/ tests \(newest\)/, c );
 	}
