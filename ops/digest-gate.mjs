@@ -22,6 +22,7 @@ import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path';
 
 import { makeApi } from './alarms.mjs';
+import { collectStages, numbers, numbersMarkdown } from './numbers.mjs';
 
 export const RULES = JSON.parse( readFileSync( new URL( './digest.rules.json', import.meta.url ), 'utf8' ) );
 
@@ -64,7 +65,7 @@ export function waiting( pulls ) {
 	let lead = 0;
 	for ( const p of open ) {
 		const r = risk( p );
-		const item = { number: p.number, title: p.title, url: p.html_url, author: p.user?.login, labels: ( p.labels || [] ).map( ( l ) => l.name ) };
+		const item = { number: p.number, title: p.title, url: p.html_url, author: p.user?.login, created_at: p.created_at, labels: ( p.labels || [] ).map( ( l ) => l.name ) };
 		if ( label( p, 'needs-human' ) ) {
 			mike.push( { ...item, why: 'needs-human' } );
 		} else if ( r === 'risk:high' && ! label( p, 'mike-approved' ) ) {
@@ -101,7 +102,7 @@ export function agentRuns( comments, since ) {
 		} catch {
 			data = {};
 		}
-		runs.push( { url: c.html_url, cost: Number( data.cost_usd ?? data.cost ?? 0 ) || 0, repo: data.repo || null, issue: data.issue || null, outcome: data.subtype || data.outcome || null } );
+		runs.push( { url: c.html_url, cost: Number( data.cost_usd ?? data.cost ?? 0 ) || 0, repo: data.repo || null, issue: data.issue || null, outcome: data.subtype || data.outcome || null, mode: data.mode || null, turns: typeof data.turns === 'number' ? data.turns : null } );
 	}
 	const blocked = comments.filter( ( c ) => Date.parse( c.created_at ) >= since && /^Agent run did not finish|^Cloud agent:.*\b(blocked|can'?t finish|stopp)/im.test( c.body || '' ) ).map( ( c ) => c.html_url );
 	return { count: runs.length, costUsd: Math.round( runs.reduce( ( n, r ) => n + r.cost, 0 ) * 100 ) / 100, runs, blocked };
@@ -442,6 +443,10 @@ export function digestMarkdown( f, model = null ) {
 		needs.push( `- p0 ${ link( p ) } ${ p.title }, open ${ p.ageH } h` );
 	}
 	L.push( '## Needs you', ...none( needs ), '' );
+	// The six numbers, daily (row 104; Mike, 12-14): the block after what needs him.
+	if ( f.numbers ) {
+		L.push( ...numbersMarkdown( f.numbers, f.windowHours ) );
+	}
 	// Never omitted (Mike, 12-12): "none new" says the feeds were read.
 	const forum = [];
 	for ( const t of f.forum ) {
@@ -555,7 +560,7 @@ export async function collect( { api, fetchText, rum = null, now = Date.now(), r
 		f.waitingLead += w.lead;
 		const nh = await tryIt( `${ repo } needs-human`, () => api( `repos/${ repo }/issues?state=open&labels=needs-human&per_page=100`, { paginate: true } ) );
 		for ( const i of ( nh || [] ).filter( ( x ) => ! x.pull_request ) ) {
-			f.needsHuman.push( { repo, number: i.number, title: i.title, url: i.html_url } );
+			f.needsHuman.push( { repo, number: i.number, title: i.title, url: i.html_url, created_at: i.created_at } );
 		}
 		const runs = await tryIt( `${ repo } runs`, () => api( `repos/${ repo }/actions/runs?branch=${ encodeURIComponent( r.default_branch || 'main' ) }&status=failure&created=%3E%3D${ sinceIso.slice( 0, 10 ) }&per_page=50` ) );
 		for ( const x of failedRuns( runs?.workflow_runs || runs || [], { since, skip: rules.skipWorkflows } ) ) {
@@ -578,6 +583,10 @@ export async function collect( { api, fetchText, rum = null, now = Date.now(), r
 		f.repos.push( short( repo ) );
 	}
 	f.agentRuns = agentRuns( allComments, since );
+	// The six numbers and the stage times (numbers.mjs), over the plugin repos.
+	const plugins = repos.map( ( r ) => r.full_name ).filter( ( n ) => rules.plugins.includes( n ) );
+	const extras = await tryIt( 'numbers', () => collectStages( { api, f, plugins } ) );
+	f.numbers = numbers( f, { ...( extras || {} ), plugins } );
 	f.trialApprovals = trialApprovals( allComments, { since, until: rules.trialUntil, now } );
 
 	const home = rules.home;

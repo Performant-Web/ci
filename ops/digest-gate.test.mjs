@@ -204,7 +204,7 @@ test( 'collect over the recording: the facts Mike would have read on the morning
 	assert.match( md, /\*\*Alarms:\*\*\n- \[factory#333\]/, 'alarms come first' );
 	assert.match( md, /## Needs you\n- \[factory#3(24|35)\]/ );
 	// The layout of the pinned issue (factory#358), every section present.
-	const order = [ '# Today', '**Alarms:**', '## Needs you', '**Forum:**', '## Content to preview', '**Request indexing**', '## Shipped (last 24 h)', '**Removed URLs:**', '## In flight', '## Working / not', '**Going well:**', '**Not so well:**', '## Traffic', '## Spend and minutes', 'Scorecard:' ].map( ( s ) => md.indexOf( s ) );
+	const order = [ '# Today', '**Alarms:**', '## Needs you', '## Numbers', '**Forum:**', '## Content to preview', '**Request indexing**', '## Shipped (last 24 h)', '**Removed URLs:**', '## In flight', '## Working / not', '**Going well:**', '**Not so well:**', '## Traffic', '## Spend and minutes', 'Scorecard:' ].map( ( s ) => md.indexOf( s ) );
 	assert.ok( order.every( ( at, i ) => at >= 0 && ( i === 0 || at > order[ i - 1 ] ) ), `the issue's order, every section present: ${ order }` );
 	assert.doesNotMatch( md, /\*\*Broken:\*\*|\*\*Scorecard:\*\*/, 'the old section names are gone' );
 	assert.match( md, /\*\*Request indexing\*\* \(paste into Search Console → URL inspection\):\n- https:\/\/performantweb\.com\// );
@@ -233,7 +233,7 @@ test( 'collect: a quiet morning posts itself; a feed failure is reported, not fa
 	} );
 	const quiet = await collect( { api: quietApi, fetchText: fakeFetch( { ...FEEDS, [ RULES.contact ]: JSON.stringify( fx( 'contact' ) ) } ), now: NOW } );
 	assert.deepEqual( decide( quiet ), { work: false, reasons: [] } );
-	assert.match( digestMarkdown( quiet ), /\*\*Alarms:\*\* none open\.\n\n## Needs you\n- none\n\n\*\*Forum:\*\* none new\.\n/ );
+	assert.match( digestMarkdown( quiet ), /\*\*Alarms:\*\* none open\.\n\n## Needs you\n- none\n\n## Numbers \(last 24 h\)\n(- [^\n]+\n){7}\n\*\*Forum:\*\* none new\.\n/ );
 
 	// A thread in the window (the clock moved to 12-10), a broken feed, a topic page.
 	const topicDir = new URL( './fixtures/', import.meta.url ).pathname + '../../' + 'node_modules/.tmp-digest-topics';
