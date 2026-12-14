@@ -50,11 +50,28 @@ export function plan( { tier, verdict, body, sha } ) {
 		label = 'needs-human';
 	} else if ( verdict === 'good' && tier === 'medium' ) {
 		label = 'lead-approved';
+	} else if ( verdict === 'not-good' ) {
+		// factory#412: the picker resumes a PR with this label before any new issue
+		// and removes it as it does; nothing else brings a "changes" verdict back.
+		label = CHANGES;
 	}
 	return {
 		body: `**${ title }** at ${ sha.slice( 0, 7 ) }. ${ outcome }\n\n${ body }\n\n<sub>Per-PR review by the performant-reviewer app (factory#305). It reads the diff; it doesn't run the code.</sub>`,
 		label,
 	};
+}
+
+export const CHANGES = 'changes-requested';
+
+/** Create a repo label if it is missing (422 = exists). */
+async function ensureLabel( name, color, description ) {
+	try {
+		await gh( 'POST', 'labels', { name, color, description } );
+	} catch ( e ) {
+		if ( ! /422/.test( String( e.message ) ) ) {
+			throw e;
+		}
+	}
 }
 
 async function gh( method, path, body ) {
@@ -82,6 +99,9 @@ async function main() {
 	const p = plan( { tier: TIER, verdict: v.verdict, body: v.body, sha: SHA } );
 	await gh( 'POST', `pulls/${ PR }/reviews`, { commit_id: SHA, event: 'COMMENT', body: p.body } );
 	if ( p.label ) {
+		if ( p.label === CHANGES ) {
+			await ensureLabel( CHANGES, 'e11d21', 'The reviewer asked for changes; the next developer run on this repo resumes it (factory#412)' );
+		}
 		await gh( 'POST', `issues/${ PR }/labels`, { labels: [ p.label ] } );
 	}
 	console.log( `PR #${ PR }: ${ TIER } tier, ${ v.verdict }${ p.label ? `, added ${ p.label }` : '' }.` );
