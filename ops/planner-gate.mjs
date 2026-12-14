@@ -82,6 +82,8 @@ export function queueState( { repo, depth, issues, answers, scope = null, exhaus
 	// Parked: proposed without needs-human and no answer yet. Since factory row 92
 	// the planner decides these itself (spec gaps), so they are work for the model.
 	const parked = proposed.filter( ( i ) => ! has( i, 'needs-human' ) && ! answers[ i.number ] ).map( ( i ) => i.number );
+	// Defects the developer filed (ci heal labels them agent-filed): the planner reads them (prompts/planner.md 1a).
+	const filed = open.filter( ( i ) => has( i, 'agent-filed' ) ).map( ( i ) => i.number );
 	const readyAfter = ready.length + flips.length;
 	// The planner said this repo's SPEC and ROADMAP hold nothing more, and neither has changed since.
 	const short = repo.split( '/' )[ 1 ];
@@ -98,6 +100,7 @@ export function queueState( { repo, depth, issues, answers, scope = null, exhaus
 		flips,
 		fold,
 		parked,
+		filed,
 		need: done ? 0 : Math.max( 0, depth - readyAfter ),
 	};
 }
@@ -115,6 +118,9 @@ export function decide( states ) {
 		if ( s.parked?.length ) {
 			reasons.push( `${ s.repo }: ${ s.parked.length } parked issue(s) to decide` );
 		}
+		if ( s.filed?.length ) {
+			reasons.push( `${ s.repo }: ${ s.filed.length } agent-filed issue(s) to read` );
+		}
 	}
 	return { work: reasons.length > 0, reasons };
 }
@@ -126,6 +132,9 @@ export function factsMarkdown( states, now = new Date() ) {
 		const url = `https://github.com/${ s.repo }`;
 		lines.push( `### ${ s.repo }`, '' );
 		lines.push( `- Queue: ${ s.ready } unclaimed \`ready\` (${ s.claimed } claimed), ${ s.proposed } \`proposed\` (${ s.waiting } waiting for Mike). Depth ${ s.depth }.` );
+		if ( s.filed?.length ) {
+			lines.push( `- **Read what the agent filed** (defects found while working; give each a Decisions block and \`ready\` with a priority, close it as a duplicate, or \`needs-human\` if keep-list): ${ s.filed.map( ( n ) => `${ url }/issues/${ n }` ).join( ', ' ) }` );
+		}
 		if ( s.parked?.length ) {
 			lines.push( `- **Decide the parked ones** (spec gaps you parked as \`proposed\`; decide each from SPEC and label \`ready\`, or \`needs-human\` if it is keep-list): ${ s.parked.map( ( n ) => `${ url }/issues/${ n }` ).join( ', ' ) }` );
 		}
@@ -200,7 +209,7 @@ export async function run( { api, rules = RULES, now = new Date(), runUrl = '', 
 		writeFileSync( `${ out.facts }.md`, md );
 	}
 	if ( out.githubOutput ) {
-		const repos = states.filter( ( s ) => s.need > 0 || s.fold.length || s.parked?.length ).map( ( s ) => s.repo.split( '/' )[ 1 ] ).join( ',' );
+		const repos = states.filter( ( s ) => s.need > 0 || s.fold.length || s.parked?.length || s.filed?.length ).map( ( s ) => s.repo.split( '/' )[ 1 ] ).join( ',' );
 		appendFileSync( out.githubOutput, `work=${ d.work }\nrepos=${ repos }\ncount=${ states.reduce( ( n, s ) => n + s.need, 0 ) }\n` );
 	}
 	if ( out.summary ) {

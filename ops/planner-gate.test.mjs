@@ -273,3 +273,12 @@ test( 'ready excludes needs-human; an EXHAUSTED line for the current scope sha s
 	assert.equal( changed.need, 7 );
 	assert.match( factsMarkdown( [ changed ] ), /EXHAUSTED: performant-cron-manager@aaaaaaa\+bbbbbbb/ );
 } );
+
+// Round 7 of factory#402: ten agent-filed defects sat unread through six planner runs.
+test( 'an agent-filed issue is work for the model and is listed for it', () => {
+	const withFiled = [ ...ISSUES, { number: 99, state: 'open', labels: label( 'agent-filed' ), created_at: '2026-12-13T16:01:00Z', user: { login: 'performant-agent[bot]' } } ];
+	const s = queueState( { repo: CM, depth: 3, issues: withFiled, answers: {} } );
+	assert.deepEqual( s.filed, [ 99 ] );
+	assert.equal( decide( [ { ...s, need: 0, fold: [], parked: [] } ] ).work, true );
+	assert.match( factsMarkdown( [ s ] ), /\*\*Read what the agent filed\*\*.*issues\/99/ );
+} );
