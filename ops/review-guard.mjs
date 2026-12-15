@@ -30,9 +30,10 @@ const BAD = [ 'failure', 'cancelled', 'timed_out', 'action_required', 'startup_f
  * @param {object[]} a.checks    Check runs on the PR's head.
  * @param {object[]} a.reviews   The PR's reviews.
  * @param {string}   a.reviewer  The reviewer app's bot login.
+ * @param {string}   [a.sameDiffAs] An earlier head the reviewer reviewed whose diff is this head's (main finds it with diffKey).
  * @return {{ok: boolean, reason: string, tier?: string}}
  */
-export function eligible( { pr, repo, headSha, checks, reviews = [], reviewer } ) {
+export function eligible( { pr, repo, headSha, checks, reviews = [], reviewer, sameDiffAs = '' } ) {
 	if ( ! pr || pr.state !== 'open' ) {
 		return { ok: false, reason: 'not an open PR' };
 	}
@@ -53,6 +54,10 @@ export function eligible( { pr, repo, headSha, checks, reviews = [], reviewer } 
 	const labels = ( pr.labels ?? [] ).map( ( l ) => l.name );
 	if ( labels.includes( 'needs-human' ) ) {
 		return { ok: false, reason: 'needs-human: Mike decides' };
+	}
+	// Mike's label settles the PR; a review would change nothing (lead 12-15).
+	if ( labels.includes( 'mike-approved' ) ) {
+		return { ok: false, reason: 'mike-approved: Mike has already approved it' };
 	}
 	if ( labels.includes( 'risk:low' ) && ! labels.includes( 'risk:medium' ) && ! labels.includes( 'risk:high' ) ) {
 		return { ok: false, reason: 'low risk: no review needed' };
@@ -75,7 +80,30 @@ export function eligible( { pr, repo, headSha, checks, reviews = [], reviewer } 
 	if ( reviews.some( ( r ) => r.user?.login === reviewer && r.commit_id === pr.head.sha ) ) {
 		return { ok: false, reason: 'already reviewed at this head' };
 	}
+	if ( sameDiffAs ) {
+		return { ok: false, reason: `already reviewed this diff at ${ sameDiffAs.slice( 0, 7 ) } (the head moved by a rebase or a merge from main)` };
+	}
 	return { ok: true, reason: 'ok', tier: labels.includes( 'risk:high' ) ? 'high' : 'medium' };
+}
+
+/**
+ * A key for what a PR changes, so a head that only moved (a rebase, a merge
+ * from main) is known to carry the diff already reviewed: each file's name,
+ * status and changed lines, hunk positions left out, in file order. Null when
+ * a file has no patch (binary, or too large for the API), so such a diff is
+ * always reviewed.
+ *
+ * @param {object[]} files The `files` of a compare or of pulls/N/files.
+ * @return {string|null}
+ */
+export function diffKey( files ) {
+	if ( ! files?.length || files.some( ( f ) => typeof f.patch !== 'string' ) ) {
+		return null;
+	}
+	return files
+		.map( ( f ) => `${ f.status } ${ f.filename }\n${ f.patch.split( '\n' ).filter( ( l ) => ! l.startsWith( '@@' ) ).join( '\n' ) }` )
+		.sort()
+		.join( '\n\0\n' );
 }
 
 async function get( path ) {
@@ -88,12 +116,35 @@ async function get( path ) {
 	return res.json();
 }
 
+// The newest earlier head the reviewer reviewed, when its diff against main is
+// this head's; '' otherwise. Two compare calls, made only for a PR about to be
+// reviewed that the reviewer has seen before. A failed call means review.
+async function reviewedSameDiff( pr, reviews, reviewer ) {
+	const last = reviews.filter( ( r ) => r.user?.login === reviewer && r.commit_id && r.commit_id !== pr.head.sha ).at( -1 );
+	if ( ! last ) {
+		return '';
+	}
+	try {
+		const base = encodeURIComponent( pr.base.ref );
+		const [ before, now ] = await Promise.all( [
+			get( `compare/${ base }...${ last.commit_id }` ),
+			get( `compare/${ base }...${ pr.head.sha }` ),
+		] );
+		const key = diffKey( now.files );
+		return key !== null && key === diffKey( before.files ) ? last.commit_id : '';
+	} catch ( e ) {
+		console.log( `Could not compare with ${ last.commit_id.slice( 0, 7 ) } (${ e.message }): reviewing.` );
+		return '';
+	}
+}
+
 async function main() {
 	const { REPO, PR, HEAD_SHA = '', GITHUB_OUTPUT, REVIEWER = 'performant-reviewer[bot]' } = process.env;
 	const { appendFileSync } = await import( 'node:fs' );
 	const out = ( k, v ) => GITHUB_OUTPUT && appendFileSync( GITHUB_OUTPUT, `${ k }=${ String( v ).replace( /[\r\n]+/g, ' ' ) }\n` );
 	let r = { ok: false, reason: 'no PR number given' };
 	let pr = null;
+	let input = null;
 	if ( /^\d+$/.test( PR ?? '' ) ) {
 		// Other workflows (dev-check, security, checks) may still be running
 		// when ci.yml asks for the review: wait for the head to settle.
@@ -104,13 +155,17 @@ async function main() {
 				get( `commits/${ pr.head.sha }/check-runs?per_page=100` ),
 				get( `pulls/${ PR }/reviews?per_page=100` ),
 			] );
-			r = eligible( { pr, repo: REPO, headSha: HEAD_SHA, checks, reviews, reviewer: REVIEWER } );
+			input = { pr, repo: REPO, headSha: HEAD_SHA, checks, reviews, reviewer: REVIEWER };
+			r = eligible( input );
 			if ( ! RETRY.test( r.reason ) || Date.now() > deadline ) {
 				break;
 			}
 			console.log( `${ r.reason }; waiting.` );
 			await new Promise( ( done ) => setTimeout( done, 30000 ) );
 		}
+	}
+	if ( r.ok ) {
+		r = eligible( { ...input, sameDiffAs: await reviewedSameDiff( pr, input.reviews, REVIEWER ) } );
 	}
 	console.log( `PR ${ PR || '(none)' }: ${ r.ok ? `review, ${ r.tier } tier` : `skip, ${ r.reason }` }` );
 	out( 'ok', r.ok );
