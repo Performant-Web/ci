@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
-import { AGENT_BOT, eligible, RETRY, TEAM, TEAM_LOGINS } from './review-guard.mjs';
+import { AGENT_BOT, diffKey, eligible, RETRY, TEAM, TEAM_LOGINS } from './review-guard.mjs';
 import { parseVerdict, plan, VERDICTS } from './review-post.mjs';
 
 const REPO = 'Performant-Web/performant-cron-manager';
@@ -115,4 +115,35 @@ test( 'plan: lead-approved only for a good medium; high is for Mike; needs-human
 			assert.notEqual( plan( { tier: t, verdict: v, body: 'x', sha: SHA } ).label, 'mike-approved', `${ t } ${ v }` );
 		}
 	}
+} );
+
+// Lead 12-15 (factory#328): no review that can't change anything. Mike's label
+// already settles a high PR, and a rebase or a merge from main gives a new
+// head with the same diff, which the reviewer has already read.
+test( 'a PR Mike has approved is not reviewed again', () => {
+	const r = check( { labels: [ ...PR117.labels, { name: 'mike-approved' } ] } );
+	assert.equal( r.ok, false );
+	assert.match( r.reason, /mike-approved/ );
+} );
+
+test( 'a new head with the diff already reviewed is skipped', () => {
+	const r = eligible( { pr: PR117, repo: REPO, headSha: SHA, checks: CHECKS117, reviews: [], reviewer: REVIEWER, sameDiffAs: 'c'.repeat( 40 ) } );
+	assert.deepEqual( r, { ok: false, reason: 'already reviewed this diff at ccccccc (the head moved by a rebase or a merge from main)' } );
+	assert.equal( eligible( { pr: PR117, repo: REPO, headSha: SHA, checks: CHECKS117, reviews: [], reviewer: REVIEWER, sameDiffAs: '' } ).ok, true );
+} );
+
+test( 'diffKey: the same changes give the same key, whatever the hunk positions or file order', () => {
+	const a = [
+		{ filename: 'src/A.php', status: 'modified', patch: '@@ -10,3 +10,4 @@ class A\n context\n+added\n-removed' },
+		{ filename: 'src/B.php', status: 'added', patch: '@@ -0,0 +1,2 @@\n+one\n+two' },
+	];
+	const moved = [
+		{ filename: 'src/B.php', status: 'added', patch: '@@ -0,0 +1,2 @@\n+one\n+two' },
+		{ filename: 'src/A.php', status: 'modified', patch: '@@ -40,3 +40,4 @@ class A\n context\n+added\n-removed' },
+	];
+	assert.equal( diffKey( a ), diffKey( moved ) );
+	assert.notEqual( diffKey( a ), diffKey( [ a[ 0 ] ] ), 'a file fewer' );
+	assert.notEqual( diffKey( a ), diffKey( [ { ...a[ 0 ], patch: a[ 0 ].patch.replace( '+added', '+changed' ) }, a[ 1 ] ] ), 'a line changed' );
+	assert.equal( diffKey( [ { filename: 'img.png', status: 'modified' } ] ), null, 'no patch (binary or too large): never the same' );
+	assert.equal( diffKey( [] ), null, 'an empty diff is never the same' );
 } );
