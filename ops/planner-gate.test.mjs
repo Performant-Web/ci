@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { answerOf, collectRepo, decide, factsMarkdown, proposedAt, queueState, RULES, run, exhaustedFrom } from './planner-gate.mjs';
+import { answerOf, collectRepo, decide, factsMarkdown, proposedAt, queueState, RULES, run, exhaustedFrom, exhaustedTimes, stillExhausted } from './planner-gate.mjs';
 
 const fixture = ( name ) => JSON.parse( readFileSync( new URL( `./fixtures/${ name }.json`, import.meta.url ), 'utf8' ) );
 const CM = 'Performant-Web/performant-cron-manager';
@@ -292,4 +292,30 @@ test( 'agent-filed issues start the model as a batch: enough of them, or one tha
 	assert.equal( decide( s( 3, '2026-12-16T11:00:00Z' ), { now, batch } ).work, true );
 	assert.equal( decide( s( 1, '2026-12-16T05:00:00Z' ), { now, batch } ).work, true );
 	assert.equal( decide( s( 0, null ), { now, batch } ).work, false );
+} );
+
+// 12-16 (factory#328): the planner ran every two hours overnight with nothing to draft.
+test( 'an agent-filed issue that is already labelled is not waiting for the planner', () => {
+	const filed = ( number, ...names ) => ( { number, state: 'open', created_at: '2026-12-15T00:00:00Z', labels: [ 'agent-filed', ...names ].map( ( name ) => ( { name } ) ) } );
+	const issues = [ filed( 1 ), filed( 2, 'ready' ), filed( 3, 'hardening' ), filed( 4, 'owner-does' ), filed( 5, 'triage' ), filed( 6, 'ready', 'agent-working' ), filed( 7, 'needs-human' ), filed( 8, 'review-finding' ) ];
+	const s = queueState( { repo: 'Performant-Web/x', depth: 0, issues, answers: {} } );
+	assert.deepEqual( s.filed, [ 1, 8 ] );
+	const none = queueState( { repo: 'Performant-Web/x', depth: 0, issues: issues.filter( ( i ) => ! [ 1, 8 ].includes( i.number ) ), answers: {} } );
+	assert.deepEqual( none.filed, [] );
+	assert.equal( none.filedOldest, null );
+	assert.equal( decide( [ none ] ).work, false );
+} );
+
+test( 'exhausted holds through SPEC edits for a day, and ends when ROADMAP changes', () => {
+	const at = '2026-12-16T02:57:00Z';
+	const now = new Date( '2026-12-16T10:53:00Z' );
+	assert.equal( stillExhausted( { scope: 'aaa+rrr', was: 'aaa+rrr', at, now, hours: 24 } ), true, 'same files' );
+	assert.equal( stillExhausted( { scope: 'bbb+rrr', was: 'aaa+rrr', at, now, hours: 24 } ), true, 'SPEC edited by a feature PR' );
+	assert.equal( stillExhausted( { scope: 'bbb+sss', was: 'aaa+rrr', at, now, hours: 24 } ), false, 'ROADMAP changed' );
+	assert.equal( stillExhausted( { scope: 'bbb+rrr', was: 'aaa+rrr', at, now: new Date( '2026-12-17T03:00:00Z' ), hours: 24 } ), false, 'a day later: look again' );
+	assert.equal( stillExhausted( { scope: 'bbb+rrr', was: undefined, at, now, hours: 24 } ), false );
+	assert.deepEqual( exhaustedTimes( [ { created_at: '2026-12-16T02:57:00Z', body: 'x\nEXHAUSTED: a@1+2, b@3+4' }, { created_at: '2026-12-16T04:57:00Z', body: 'EXHAUSTED: b@5+4' } ] ), { a: '2026-12-16T02:57:00Z', b: '2026-12-16T04:57:00Z' } );
+	const s = queueState( { repo: 'Performant-Web/a', depth: 10, issues: [], answers: {}, scope: '9+2', exhausted: { a: '1+2' }, exhaustedAt: { a: at }, now } );
+	assert.equal( s.need, 0 );
+	assert.equal( decide( [ s ] ).work, false );
 } );

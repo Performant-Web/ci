@@ -55,12 +55,12 @@ test( 'rule 2: three failures in a row, or idle 24 h with ready work; a disabled
 } );
 
 test( 'keep-list paths: prefixes, root files and manifests anywhere', () => {
-	for ( const f of [ '.github/workflows/ci.yml', '.github/labeler.yml', 'src/Pro/Licence.php', 'AGENTS.md', 'uninstall.php', 'package.json', 'tools/x/composer.lock', '.distignore' ] ) {
+	for ( const f of [ '.github/workflows/ci.yml', '.github/labeler.yml', 'src/Pro/Licence.php', 'AGENTS.md', 'uninstall.php', 'package.json', 'tools/x/composer.lock' ] ) {
 		assert.equal( onKeepList( f ), true, f );
 	}
 	// SPEC.md and ROADMAP.md are medium in the plugin repos' labelers (cm#145),
 	// and the gate wins: they are not on the alarm's list either (factory#384).
-	for ( const f of [ 'src/Plugin.php', 'docs/AGENTS.md', 'tests/x.test.mjs', 'README.md', 'assets/readme.txt.bak', 'readme.txt', 'SPEC.md', 'ROADMAP.md' ] ) {
+	for ( const f of [ 'src/Plugin.php', 'docs/AGENTS.md', 'tests/x.test.mjs', 'README.md', 'assets/readme.txt.bak', 'readme.txt', 'SPEC.md', 'ROADMAP.md', '.distignore' ] ) {
 		assert.equal( onKeepList( f ), false, f );
 	}
 } );
