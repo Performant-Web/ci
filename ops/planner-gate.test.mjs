@@ -17,13 +17,13 @@ const label = ( ...names ) => names.map( ( name ) => ( { name } ) );
 const comment = ( login, body, created_at = '2026-12-12T01:00:00Z' ) => ( { user: { login }, body, created_at } );
 
 test( 'rules: one queue per repo with a depth, approvers, the yes words, the log issue', () => {
-	// Every plugin repo the developer runs on, each kept at 25 ready issues
-	// (2026-12-13; lower it if usage or review becomes the bottleneck).
+	// Every plugin repo the developer runs on, each kept at 10 ready issues
+	// (2026-12-15, factory row 111; 25 before).
 	assert.deepEqual( RULES.queues, {
-		[ CM ]: { depth: 25 },
-		'Performant-Web/performant-3d-viewer': { depth: 25 },
-		'Performant-Web/performant-pdf-invoices': { depth: 25 },
-		'Performant-Web/performant-activity-log': { depth: 25 },
+		[ CM ]: { depth: 10 },
+		'Performant-Web/performant-3d-viewer': { depth: 10 },
+		'Performant-Web/performant-pdf-invoices': { depth: 10 },
+		'Performant-Web/performant-activity-log': { depth: 10 },
 	} );
 	for ( const [ repo, q ] of Object.entries( RULES.queues ) ) {
 		assert.match( repo, /^Performant-Web\/[a-z0-9-]+$/ );
@@ -281,4 +281,15 @@ test( 'an agent-filed issue is work for the model and is listed for it', () => {
 	assert.deepEqual( s.filed, [ 99 ] );
 	assert.equal( decide( [ { ...s, need: 0, fold: [], parked: [] } ] ).work, true );
 	assert.match( factsMarkdown( [ s ] ), /\*\*Read what the agent filed\*\*.*issues\/99/ );
+} );
+
+// 12-15 (factory#328): one agent-filed issue at a time started a $4.50 run.
+test( 'agent-filed issues start the model as a batch: enough of them, or one that has waited', () => {
+	const now = new Date( '2026-12-16T12:00:00Z' );
+	const s = ( n, oldest ) => [ { repo: 'o/r', need: 0, fold: [], flips: [], parked: [], filed: Array.from( { length: n }, ( _, i ) => i + 1 ), filedOldest: oldest } ];
+	const batch = { min: 3, hours: 6 };
+	assert.equal( decide( s( 1, '2026-12-16T11:00:00Z' ), { now, batch } ).work, false );
+	assert.equal( decide( s( 3, '2026-12-16T11:00:00Z' ), { now, batch } ).work, true );
+	assert.equal( decide( s( 1, '2026-12-16T05:00:00Z' ), { now, batch } ).work, true );
+	assert.equal( decide( s( 0, null ), { now, batch } ).work, false );
 } );

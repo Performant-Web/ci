@@ -1,13 +1,18 @@
 {
 	"_": "The planner's script gate (factory#328 step 2). Which queues it keeps and how deep. Until repos.yml (#318) exists, this is the list; planner.yml's token must name the same repos (planner-gate.test.mjs checks).",
-	"_queues": "Per repo: depth = how many unclaimed `ready` issues the developer should find. 25 for each plugin (2026-12-13: the runners merged ~45 PRs a day and the queues held half a day of work; 25 is about two days per repo, and the planner stops sooner when ROADMAP has no more independent work). Lower it if usage or review becomes the bottleneck.",
+	"_queues": "Per repo: depth = how many unclaimed `ready` issues the developer should find. 10 for each plugin since 2026-12-15 (factory row 111: the planner was 22% of usage, running while queues held 23 to 38; 10 is about a day of work per repo). Before that 25 (2026-12-13: the runners merged ~45 PRs a day and the queues held half a day of work; 25 is about two days per repo, and the planner stops sooner when ROADMAP has no more independent work). Lower it if usage or review becomes the bottleneck.",
 	"queues": {
-		"Performant-Web/performant-cron-manager": { "depth": 25 },
-		"Performant-Web/performant-3d-viewer": { "depth": 25 },
-		"Performant-Web/performant-pdf-invoices": { "depth": 25 },
-		"Performant-Web/performant-activity-log": { "depth": 25 }
+		"Performant-Web/performant-cron-manager": { "depth": 10 },
+		"Performant-Web/performant-3d-viewer": { "depth": 10 },
+		"Performant-Web/performant-pdf-invoices": { "depth": 10 },
+		"Performant-Web/performant-activity-log": { "depth": 10 }
 	},
-	"_approvers": "Whose answer on a `proposed` issue counts. A plain yes flips the labels here; anything else is folded into the issue by the model.",
+	"_filedBatch": "Agent-filed issues (the developer's, and the reviewer's findings on merged PRs, factory row 111) start the model only when a repo has `min` of them or the oldest has waited `hours`; other work takes them along.",
+"filedBatch": {
+"min": 3,
+"hours": 6
+},
+"_approvers": "Whose answer on a `proposed` issue counts. A plain yes flips the labels here; anything else is folded into the issue by the model.",
 	"approvers": [ "Mike-pw" ],
 	"_ideMarker": "The IDE agent posts through Mike's account (#308); a comment of his starting with this is the agent's, never an answer (as in digest.rules.json).",
 	"ideMarker": "IDE:",

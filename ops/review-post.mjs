@@ -36,14 +36,14 @@ export function parseVerdict( text ) {
  * @param {{tier: string, verdict: string, body: string, sha: string}} a
  * @return {{body: string, label: string|null}}
  */
-export function plan( { tier, verdict, body, sha } ) {
+export function plan( { tier, verdict, body, sha, merged = false, pr = null, title = '' } ) {
 	if ( ! [ 'medium', 'high' ].includes( tier ) ) {
 		throw new Error( `tier must be medium or high; got ${ tier }` );
 	}
 	if ( ! VERDICTS.includes( verdict ) ) {
 		throw new Error( `unknown verdict ${ verdict }` );
 	}
-	const title = tier === 'high' ? 'Lead: for Mike' : 'Lead: review';
+	const heading = tier === 'high' ? 'Lead: for Mike' : 'Lead: review';
 	const outcome = { good: tier === 'high' ? 'Recommend approve.' : 'Good: approved.', 'not-good': 'Not good: changes needed.', 'needs-human': 'Needs a direction call: Mike decides.' }[ verdict ];
 	let label = null;
 	if ( verdict === 'needs-human' ) {
@@ -55,9 +55,25 @@ export function plan( { tier, verdict, body, sha } ) {
 		// and removes it as it does; nothing else brings a "changes" verdict back.
 		label = CHANGES;
 	}
+	const note = '<sub>Per-PR review by the performant-reviewer app (factory#305). It reads the diff; it doesn\'t run the code.</sub>';
+	// After a merge (factory DECISIONS row 111) no label can send the PR back:
+	// what the review found becomes an issue the planner turns into work.
+	if ( merged ) {
+		const found = verdict !== 'good';
+		return {
+			body: `**Lead: review after merge** at ${ sha.slice( 0, 7 ) }. ${ found ? `${ outcome } Filed as an issue.` : 'Good.' }\n\n${ body }\n\n${ note }`,
+			label: null,
+			issue: found ? {
+				title: `Review finding on #${ pr }: ${ title }`.slice( 0, 240 ),
+				body: `The review of #${ pr }, made after it merged (factory DECISIONS row 111), found this at ${ sha.slice( 0, 7 ) }. ${ outcome }\n\n${ body }\n\n${ note }`,
+				labels: [ 'agent-filed', 'review-finding' ],
+			} : null,
+		};
+	}
 	return {
-		body: `**${ title }** at ${ sha.slice( 0, 7 ) }. ${ outcome }\n\n${ body }\n\n<sub>Per-PR review by the performant-reviewer app (factory#305). It reads the diff; it doesn't run the code.</sub>`,
+		body: `**${ heading }** at ${ sha.slice( 0, 7 ) }. ${ outcome }\n\n${ body }\n\n${ note }`,
 		label,
+		issue: null,
 	};
 }
 
@@ -92,11 +108,12 @@ async function main() {
 	const v = parseVerdict( readFileSync( VERDICT, 'utf8' ) );
 	// The head must still be the one reviewed: a push since means a new review.
 	const pr = await gh( 'GET', `pulls/${ PR }` );
-	if ( pr.state !== 'open' || pr.head.sha !== SHA ) {
+	const merged = Boolean( pr.merged_at );
+	if ( ( pr.state !== 'open' && ! merged ) || pr.head.sha !== SHA ) {
 		console.log( `PR #${ PR } moved on (state ${ pr.state }, head ${ pr.head.sha.slice( 0, 7 ) }, reviewed ${ SHA.slice( 0, 7 ) }): nothing posted.` );
 		return;
 	}
-	const p = plan( { tier: TIER, verdict: v.verdict, body: v.body, sha: SHA } );
+	const p = plan( { tier: TIER, verdict: v.verdict, body: v.body, sha: SHA, merged, pr: PR, title: pr.title } );
 	await gh( 'POST', `pulls/${ PR }/reviews`, { commit_id: SHA, event: 'COMMENT', body: p.body } );
 	if ( p.label ) {
 		if ( p.label === CHANGES ) {
@@ -104,7 +121,13 @@ async function main() {
 		}
 		await gh( 'POST', `issues/${ PR }/labels`, { labels: [ p.label ] } );
 	}
-	console.log( `PR #${ PR }: ${ TIER } tier, ${ v.verdict }${ p.label ? `, added ${ p.label }` : '' }.` );
+	if ( p.issue ) {
+		await ensureLabel( 'agent-filed', 'd4c5f9', 'Filed by an agent; the planner gives it Decisions and ready' );
+		await ensureLabel( 'review-finding', 'e99695', 'Found by the review of a merged PR (factory row 111)' );
+		const issue = await gh( 'POST', 'issues', p.issue );
+		console.log( `Filed #${ issue.number }: ${ p.issue.title }` );
+	}
+	console.log( `PR #${ PR }: ${ TIER } tier, ${ v.verdict }${ merged ? ', after merge' : '' }${ p.label ? `, added ${ p.label }` : '' }.` );
 }
 
 if ( import.meta.url === `file://${ process.argv[ 1 ] }` ) {
