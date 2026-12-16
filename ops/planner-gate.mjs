@@ -101,12 +101,17 @@ export function queueState( { repo, depth, issues, answers, scope = null, exhaus
 		fold,
 		parked,
 		filed,
+		filedOldest: open.filter( ( i ) => has( i, 'agent-filed' ) ).map( ( i ) => i.created_at ).filter( Boolean ).sort()[ 0 ] ?? null,
 		need: done ? 0 : Math.max( 0, depth - readyAfter ),
 	};
 }
 
 // Whether the model has anything to do, and why.
-export function decide( states ) {
+// Agent-filed issues alone start the model only as a batch (rules.filedBatch:
+// `min` of them in a repo, or the oldest waiting `hours`): each run costs about
+// $4.50 at list price, and one filed issue at a time made the planner 22% of
+// the factory's usage (factory#328, 12-15). Any other work takes them along.
+export function decide( states, { now = new Date(), batch = RULES.filedBatch ?? { min: 1, hours: 0 } } = {} ) {
 	const reasons = [];
 	for ( const s of states ) {
 		if ( s.need > 0 ) {
@@ -118,7 +123,8 @@ export function decide( states ) {
 		if ( s.parked?.length ) {
 			reasons.push( `${ s.repo }: ${ s.parked.length } parked issue(s) to decide` );
 		}
-		if ( s.filed?.length ) {
+		const waited = s.filedOldest ? ( now - new Date( s.filedOldest ) ) / 3600000 : Infinity;
+		if ( s.filed?.length && ( s.filed.length >= batch.min || waited >= batch.hours ) ) {
 			reasons.push( `${ s.repo }: ${ s.filed.length } agent-filed issue(s) to read` );
 		}
 	}

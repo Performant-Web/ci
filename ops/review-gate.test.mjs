@@ -56,7 +56,7 @@ test( 'only the team or our agent is reviewed', () => {
 } );
 
 test( 'not open, draft, needs-human and low are skipped; no risk label is medium', () => {
-	assert.match( check( { state: 'closed' } ).reason, /not an open PR/ );
+	assert.match( check( { state: 'closed' } ).reason, /not an open or merged PR/ );
 	assert.match( check( { draft: true } ).reason, /draft/ );
 	assert.match( check( { labels: [ { name: 'risk:medium' }, { name: 'needs-human' } ] } ).reason, /needs-human/ );
 	assert.match( check( { labels: [ { name: 'risk:low' } ] } ).reason, /low risk/ );
@@ -146,4 +146,27 @@ test( 'diffKey: the same changes give the same key, whatever the hunk positions 
 	assert.notEqual( diffKey( a ), diffKey( [ { ...a[ 0 ], patch: a[ 0 ].patch.replace( '+added', '+changed' ) }, a[ 1 ] ] ), 'a line changed' );
 	assert.equal( diffKey( [ { filename: 'img.png', status: 'modified' } ] ), null, 'no patch (binary or too large): never the same' );
 	assert.equal( diffKey( [] ), null, 'an empty diff is never the same' );
+} );
+
+// Factory DECISIONS row 111: before a plugin's first release a medium PR merges
+// on green, and the review follows. A merged PR is still reviewed, and what the
+// review finds becomes an issue, since there is no PR left to send back.
+test( 'a merged PR is reviewed; a closed, unmerged one is not', () => {
+	assert.equal( check( { state: 'closed', merged_at: '2026-12-16T01:00:00Z' } ).ok, true );
+	assert.deepEqual( check( { state: 'closed', merged_at: null } ), { ok: false, reason: 'not an open or merged PR' } );
+} );
+
+test( 'after a merge: no label; "not good" and a direction call become an issue for the planner', () => {
+	const good = plan( { tier: 'medium', verdict: 'good', body: 'ok', sha: SHA, merged: true, pr: 7, title: 'Add X' } );
+	assert.equal( good.label, null );
+	assert.equal( good.issue, null );
+	assert.match( good.body, /^\*\*Lead: review after merge\*\* at /);
+	const bad = plan( { tier: 'medium', verdict: 'not-good', body: 'Line 12 drops the nonce check.', sha: SHA, merged: true, pr: 7, title: 'Add X' } );
+	assert.equal( bad.label, null );
+	assert.equal( bad.issue.title, 'Review finding on #7: Add X' );
+	assert.deepEqual( bad.issue.labels, [ 'agent-filed', 'review-finding' ] );
+	assert.match( bad.issue.body, /Line 12 drops the nonce check\./ );
+	assert.match( bad.issue.body, /#7/ );
+	assert.equal( plan( { tier: 'medium', verdict: 'needs-human', body: 'q', sha: SHA, merged: true, pr: 7, title: 'Add X' } ).issue.labels[ 0 ], 'agent-filed' );
+	assert.equal( plan( { tier: 'medium', verdict: 'not-good', body: 'fix', sha: SHA } ).issue, null, 'an open PR: the label, as before' );
 } );

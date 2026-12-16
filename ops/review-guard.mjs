@@ -34,8 +34,10 @@ const BAD = [ 'failure', 'cancelled', 'timed_out', 'action_required', 'startup_f
  * @return {{ok: boolean, reason: string, tier?: string}}
  */
 export function eligible( { pr, repo, headSha, checks, reviews = [], reviewer, sameDiffAs = '' } ) {
-	if ( ! pr || pr.state !== 'open' ) {
-		return { ok: false, reason: 'not an open PR' };
+	// A merged PR is reviewed too (factory DECISIONS row 111: before a plugin's
+	// first release a medium PR merges on green and the review follows).
+	if ( ! pr || ( pr.state !== 'open' && ! pr.merged_at ) ) {
+		return { ok: false, reason: 'not an open or merged PR' };
 	}
 	if ( pr.head?.repo?.full_name !== repo ) {
 		return { ok: false, reason: `from ${ pr.head?.repo?.full_name ?? 'a deleted fork' }, not ${ repo }: Mike reviews outside PRs` };
