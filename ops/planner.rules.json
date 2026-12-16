@@ -12,6 +12,10 @@
 "min": 3,
 "hours": 6
 },
+"_filedHandled": "An agent-filed issue carrying one of these is not waiting for the planner: it is decided (ready, provisional, hardening, owner-does, proposed), with a person (needs-human), being built (agent-working), or not the planner's to touch (triage).",
+	"filedHandled": [ "ready", "provisional", "hardening", "owner-does", "proposed", "needs-human", "agent-working", "triage" ],
+	"_exhaustedHours": "After the planner reports a repo's scope EXHAUSTED, a SPEC.md change alone does not ask it to draft again for this many hours; a ROADMAP.md change does at once.",
+	"exhaustedHours": 24,
 "_approvers": "Whose answer on a `proposed` issue counts. A plain yes flips the labels here; anything else is folded into the issue by the model.",
 	"approvers": [ "Mike-pw" ],
 	"_ideMarker": "The IDE agent posts through Mike's account (#308); a comment of his starting with this is the agent's, never an answer (as in digest.rules.json).",

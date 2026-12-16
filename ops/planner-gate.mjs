@@ -70,7 +70,37 @@ export function exhaustedFrom( comments ) {
 	return out;
 }
 
-export function queueState( { repo, depth, issues, answers, scope = null, exhausted = {} } ) {
+/** When each repo was last reported exhausted: { repo: ISO time of the newest EXHAUSTED line naming it }. */
+export function exhaustedTimes( comments ) {
+	const out = {};
+	for ( const c of comments ) {
+		for ( const repo of Object.keys( exhaustedFrom( [ c ] ) ) ) {
+			out[ repo ] = c.created_at ?? out[ repo ];
+		}
+	}
+	return out;
+}
+
+// Whether "nothing left to draft" still holds. Exactly the same SPEC and ROADMAP:
+// yes. A changed SPEC with the same ROADMAP: yes for rules.exhaustedHours after
+// the report, because the developer edits SPEC.md in most feature PRs and that
+// alone woke the planner every two hours on 12-16 to find nothing again
+// (factory#328). New scope arrives through ROADMAP.md, which ends it at once.
+export function stillExhausted( { scope, was, at, now = new Date(), hours = RULES.exhaustedHours ?? 0 } ) {
+	if ( ! scope || ! was ) {
+		return false;
+	}
+	if ( was === scope ) {
+		return true;
+	}
+	const roadmap = ( s ) => s.split( '+' )[ 1 ];
+	return roadmap( was ) === roadmap( scope ) && Boolean( at ) && ( now - new Date( at ) ) / 3600000 < hours;
+}
+
+// An agent-filed issue the planner has already dealt with, or may not touch.
+const handled = ( i, labels = RULES.filedHandled ?? [] ) => labels.some( ( l ) => has( i, l ) );
+
+export function queueState( { repo, depth, issues, answers, scope = null, exhausted = {}, exhaustedAt = {}, now = new Date() } ) {
 	const open = issues.filter( isIssue ).filter( ( i ) => i.state === 'open' );
 	// Pickable: ready, unclaimed, and not waiting on a person (round 5 of factory#402:
 	// counting labels called cron-manager full while the picker could take nothing).
@@ -83,11 +113,15 @@ export function queueState( { repo, depth, issues, answers, scope = null, exhaus
 	// the planner decides these itself (spec gaps), so they are work for the model.
 	const parked = proposed.filter( ( i ) => ! has( i, 'needs-human' ) && ! answers[ i.number ] ).map( ( i ) => i.number );
 	// Defects the developer filed (ci heal labels them agent-filed): the planner reads them (prompts/planner.md 1a).
-	const filed = open.filter( ( i ) => has( i, 'agent-filed' ) ).map( ( i ) => i.number );
+	// Only the ones still to read: one already labelled (rules.filedHandled) stays
+	// open for the developer, Mike or the hardening pass, and counting it started a
+	// run every two hours with nothing to do (12-16).
+	const toRead = open.filter( ( i ) => has( i, 'agent-filed' ) && ! handled( i ) );
+	const filed = toRead.map( ( i ) => i.number );
 	const readyAfter = ready.length + flips.length;
 	// The planner said this repo's SPEC and ROADMAP hold nothing more, and neither has changed since.
 	const short = repo.split( '/' )[ 1 ];
-	const done = Boolean( scope && exhausted[ short ] && exhausted[ short ] === scope );
+	const done = stillExhausted( { scope, was: exhausted[ short ], at: exhaustedAt[ short ], now } );
 	return {
 		repo,
 		depth,
@@ -101,7 +135,7 @@ export function queueState( { repo, depth, issues, answers, scope = null, exhaus
 		fold,
 		parked,
 		filed,
-		filedOldest: open.filter( ( i ) => has( i, 'agent-filed' ) ).map( ( i ) => i.created_at ).filter( Boolean ).sort()[ 0 ] ?? null,
+		filedOldest: toRead.map( ( i ) => i.created_at ).filter( Boolean ).sort()[ 0 ] ?? null,
 		need: done ? 0 : Math.max( 0, depth - readyAfter ),
 	};
 }
@@ -159,7 +193,7 @@ export function factsMarkdown( states, now = new Date() ) {
 	return lines.join( '\n' );
 }
 
-export async function collectRepo( { api, repo, depth, rules = RULES, now = new Date(), exhausted = {} } ) {
+export async function collectRepo( { api, repo, depth, rules = RULES, now = new Date(), exhausted = {}, exhaustedAt = {} } ) {
 	const issues = await api( `repos/${ repo }/issues?state=open&per_page=100`, { paginate: true } );
 	let scope = null;
 	try {
@@ -179,7 +213,7 @@ export async function collectRepo( { api, repo, depth, rules = RULES, now = new 
 			answers[ i.number ] = a;
 		}
 	}
-	return queueState( { repo, depth, issues, answers, now, scope, exhausted } );
+	return queueState( { repo, depth, issues, answers, now, scope, exhausted, exhaustedAt } );
 }
 
 // Applies a plain yes: labels, and one comment saying what happened and why.
@@ -197,14 +231,17 @@ export async function applyFlips( { api, state, runUrl } ) {
 export async function run( { api, rules = RULES, now = new Date(), runUrl = '', out = {} } ) {
 	const states = [];
 	let exhausted = {};
+	let exhaustedAt = {};
 	try {
 		const [ logRepo, logNumber ] = rules.log.split( '#' );
-		exhausted = exhaustedFrom( await api( `repos/${ logRepo }/issues/${ logNumber }/comments?per_page=100`, { paginate: true } ) );
+		const log = await api( `repos/${ logRepo }/issues/${ logNumber }/comments?per_page=100`, { paginate: true } );
+		exhausted = exhaustedFrom( log );
+		exhaustedAt = exhaustedTimes( log );
 	} catch {
 		exhausted = {};
 	}
 	for ( const [ repo, q ] of Object.entries( rules.queues ) ) {
-		const s = await collectRepo( { api, repo, depth: q.depth, rules, now, exhausted } );
+		const s = await collectRepo( { api, repo, depth: q.depth, rules, now, exhausted, exhaustedAt } );
 		await applyFlips( { api, state: s, runUrl } );
 		states.push( s );
 	}

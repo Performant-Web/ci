@@ -23,7 +23,8 @@
 		"_": "Rule 3: a PR merged in the last `days` days that touched a keep-list path (factory#305) without mike-approved last added by an approver. The list follows the plugin repos' labelers, because the gate wins (AGENTS.md): SPEC.md and ROADMAP.md are medium there (cm#145, factory#384), so they are not here. readme.txt is medium there too (cm#145) and is not here either: keeping it fired a false alarm on every readme change (factory#376, #398, #399, #401 on 12-13); its promises are the reviewer's to check until factory#384 steps 2 and 3 land. Dependabot PRs that touch only dependency manifests are exempt (rows 65, 85). Mike clears one by adding mike-approved after the fact, or by reverting it.",
 		"days": 7,
 		"prefixes": [ ".github/", "src/Pro/" ],
-		"rootFiles": [ "AGENTS.md", "CLAUDE.md", "uninstall.php", ".distignore", "CODEOWNERS" ],
+		"_rootFiles": ".distignore is medium in the labelers and is not here (12-16): the wordpress.org screenshots work changed it in three repos and each merge raised a false alarm (factory#455, #463, #466, #467). What the zip holds is checked at the release gate (WPORG.md, the zip audit).",
+		"rootFiles": [ "AGENTS.md", "CLAUDE.md", "uninstall.php", "CODEOWNERS" ],
 		"manifests": [ "package.json", "package-lock.json", "composer.json", "composer.lock" ]
 	},
 	"release": {
