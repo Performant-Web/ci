@@ -200,3 +200,16 @@ test( 'mergedSince: newest first, after the last pass, no Dependabot, capped; ev
 	assert.deepEqual( mergedSince( pulls, '2026-12-13T02:00:00Z' ), [ '- `#3` T 3 x', '- `#2` T 2 x' ] );
 	assert.deepEqual( mergedSince( pulls, null, 1 ), [ '- `#3` T 3 x', '- and 2 older' ] );
 } );
+
+test( 'healRepo stops after maxTries fixes of one nightly issue: a person gets it, once', async () => {
+	for ( const labels of [ [], [ 'needs-human' ] ] ) {
+		const writes = [];
+		const done = [ 20, 21, 22 ].map( ( n ) => fix( n, 'closed', '2026-12-13T00:00:00Z' ) );
+		const api = async ( path, o = {} ) => {
+			if ( o.method ) return void writes.push( [ path, o.body.labels ?? 'comment' ] );
+			return path.includes( '/issues?state=open' ) ? [ nightly( 4, labels ) ] : path.includes( '/issues?state=all' ) ? done : path.includes( '/runs?' ) ? { workflow_runs: [] } : path.includes( '/comments' ) ? [ { user: { login: 'github-actions[bot]' }, created_at: at[ 4 ] } ] : [];
+		};
+		await healRepo( { api, repo: 'o/r', bot: RULES.bot, now: NOW } );
+		assert.deepEqual( writes, labels.length ? [] : [ [ 'repos/o/r/issues/4/comments', 'comment' ], [ 'repos/o/r/issues/4/labels', [ 'needs-human' ] ] ] );
+	}
+} );

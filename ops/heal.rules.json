@@ -21,6 +21,7 @@
 		"fixTitle": "Fix the failing nightly",
 		"workflow": "dev-nightly.yml",
 		"maxMerged": 40,
+		"maxTries": 3,
 		"labels": [ "ready", "priority:1", "effort:high" ],
 		"decisions": [
 			"## Decisions",

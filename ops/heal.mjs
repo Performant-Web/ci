@@ -28,7 +28,8 @@
 //      features. One per repo at a time, and the next only after a newer failure.
 //
 // Pure: staleClaims(), unarmedDependabot(), unlabelledAgentIssues(),
-// unreviewed(), nightlyToFix(), mergedSince(). main() wires the token. Env: TOKEN (the agent app's, issues +
+// unreviewed(), nightlyToFix(), triesFor(),
+// mergedSince(). main() wires the token. Env: TOKEN (the agent app's, issues +
 // pull-requests write, actions write for the dispatch, on the repos),
 // GITHUB_STEP_SUMMARY, DRY_RUN=true to print only.
 
@@ -76,6 +77,11 @@ export function nightlyToFix( { issues, fixes, failedAt, rules = RULES } ) {
 	if ( ! nightly.length || ours.some( ( i ) => i.state === 'open' ) ) return null;
 	const newest = Math.max( ...nightly.map( ( i ) => Date.parse( failedAt[ i.number ] ?? i.created_at ) ) );
 	return ours.some( ( i ) => Date.parse( i.closed_at ) >= newest ) ? null : nightly[ 0 ];
+}
+
+/** How many fix issues this nightly issue has had. It closes when the nightly passes, so a new failure starts again at 0. */
+export function triesFor( fixes, nightly, rules = RULES ) {
+	return fixes.filter( ( f ) => isIssue( f ) && f.user?.login === rules.bot && f.title === `${ rules.nightly.fixTitle } (#${ nightly.number })` ).length;
 }
 
 /**
@@ -181,6 +187,16 @@ export async function healRepo( { api, repo, bot, now, rules = RULES, dry = fals
 		}
 		const i = nightlyToFix( { issues, fixes, failedAt, rules } );
 		if ( ! i ) return;
+		// A failure that outlives its fixes would buy an Opus run every night: it goes to a person instead.
+		if ( triesFor( fixes, i, rules ) >= rules.nightly.maxTries ) {
+			if ( has( i, 'needs-human' ) ) return;
+			did.push( `gave #${ i.number } to a person: still failing after ${ rules.nightly.maxTries } fixes` );
+			if ( ! dry ) {
+				await api( `${ r }/issues/${ i.number }/comments`, { method: 'POST', body: { body: `Heal: still failing after ${ rules.nightly.maxTries } fixes by the agent, so no more are filed. A person decides what is next. (ci alarms.yml, heal)` } } );
+				await api( `${ r }/issues/${ i.number }/labels`, { method: 'POST', body: { labels: [ 'needs-human' ] } } );
+			}
+			return;
+		}
 		did.push( `filed a fix issue for the nightly failure #${ i.number }: nobody was on it` );
 		if ( ! dry ) {
 			const also = failing.filter( ( f ) => f !== i ).map( ( f ) => `#${ f.number }` ).join( ', ' );
