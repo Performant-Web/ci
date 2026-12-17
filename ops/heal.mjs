@@ -28,7 +28,8 @@
 //      features. One per repo at a time, and the next only after a newer failure.
 //
 // Pure: staleClaims(), unarmedDependabot(), unlabelledAgentIssues(),
-// unreviewed(), nightlyToFix(). main() wires the token. Env: TOKEN (the agent app's, issues +
+// unreviewed(), nightlyToFix(), triesFor(),
+// mergedSince(). main() wires the token. Env: TOKEN (the agent app's, issues +
 // pull-requests write, actions write for the dispatch, on the repos),
 // GITHUB_STEP_SUMMARY, DRY_RUN=true to print only.
 
@@ -76,6 +77,23 @@ export function nightlyToFix( { issues, fixes, failedAt, rules = RULES } ) {
 	if ( ! nightly.length || ours.some( ( i ) => i.state === 'open' ) ) return null;
 	const newest = Math.max( ...nightly.map( ( i ) => Date.parse( failedAt[ i.number ] ?? i.created_at ) ) );
 	return ours.some( ( i ) => Date.parse( i.closed_at ) >= newest ) ? null : nightly[ 0 ];
+}
+
+/** How many fix issues this nightly issue has had. It closes when the nightly passes, so a new failure starts again at 0. */
+export function triesFor( fixes, nightly, rules = RULES ) {
+	return fixes.filter( ( f ) => isIssue( f ) && f.user?.login === rules.bot && f.title === `${ rules.nightly.fixTitle } (#${ nightly.number })` ).length;
+}
+
+/**
+ * What merged since the last passing nightly, newest first: the fixer starts
+ * with no memory of it, and its checkout has no history. In code spans, so the
+ * list puts no cross-reference on each PR.
+ */
+export function mergedSince( pulls, since, max = RULES.nightly.maxMerged ) {
+	const merged = pulls.filter( ( p ) => p.merged_at && p.user?.login !== 'dependabot[bot]' && ( ! since || p.merged_at > since ) ).sort( ( a, b ) => ( a.merged_at < b.merged_at ? 1 : -1 ) );
+	const lines = merged.slice( 0, max ).map( ( p ) => `- \`#${ p.number }\` ${ p.title.replace( /[`\r\n]/g, ' ' ) }` );
+	if ( merged.length > max ) lines.push( `- and ${ merged.length - max } older` );
+	return lines;
 }
 
 /**
@@ -169,11 +187,24 @@ export async function healRepo( { api, repo, bot, now, rules = RULES, dry = fals
 		}
 		const i = nightlyToFix( { issues, fixes, failedAt, rules } );
 		if ( ! i ) return;
+		// A failure that outlives its fixes would buy an Opus run every night: it goes to a person instead.
+		if ( triesFor( fixes, i, rules ) >= rules.nightly.maxTries ) {
+			if ( has( i, 'needs-human' ) ) return;
+			did.push( `gave #${ i.number } to a person: still failing after ${ rules.nightly.maxTries } fixes` );
+			if ( ! dry ) {
+				await api( `${ r }/issues/${ i.number }/comments`, { method: 'POST', body: { body: `Heal: still failing after ${ rules.nightly.maxTries } fixes by the agent, so no more are filed. A person decides what is next. (ci alarms.yml, heal)` } } );
+				await api( `${ r }/issues/${ i.number }/labels`, { method: 'POST', body: { labels: [ 'needs-human' ] } } );
+			}
+			return;
+		}
 		did.push( `filed a fix issue for the nightly failure #${ i.number }: nobody was on it` );
 		if ( ! dry ) {
 			const also = failing.filter( ( f ) => f !== i ).map( ( f ) => `#${ f.number }` ).join( ', ' );
 			const why = `The nightly \`bin/check --full\` fails on \`main\`: #${ i.number }${ also ? ` (also open: ${ also })` : '' }. The newest run linked there has the logs. Don't close those issues: the nightly does when it passes.`;
-			await api( `${ r }/issues`, { method: 'POST', body: { title: `${ rules.nightly.fixTitle } (#${ i.number })`, body: [ '## Why', why, '', ...rules.nightly.decisions, '', '_Filed by ci alarms.yml, heal._' ].join( '\n' ), labels: rules.nightly.labels } } );
+			const passed = ( await api( `${ r }/actions/workflows/${ rules.nightly.workflow }/runs?branch=main&status=success&per_page=1`, { allow404: true } ) )?.workflow_runs?.[ 0 ]?.created_at ?? null;
+			const closed = await api( `${ r }/pulls?state=closed&base=main&sort=updated&direction=desc&per_page=100` );
+			const merged = [ '## Merged since the last passing nightly', passed ? `Last pass: ${ passed }.` : 'It has never passed here.', '', ...mergedSince( closed, passed, rules.nightly.maxMerged ) ];
+			await api( `${ r }/issues`, { method: 'POST', body: { title: `${ rules.nightly.fixTitle } (#${ i.number })`, body: [ '## Why', why, '', ...rules.nightly.decisions, '', ...merged, '', '_Filed by ci alarms.yml, heal._' ].join( '\n' ), labels: rules.nightly.labels } } );
 		}
 	} );
 	return did;

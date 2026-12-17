@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { healRepo, nightlyToFix, RULES, run, staleClaims, unarmedDependabot, unlabelledAgentIssues, unreviewed } from './heal.mjs';
+import { healRepo, mergedSince, nightlyToFix, RULES, run, staleClaims, unarmedDependabot, unlabelledAgentIssues, unreviewed } from './heal.mjs';
 
 const NOW = Date.parse( '2026-12-14T03:00:00Z' );
 const H = 36e5;
@@ -180,7 +180,7 @@ test( 'healRepo files one fix issue for the nightly failures, and writes nothing
 		const writes = [];
 		const api = async ( path, o = {} ) => {
 			if ( o.method ) return void writes.push( [ o.method, path, o.body ] );
-			return path.includes( '/issues?state=open' ) ? [ nightly( 9 ), nightly( 4 ) ] : path.includes( '/runs?' ) ? { workflow_runs: [] } : path.includes( '/comments' ) ? [ { user: { login: 'github-actions[bot]' }, created_at: at[ 4 ] } ] : [];
+			return path.includes( '/issues?state=open' ) ? [ nightly( 9 ), nightly( 4 ) ] : path.includes( 'dev-nightly.yml/runs?' ) ? { workflow_runs: [ { created_at: '2026-12-13T00:00:00Z' } ] } : path.includes( '/runs?' ) ? { workflow_runs: [] } : path.includes( '/pulls?state=closed' ) ? [ { number: 31, title: 'Adds a route', merged_at: '2026-12-13T05:00:00Z', user: { login: RULES.bot } } ] : path.includes( '/comments' ) ? [ { user: { login: 'github-actions[bot]' }, created_at: at[ 4 ] } ] : [];
 		};
 		const did = await healRepo( { api, repo: 'o/r', bot: RULES.bot, now: NOW, dry } );
 		assert.deepEqual( did, [ 'filed a fix issue for the nightly failure #4: nobody was on it' ] );
@@ -190,5 +190,26 @@ test( 'healRepo files one fix issue for the nightly failures, and writes nothing
 		assert.deepEqual( [ method, path, body.title, body.labels ], [ 'POST', 'repos/o/r/issues', 'Fix the failing nightly (#4)', [ 'ready', 'priority:1', 'effort:high' ] ] );
 		assert.match( body.body, /#4 \(also open: #9\)/ );
 		assert.match( body.body, /\n## Decisions\n/ );
+		assert.match( body.body, /Last pass: 2026-12-13T00:00:00Z\.\n\n- `#31` Adds a route\n/ );
+	}
+} );
+
+test( 'mergedSince: newest first, after the last pass, no Dependabot, capped; everything when it never passed', () => {
+	const pr = ( number, merged_at, login = RULES.bot ) => ( { number, merged_at, title: `T\`${ number }\nx`, user: { login } } );
+	const pulls = [ pr( 1, '2026-12-13T01:00:00Z' ), pr( 2, '2026-12-13T03:00:00Z' ), pr( 3, '2026-12-13T04:00:00Z' ), pr( 4, null ), pr( 5, '2026-12-13T05:00:00Z', 'dependabot[bot]' ) ];
+	assert.deepEqual( mergedSince( pulls, '2026-12-13T02:00:00Z' ), [ '- `#3` T 3 x', '- `#2` T 2 x' ] );
+	assert.deepEqual( mergedSince( pulls, null, 1 ), [ '- `#3` T 3 x', '- and 2 older' ] );
+} );
+
+test( 'healRepo stops after maxTries fixes of one nightly issue: a person gets it, once', async () => {
+	for ( const labels of [ [], [ 'needs-human' ] ] ) {
+		const writes = [];
+		const done = [ 20, 21, 22 ].map( ( n ) => fix( n, 'closed', '2026-12-13T00:00:00Z' ) );
+		const api = async ( path, o = {} ) => {
+			if ( o.method ) return void writes.push( [ path, o.body.labels ?? 'comment' ] );
+			return path.includes( '/issues?state=open' ) ? [ nightly( 4, labels ) ] : path.includes( '/issues?state=all' ) ? done : path.includes( '/runs?' ) ? { workflow_runs: [] } : path.includes( '/comments' ) ? [ { user: { login: 'github-actions[bot]' }, created_at: at[ 4 ] } ] : [];
+		};
+		await healRepo( { api, repo: 'o/r', bot: RULES.bot, now: NOW } );
+		assert.deepEqual( writes, labels.length ? [] : [ [ 'repos/o/r/issues/4/comments', 'comment' ], [ 'repos/o/r/issues/4/labels', [ 'needs-human' ] ] ] );
 	}
 } );
