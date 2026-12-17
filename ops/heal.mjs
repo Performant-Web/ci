@@ -21,8 +21,14 @@
 //      reviewer app has no review on that head, review.yml is dispatched
 //      for it (its guard still decides; a skip costs one script job).
 //
+//   5. A failing nightly nobody works on: dev-nightly.yml files its issue with
+//      no label and from GitHub's own bot, which the picker doesn't trust, so no
+//      agent ever took one (cron-manager had five). Heal files its own issue
+//      with Decisions, `ready` and `priority:1`, so the fix goes before new
+//      features. One per repo at a time, and the next only after a newer failure.
+//
 // Pure: staleClaims(), unarmedDependabot(), unlabelledAgentIssues(),
-// unreviewed(). main() wires the token. Env: TOKEN (the agent app's, issues +
+// unreviewed(), nightlyToFix(). main() wires the token. Env: TOKEN (the agent app's, issues +
 // pull-requests write, actions write for the dispatch, on the repos),
 // GITHUB_STEP_SUMMARY, DRY_RUN=true to print only.
 
@@ -56,6 +62,20 @@ export function unarmedDependabot( pulls ) {
 /** Issues the agent opened that carry no state label, so no role reads them. */
 export function unlabelledAgentIssues( issues, bot, rules = RULES ) {
 	return issues.filter( isIssue ).filter( ( i ) => i.state === 'open' && i.user?.login === bot && ! rules.stateLabels.some( ( l ) => has( i, l ) ) );
+}
+
+/**
+ * The nightly failure to hand to the developer: the oldest, unless a fix issue
+ * of ours is open, or was closed after the newest failure (the next nightly
+ * decides then). `fixes`: the bot's issues in any state. `failedAt`: issue
+ * number → time of its newest failure report.
+ */
+export function nightlyToFix( { issues, fixes, failedAt, rules = RULES } ) {
+	const nightly = issues.filter( isIssue ).filter( ( i ) => i.state === 'open' && i.user?.login === rules.nightly.author && i.title?.startsWith( rules.nightly.title ) ).sort( ( a, b ) => a.number - b.number );
+	const ours = fixes.filter( isIssue ).filter( ( i ) => i.user?.login === rules.bot && i.title?.startsWith( rules.nightly.fixTitle ) );
+	if ( ! nightly.length || ours.some( ( i ) => i.state === 'open' ) ) return null;
+	const newest = Math.max( ...nightly.map( ( i ) => Date.parse( failedAt[ i.number ] ?? i.created_at ) ) );
+	return ours.some( ( i ) => Date.parse( i.closed_at ) >= newest ) ? null : nightly[ 0 ];
 }
 
 /**
@@ -138,6 +158,24 @@ export async function healRepo( { api, repo, bot, now, rules = RULES, dry = fals
 			await api( `${ r }/issues/${ i.number }/labels`, { method: 'POST', body: { labels: [ 'agent-filed' ] } } );
 		}
 	} } );
+	await step( 'nightly', async () => {
+		const failing = issues.filter( ( i ) => isIssue( i ) && i.user?.login === rules.nightly.author && i.title?.startsWith( rules.nightly.title ) );
+		if ( ! failing.length ) return;
+		const fixes = await api( `${ r }/issues?state=all&creator=${ encodeURIComponent( bot ) }&labels=${ rules.nightly.labels.map( encodeURIComponent ).join( ',' ) }&per_page=100` );
+		const failedAt = {};
+		for ( const i of failing ) {
+			const reports = ( await api( `${ r }/issues/${ i.number }/comments?per_page=100`, { paginate: true } ) ).filter( ( c ) => c.user?.login === rules.nightly.author );
+			failedAt[ i.number ] = reports.at( -1 )?.created_at ?? i.created_at;
+		}
+		const i = nightlyToFix( { issues, fixes, failedAt, rules } );
+		if ( ! i ) return;
+		did.push( `filed a fix issue for the nightly failure #${ i.number }: nobody was on it` );
+		if ( ! dry ) {
+			const also = failing.filter( ( f ) => f !== i ).map( ( f ) => `#${ f.number }` ).join( ', ' );
+			const why = `The nightly \`bin/check --full\` fails on \`main\`: #${ i.number }${ also ? ` (also open: ${ also })` : '' }. The newest run linked there has the logs. Don't close those issues: the nightly does when it passes.`;
+			await api( `${ r }/issues`, { method: 'POST', body: { title: `${ rules.nightly.fixTitle } (#${ i.number })`, body: [ '## Why', why, '', ...rules.nightly.decisions, '', '_Filed by ci alarms.yml, heal._' ].join( '\n' ), labels: rules.nightly.labels } } );
+		}
+	} );
 	return did;
 }
 
