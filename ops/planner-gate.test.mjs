@@ -24,6 +24,10 @@ test( 'rules: one queue per repo with a depth, approvers, the yes words, the log
 		'Performant-Web/performant-3d-viewer': { depth: 10 },
 		'Performant-Web/performant-pdf-invoices': { depth: 10 },
 		'Performant-Web/performant-activity-log': { depth: 10 },
+		'Performant-Web/performant-broken-link-checker': { depth: 10 },
+		'Performant-Web/performant-click-to-load-embeds': { depth: 10 },
+		'Performant-Web/performant-spam-protection': { depth: 10 },
+		'Performant-Web/performant-order-export': { depth: 10 },
 	} );
 	for ( const [ repo, q ] of Object.entries( RULES.queues ) ) {
 		assert.match( repo, /^Performant-Web\/[a-z0-9-]+$/ );
@@ -178,9 +182,9 @@ test( 'run over the four queues: each repo is counted against its own depth, and
 	};
 	const githubOutput = join( mkdtempSync( join( tmpdir(), 'planner-' ) ), 'out' );
 	// Depths are fixed here: this tests counting, not what planner.rules.json asks for today.
-	const rules = { ...RULES, queues: Object.fromEntries( Object.keys( RULES.queues ).map( ( repo ) => [ repo, { depth: repo === CM ? 10 : 6 } ] ) ) };
+	const rules = { ...RULES, queues: Object.fromEntries( Object.keys( byRepo ).map( ( repo ) => [ repo, { depth: repo === CM ? 10 : 6 } ] ) ) };
 	const r = await run( { api, rules, out: { githubOutput } } );
-	assert.deepEqual( asked, Object.keys( RULES.queues ) );
+	assert.deepEqual( asked, Object.keys( byRepo ) );
 	assert.deepEqual( r.states.map( ( s ) => [ s.repo.split( '/' )[ 1 ], s.depth, s.ready, s.need ] ), [
 		[ 'performant-cron-manager', 10, 3, 7 ],
 		[ 'performant-3d-viewer', 6, 6, 0 ],
@@ -232,7 +236,7 @@ test( 'planner.yml: dispatch only (the scheduler Worker, row 88; GitHub cron fir
 test( 'planner.yml: the tokens name exactly the rules\' queue repos, and the model never gets contents: write', () => {
 	const want = Object.keys( RULES.queues ).map( ( r ) => r.split( '/' )[ 1 ] ).sort().join( ',' );
 	const lists = [ ...yml.matchAll( /^ {10}repositories: ([a-z0-9,-]+)$/gm ) ].map( ( m ) => m[ 1 ] ).filter( ( l ) => l !== 'factory' );
-	assert.equal( want.split( ',' ).length, 4, 'the four plugin repos' );
+	assert.equal( want.split( ',' ).length, 8, 'the eight plugin repos' );
 	assert.ok( lists.length >= 2, 'the gate and the plan job each mint a token for the queue repos' );
 	for ( const l of lists ) {
 		assert.equal( l.split( ',' ).sort().join( ',' ), want );
@@ -318,4 +322,29 @@ test( 'exhausted holds through SPEC edits for a day, and ends when ROADMAP chang
 	const s = queueState( { repo: 'Performant-Web/a', depth: 10, issues: [], answers: {}, scope: '9+2', exhausted: { a: '1+2' }, exhaustedAt: { a: at }, now } );
 	assert.equal( s.need, 0 );
 	assert.equal( decide( [ s ] ).work, false );
+} );
+
+// 12-16: the gate's token named only the plugin repos, so reading the private
+// factory's log issue failed, the error was swallowed, and the planner ran every
+// two hours to find nothing. The log has its own token, and a failure is said.
+test( 'the EXHAUSTED log is read with its own client, and an unreadable log is a warning', async () => {
+	const log = [ { body: 'EXHAUSTED: performant-cron-manager@aaaaaaa+bbbbbbb', created_at: new Date().toISOString() } ];
+	const rules = { ...RULES, queues: { [ CM ]: { depth: 10 } } };
+	const api = async ( path ) => {
+		if ( path.includes( '/contents/' ) ) {
+			return { sha: path.endsWith( 'SPEC.md' ) ? 'aaaaaaa1' : 'bbbbbbb1' };
+		}
+		if ( path.includes( 'factory' ) ) {
+			throw new Error( 'GET: 404 Not Found' );
+		}
+		return [];
+	};
+	const quiet = await run( { api, logApi: async () => log, rules, warn: assert.fail } );
+	assert.equal( quiet.work, false, 'nothing left to draft: the model does not run' );
+	const said = [];
+	const loud = await run( { api, rules, warn: ( m ) => said.push( m ) } );
+	assert.equal( loud.work, true );
+	assert.match( said.join(), /^::warning title=planner log unreadable::/ );
+	assert.match( yml, /LOG_TOKEN: \$\{\{ steps\.log\.outputs\.token \}\}/ );
+	assert.match( yml, /repositories: factory\n {10}permission-issues: read/ );
 } );

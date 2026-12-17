@@ -57,12 +57,24 @@ jobs:
           app-id: ${{ vars.AGENT_APP_ID }}
           private-key: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-          repositories: performant-cron-manager,performant-3d-viewer,performant-pdf-invoices,performant-activity-log
+          repositories: performant-cron-manager,performant-3d-viewer,performant-pdf-invoices,performant-activity-log,performant-broken-link-checker,performant-click-to-load-embeds,performant-spam-protection,performant-order-export
           permission-issues: write
+
+      # The log issue (rules.log) is in the private factory, which the token above
+      # can't read: the EXHAUSTED back-off never worked until this one (12-16).
+      - id: log
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ vars.AGENT_APP_ID }}
+          private-key: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: factory
+          permission-issues: read
 
       - id: gate
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
+          LOG_TOKEN: ${{ steps.log.outputs.token }}
           FACTS: ${{ runner.temp }}/facts
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: node ops/planner-gate.mjs
@@ -125,7 +137,7 @@ jobs:
           app-id: ${{ vars.AGENT_APP_ID }}
           private-key: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-          repositories: performant-cron-manager,performant-3d-viewer,performant-pdf-invoices,performant-activity-log
+          repositories: performant-cron-manager,performant-3d-viewer,performant-pdf-invoices,performant-activity-log,performant-broken-link-checker,performant-click-to-load-embeds,performant-spam-protection,performant-order-export
           permission-issues: write
 
       # The queue repos that need work, public, read-only clones (ROADMAP,

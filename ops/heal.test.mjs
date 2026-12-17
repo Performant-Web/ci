@@ -11,16 +11,16 @@ const issue = ( number, labels, over = {} ) => ( { number, state: 'open', labels
 const claimed = ( number, hoursAgo, over = {} ) => issue( number, [ 'ready', 'agent-working' ], { events: [ { event: 'labeled', label: { name: 'agent-working' }, created_at: new Date( NOW - hoursAgo * H ).toISOString() } ], ...over } );
 const agentPr = ( number, over = {} ) => ( { number: 90 + number, state: 'open', draft: false, head: { ref: `agent/${ number }-x` }, user: { login: 'performant-agent[bot]' }, auto_merge: null, ...over } );
 
-test( 'rules: the four plugin repos, the bot, the developer workflow, 3 h, the state labels', () => {
-	assert.equal( RULES.repos.length, 4 );
+test( 'rules: the eight plugin repos, the bot, the developer workflow, 1 h, the state labels', () => {
+	assert.equal( RULES.repos.length, 8 );
 	assert.equal( RULES.bot, 'performant-agent[bot]' );
 	assert.equal( RULES.workflow, 'developer.yml' );
-	assert.equal( RULES.staleHours, 3 );
+	assert.equal( RULES.staleHours, 1 );
 	assert.ok( RULES.stateLabels.includes( 'agent-filed' ) );
 } );
 
 test( 'a stale claim is one with no open agent PR, no run in flight, older than staleHours', () => {
-	const issues = [ claimed( 1, 4 ), claimed( 2, 4 ), claimed( 3, 1 ), issue( 4, [ 'ready' ] ) ];
+	const issues = [ claimed( 1, 4 ), claimed( 2, 4 ), claimed( 3, 0.5 ), issue( 4, [ 'ready' ] ) ];
 	const pulls = [ agentPr( 2 ) ];
 	assert.deepEqual( staleClaims( { issues, pulls, runs: [], now: NOW } ).map( ( i ) => i.number ), [ 1 ], '#2 has a PR, #3 is fresh, #4 is not claimed' );
 	assert.deepEqual( staleClaims( { issues, pulls, runs: [ { status: 'in_progress' } ], now: NOW } ), [], 'a run in flight may own any claim: free nothing' );
