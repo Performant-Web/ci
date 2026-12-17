@@ -187,7 +187,7 @@ test( 'healRepo files one fix issue for the nightly failures, and writes nothing
 		assert.equal( writes.length, dry ? 0 : 1 );
 		if ( dry ) continue;
 		const [ method, path, body ] = writes[ 0 ];
-		assert.deepEqual( [ method, path, body.title, body.labels ], [ 'POST', 'repos/o/r/issues', 'Fix the failing nightly (#4)', [ 'ready', 'priority:1' ] ] );
+		assert.deepEqual( [ method, path, body.title, body.labels ], [ 'POST', 'repos/o/r/issues', 'Fix the failing nightly (#4)', [ 'ready', 'priority:1', 'effort:high' ] ] );
 		assert.match( body.body, /#4 \(also open: #9\)/ );
 		assert.match( body.body, /\n## Decisions\n/ );
 	}

@@ -19,7 +19,7 @@
 		"author": "github-actions[bot]",
 		"title": "Nightly: ",
 		"fixTitle": "Fix the failing nightly",
-		"labels": [ "ready", "priority:1" ],
+		"labels": [ "ready", "priority:1", "effort:high" ],
 		"decisions": [
 			"## Decisions",
 			"- Fix every failure the newest run shows, not only the first. Several open nightly issues usually share a cause.",
