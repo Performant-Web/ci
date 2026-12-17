@@ -7,6 +7,7 @@
 	"lanes": [
 		{ "name": "Cron Manager", "repos": [ "Performant-Web/performant-cron-manager" ] },
 		{ "name": "3D viewer, PDF invoices, Activity log", "repos": [ "Performant-Web/performant-3d-viewer", "Performant-Web/performant-pdf-invoices", "Performant-Web/performant-activity-log" ] },
+		{ "name": "Link checker, Embeds, Spam protection, Order export", "repos": [ "Performant-Web/performant-broken-link-checker", "Performant-Web/performant-click-to-load-embeds", "Performant-Web/performant-spam-protection", "Performant-Web/performant-order-export" ] },
 		{ "name": "Website", "repos": [ "Performant-Web/website" ] },
 		{ "name": "Factory", "repos": [ "Performant-Web/factory", "Performant-Web/ci" ] }
 	],
@@ -17,7 +18,7 @@
 	"_usageIssue": "The pinned Actions-usage issue; a new <!-- usage-alert --> comment in the window is reported under Spend.",
 	"usageIssue": "Performant-Web/factory#188",
 	"_plugins": "The repos the six numbers count as plugins (distance to ship, stage times). Until repos.yml (factory#318) the list is kept here.",
-	"plugins": [ "Performant-Web/performant-cron-manager", "Performant-Web/performant-3d-viewer", "Performant-Web/performant-pdf-invoices", "Performant-Web/performant-activity-log" ],
+	"plugins": [ "Performant-Web/performant-cron-manager", "Performant-Web/performant-3d-viewer", "Performant-Web/performant-pdf-invoices", "Performant-Web/performant-activity-log", "Performant-Web/performant-broken-link-checker", "Performant-Web/performant-click-to-load-embeds", "Performant-Web/performant-spam-protection", "Performant-Web/performant-order-export" ],
 	"approvers": [ "Mike-pw" ],
 	"_ideMarker": "The IDE agent posts through Mike's account (#308); a comment of his starting with this is the agent's, not an answer.",
 	"ideMarker": "IDE:",

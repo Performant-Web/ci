@@ -24,6 +24,10 @@ test( 'rules: one queue per repo with a depth, approvers, the yes words, the log
 		'Performant-Web/performant-3d-viewer': { depth: 10 },
 		'Performant-Web/performant-pdf-invoices': { depth: 10 },
 		'Performant-Web/performant-activity-log': { depth: 10 },
+		'Performant-Web/performant-broken-link-checker': { depth: 10 },
+		'Performant-Web/performant-click-to-load-embeds': { depth: 10 },
+		'Performant-Web/performant-spam-protection': { depth: 10 },
+		'Performant-Web/performant-order-export': { depth: 10 },
 	} );
 	for ( const [ repo, q ] of Object.entries( RULES.queues ) ) {
 		assert.match( repo, /^Performant-Web\/[a-z0-9-]+$/ );
@@ -178,9 +182,9 @@ test( 'run over the four queues: each repo is counted against its own depth, and
 	};
 	const githubOutput = join( mkdtempSync( join( tmpdir(), 'planner-' ) ), 'out' );
 	// Depths are fixed here: this tests counting, not what planner.rules.json asks for today.
-	const rules = { ...RULES, queues: Object.fromEntries( Object.keys( RULES.queues ).map( ( repo ) => [ repo, { depth: repo === CM ? 10 : 6 } ] ) ) };
+	const rules = { ...RULES, queues: Object.fromEntries( Object.keys( byRepo ).map( ( repo ) => [ repo, { depth: repo === CM ? 10 : 6 } ] ) ) };
 	const r = await run( { api, rules, out: { githubOutput } } );
-	assert.deepEqual( asked, Object.keys( RULES.queues ) );
+	assert.deepEqual( asked, Object.keys( byRepo ) );
 	assert.deepEqual( r.states.map( ( s ) => [ s.repo.split( '/' )[ 1 ], s.depth, s.ready, s.need ] ), [
 		[ 'performant-cron-manager', 10, 3, 7 ],
 		[ 'performant-3d-viewer', 6, 6, 0 ],
@@ -232,7 +236,7 @@ test( 'planner.yml: dispatch only (the scheduler Worker, row 88; GitHub cron fir
 test( 'planner.yml: the tokens name exactly the rules\' queue repos, and the model never gets contents: write', () => {
 	const want = Object.keys( RULES.queues ).map( ( r ) => r.split( '/' )[ 1 ] ).sort().join( ',' );
 	const lists = [ ...yml.matchAll( /^ {10}repositories: ([a-z0-9,-]+)$/gm ) ].map( ( m ) => m[ 1 ] ).filter( ( l ) => l !== 'factory' );
-	assert.equal( want.split( ',' ).length, 4, 'the four plugin repos' );
+	assert.equal( want.split( ',' ).length, 8, 'the eight plugin repos' );
 	assert.ok( lists.length >= 2, 'the gate and the plan job each mint a token for the queue repos' );
 	for ( const l of lists ) {
 		assert.equal( l.split( ',' ).sort().join( ',' ), want );

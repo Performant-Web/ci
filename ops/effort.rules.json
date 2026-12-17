@@ -5,7 +5,11 @@
 		"Performant-Web/performant-cron-manager",
 		"Performant-Web/performant-3d-viewer",
 		"Performant-Web/performant-pdf-invoices",
-		"Performant-Web/performant-activity-log"
+		"Performant-Web/performant-activity-log",
+		"Performant-Web/performant-broken-link-checker",
+		"Performant-Web/performant-click-to-load-embeds",
+		"Performant-Web/performant-spam-protection",
+		"Performant-Web/performant-order-export"
 	],
 	"workflow": "developer.yml",
 	"_log": "The issue whose body is the what-broke table and whose comments are the weekly rollups.",

@@ -5,7 +5,11 @@
 		"Performant-Web/performant-cron-manager": { "depth": 10 },
 		"Performant-Web/performant-3d-viewer": { "depth": 10 },
 		"Performant-Web/performant-pdf-invoices": { "depth": 10 },
-		"Performant-Web/performant-activity-log": { "depth": 10 }
+		"Performant-Web/performant-activity-log": { "depth": 10 },
+		"Performant-Web/performant-broken-link-checker": { "depth": 10 },
+		"Performant-Web/performant-click-to-load-embeds": { "depth": 10 },
+		"Performant-Web/performant-spam-protection": { "depth": 10 },
+		"Performant-Web/performant-order-export": { "depth": 10 }
 	},
 	"_filedBatch": "Agent-filed issues (the developer's, and the reviewer's findings on merged PRs, factory row 111) start the model only when a repo has `min` of them or the oldest has waited `hours`; other work takes them along.",
 "filedBatch": {
