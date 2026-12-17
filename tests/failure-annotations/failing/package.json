@@ -3,6 +3,6 @@
 	"private": true,
 	"description": "Tests that fail on purpose, for failure-annotations-selftest.yml.",
 	"devDependencies": {
-		"@playwright/test": "1.65.2"
+		"@playwright/test": "1.66.0"
 	}
 }
