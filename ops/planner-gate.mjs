@@ -228,17 +228,20 @@ export async function applyFlips( { api, state, runUrl } ) {
 	}
 }
 
-export async function run( { api, rules = RULES, now = new Date(), runUrl = '', out = {} } ) {
+export async function run( { api, logApi = api, warn = console.log, rules = RULES, now = new Date(), runUrl = '', out = {} } ) {
 	const states = [];
 	let exhausted = {};
 	let exhaustedAt = {};
 	try {
 		const [ logRepo, logNumber ] = rules.log.split( '#' );
-		const log = await api( `repos/${ logRepo }/issues/${ logNumber }/comments?per_page=100`, { paginate: true } );
+		const log = await logApi( `repos/${ logRepo }/issues/${ logNumber }/comments?per_page=100`, { paginate: true } );
 		exhausted = exhaustedFrom( log );
 		exhaustedAt = exhaustedTimes( log );
-	} catch {
+	} catch ( e ) {
+		// Without the log every queue looks short and the model runs for nothing:
+		// say so where alarms and people see it, never silently.
 		exhausted = {};
+		warn( `::warning title=planner log unreadable::${ rules.log }: ${ String( e.message ).split( '\n' )[ 0 ].slice( 0, 160 ) }. The EXHAUSTED back-off is off for this run.` );
 	}
 	for ( const [ repo, q ] of Object.entries( rules.queues ) ) {
 		const s = await collectRepo( { api, repo, depth: q.depth, rules, now, exhausted, exhaustedAt } );
@@ -262,8 +265,8 @@ export async function run( { api, rules = RULES, now = new Date(), runUrl = '', 
 }
 
 async function main() {
-	const { GH_TOKEN, FACTS, GITHUB_OUTPUT, GITHUB_STEP_SUMMARY, RUN_URL } = process.env;
-	const r = await run( { api: makeApi( GH_TOKEN ), runUrl: RUN_URL, out: { facts: FACTS, githubOutput: GITHUB_OUTPUT, summary: GITHUB_STEP_SUMMARY } } );
+	const { GH_TOKEN, LOG_TOKEN, FACTS, GITHUB_OUTPUT, GITHUB_STEP_SUMMARY, RUN_URL } = process.env;
+	const r = await run( { api: makeApi( GH_TOKEN ), logApi: makeApi( LOG_TOKEN || GH_TOKEN ), runUrl: RUN_URL, out: { facts: FACTS, githubOutput: GITHUB_OUTPUT, summary: GITHUB_STEP_SUMMARY } } );
 	console.log( r.work ? `Work: ${ r.reasons.join( '; ' ) }` : 'No work: the model does not run.' );
 }
 

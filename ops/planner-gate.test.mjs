@@ -319,3 +319,28 @@ test( 'exhausted holds through SPEC edits for a day, and ends when ROADMAP chang
 	assert.equal( s.need, 0 );
 	assert.equal( decide( [ s ] ).work, false );
 } );
+
+// 12-16: the gate's token named only the plugin repos, so reading the private
+// factory's log issue failed, the error was swallowed, and the planner ran every
+// two hours to find nothing. The log has its own token, and a failure is said.
+test( 'the EXHAUSTED log is read with its own client, and an unreadable log is a warning', async () => {
+	const log = [ { body: 'EXHAUSTED: performant-cron-manager@aaaaaaa+bbbbbbb', created_at: new Date().toISOString() } ];
+	const rules = { ...RULES, queues: { [ CM ]: { depth: 10 } } };
+	const api = async ( path ) => {
+		if ( path.includes( '/contents/' ) ) {
+			return { sha: path.endsWith( 'SPEC.md' ) ? 'aaaaaaa1' : 'bbbbbbb1' };
+		}
+		if ( path.includes( 'factory' ) ) {
+			throw new Error( 'GET: 404 Not Found' );
+		}
+		return [];
+	};
+	const quiet = await run( { api, logApi: async () => log, rules, warn: assert.fail } );
+	assert.equal( quiet.work, false, 'nothing left to draft: the model does not run' );
+	const said = [];
+	const loud = await run( { api, rules, warn: ( m ) => said.push( m ) } );
+	assert.equal( loud.work, true );
+	assert.match( said.join(), /^::warning title=planner log unreadable::/ );
+	assert.match( yml, /LOG_TOKEN: \$\{\{ steps\.log\.outputs\.token \}\}/ );
+	assert.match( yml, /repositories: factory\n {10}permission-issues: read/ );
+} );
