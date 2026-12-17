@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { healRepo, RULES, run, staleClaims, unarmedDependabot, unlabelledAgentIssues, unreviewed } from './heal.mjs';
+import { healRepo, nightlyToFix, RULES, run, staleClaims, unarmedDependabot, unlabelledAgentIssues, unreviewed } from './heal.mjs';
 
 const NOW = Date.parse( '2026-12-14T03:00:00Z' );
 const H = 36e5;
@@ -156,4 +156,39 @@ test( 'alarms.yml heal job: token repos match the rules, writes issues and pull-
 	assert.match( job, /permission-actions: write/, 'dispatches review.yml (rule 4)' );
 	assert.doesNotMatch( job, /permission-contents: write|permission-workflows/ );
 	assert.match( job, /run: node ops\/heal\.mjs/ );
+} );
+
+const nightly = ( number, labels = [], over = {} ) => issue( number, labels, { title: 'Nightly: bin/check --full fails on main', user: { login: 'github-actions[bot]' }, body: 'The log.', ...over } );
+
+const fix = ( number, state, closed_at = null ) => issue( number, [ 'ready', 'priority:1' ], { state, closed_at, title: 'Fix the failing nightly (#4)' } );
+const at = { 4: '2026-12-14T01:00:00Z', 9: '2026-12-14T02:00:00Z' };
+
+test( 'nightlyToFix: the oldest; none while our fix is open, or closed after the newest failure', () => {
+	const issues = [ nightly( 9 ), nightly( 4 ) ];
+	const pick = ( fixes ) => nightlyToFix( { issues, fixes, failedAt: at } )?.number ?? null;
+	assert.equal( pick( [] ), 4 );
+	assert.equal( pick( [ fix( 20, 'open' ) ] ), null );
+	assert.equal( pick( [ fix( 20, 'closed', '2026-12-14T02:30:00Z' ) ] ), null, 'the next nightly decides' );
+	assert.equal( pick( [ fix( 20, 'closed', '2026-12-14T01:30:00Z' ) ] ), 4, '#9 failed again after the fix' );
+	assert.equal( pick( [ { ...fix( 20, 'open' ), user: { login: 'someone' } } ] ), 4, "an outsider's issue doesn't hold it back" );
+	const other = [ nightly( 4, [], { user: { login: 'someone' } } ), nightly( 5, [], { title: 'A bug' } ), nightly( 6, [], { state: 'closed' } ), nightly( 7, [], { pull_request: {} } ) ];
+	assert.equal( nightlyToFix( { issues: other, fixes: [], failedAt: {} } ), null );
+} );
+
+test( 'healRepo files one fix issue for the nightly failures, and writes nothing on a dry run', async () => {
+	for ( const dry of [ false, true ] ) {
+		const writes = [];
+		const api = async ( path, o = {} ) => {
+			if ( o.method ) return void writes.push( [ o.method, path, o.body ] );
+			return path.includes( '/issues?state=open' ) ? [ nightly( 9 ), nightly( 4 ) ] : path.includes( '/runs?' ) ? { workflow_runs: [] } : path.includes( '/comments' ) ? [ { user: { login: 'github-actions[bot]' }, created_at: at[ 4 ] } ] : [];
+		};
+		const did = await healRepo( { api, repo: 'o/r', bot: RULES.bot, now: NOW, dry } );
+		assert.deepEqual( did, [ 'filed a fix issue for the nightly failure #4: nobody was on it' ] );
+		assert.equal( writes.length, dry ? 0 : 1 );
+		if ( dry ) continue;
+		const [ method, path, body ] = writes[ 0 ];
+		assert.deepEqual( [ method, path, body.title, body.labels ], [ 'POST', 'repos/o/r/issues', 'Fix the failing nightly (#4)', [ 'ready', 'priority:1', 'effort:high' ] ] );
+		assert.match( body.body, /#4 \(also open: #9\)/ );
+		assert.match( body.body, /\n## Decisions\n/ );
+	}
 } );
