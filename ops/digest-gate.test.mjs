@@ -307,7 +307,7 @@ test( 'digest.yml: the gate first and alone on a quiet day; the model reads only
 		assert.doesNotMatch( j, /gh issue comment/ );
 	}
 	const post_sh = readFileSync( new URL( './brief-post.sh', import.meta.url ), 'utf8' );
-	assert.match( post_sh, /gh issue edit "\$\{ref#\*#\}" -R "\$\{ref%#\*\}" --body-file "\$1"\ngh issue comment "\$\{ref#\*#\}" -R "\$\{ref%#\*\}" --body "Brief for \$2 ready\."/ );
+	assert.match( post_sh, /title="Factory \$\{BASH_REMATCH\[3\]\}\/\$\{BASH_REMATCH\[2\]\}\/\$\{BASH_REMATCH\[1\]\}"\ngh issue edit "\$\{ref#\*#\}" -R "\$\{ref%#\*\}" --title "\$title" --body-file "\$1"\ngh issue comment "\$\{ref#\*#\}" -R "\$\{ref%#\*\}" --body "Brief for \$2 ready\."/ );
 	assert.match( RULES.brief, /^Performant-Web\/factory#\d+$/ );
 	assert.equal( ( yml.match( /zizmor: ignore\[github-app\]/g ) || [] ).length, 1, 'one org-wide token, read-only, with its reason' );
 } );
