@@ -11,8 +11,8 @@ const issue = ( number, labels, over = {} ) => ( { number, state: 'open', labels
 const claimed = ( number, hoursAgo, over = {} ) => issue( number, [ 'ready', 'agent-working' ], { events: [ { event: 'labeled', label: { name: 'agent-working' }, created_at: new Date( NOW - hoursAgo * H ).toISOString() } ], ...over } );
 const agentPr = ( number, over = {} ) => ( { number: 90 + number, state: 'open', draft: false, head: { ref: `agent/${ number }-x` }, user: { login: 'performant-agent[bot]' }, auto_merge: null, ...over } );
 
-test( 'rules: the 26 plugin repos, the bot, the developer workflow, 1 h, the state labels', () => {
-	assert.equal( RULES.repos.length, 26 );
+test( 'rules: the 32 plugin repos, the bot, the developer workflow, 1 h, the state labels', () => {
+	assert.equal( RULES.repos.length, 32 );
 	assert.equal( RULES.bot, 'performant-agent[bot]' );
 	assert.equal( RULES.workflow, 'developer.yml' );
 	assert.equal( RULES.staleHours, 1 );
