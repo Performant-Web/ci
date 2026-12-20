@@ -27,7 +27,13 @@
 		"Performant-Web/performant-schema-markup",
 		"Performant-Web/performant-seo-title-testing",
 		"Performant-Web/performant-site-search",
-		"Performant-Web/performant-visual-regression-testing"
+		"Performant-Web/performant-visual-regression-testing",
+		"Performant-Web/performant-accounting-sync",
+		"Performant-Web/performant-customer-portal",
+		"Performant-Web/performant-dropshipping-guard",
+		"Performant-Web/performant-made-to-order",
+		"Performant-Web/performant-product-feed-diagnostics",
+		"Performant-Web/performant-quantity-calculator"
 	],
 	"workflow": "developer.yml",
 	"_log": "The issue whose body is the what-broke table and whose comments are the weekly rollups.",

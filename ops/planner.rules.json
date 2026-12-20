@@ -27,7 +27,13 @@
 		"Performant-Web/performant-schema-markup": { "depth": 10 },
 		"Performant-Web/performant-seo-title-testing": { "depth": 10 },
 		"Performant-Web/performant-site-search": { "depth": 10 },
-		"Performant-Web/performant-visual-regression-testing": { "depth": 10 }
+		"Performant-Web/performant-visual-regression-testing": { "depth": 10 },
+		"Performant-Web/performant-accounting-sync": { "depth": 10 },
+		"Performant-Web/performant-customer-portal": { "depth": 10 },
+		"Performant-Web/performant-dropshipping-guard": { "depth": 10 },
+		"Performant-Web/performant-made-to-order": { "depth": 10 },
+		"Performant-Web/performant-product-feed-diagnostics": { "depth": 10 },
+		"Performant-Web/performant-quantity-calculator": { "depth": 10 }
 	},
 	"_filedBatch": "Agent-filed issues (the developer's, and the reviewer's findings on merged PRs, factory row 111) start the model only when a repo has `min` of them or the oldest has waited `hours`; other work takes them along.",
 "filedBatch": {
