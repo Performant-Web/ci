@@ -28,6 +28,24 @@ test( 'rules: one queue per repo with a depth, approvers, the yes words, the log
 		'Performant-Web/performant-click-to-load-embeds': { depth: 10 },
 		'Performant-Web/performant-spam-protection': { depth: 10 },
 		'Performant-Web/performant-order-export': { depth: 10 },
+		'Performant-Web/performant-dealer-locator': { depth: 10 },
+		'Performant-Web/performant-ab-testing': { depth: 10 },
+		'Performant-Web/performant-accessibility-checker': { depth: 10 },
+		'Performant-Web/performant-content-decay-alerts': { depth: 10 },
+		'Performant-Web/performant-core-web-vitals-monitor': { depth: 10 },
+		'Performant-Web/performant-document-library': { depth: 10 },
+		'Performant-Web/performant-email-log': { depth: 10 },
+		'Performant-Web/performant-forms-to-crm': { depth: 10 },
+		'Performant-Web/performant-header-footer-code': { depth: 10 },
+		'Performant-Web/performant-headless-toolkit': { depth: 10 },
+		'Performant-Web/performant-indexing-status': { depth: 10 },
+		'Performant-Web/performant-internal-linking': { depth: 10 },
+		'Performant-Web/performant-llms-txt': { depth: 10 },
+		'Performant-Web/performant-pdf-viewer': { depth: 10 },
+		'Performant-Web/performant-schema-markup': { depth: 10 },
+		'Performant-Web/performant-seo-title-testing': { depth: 10 },
+		'Performant-Web/performant-site-search': { depth: 10 },
+		'Performant-Web/performant-visual-regression-testing': { depth: 10 },
 	} );
 	for ( const [ repo, q ] of Object.entries( RULES.queues ) ) {
 		assert.match( repo, /^Performant-Web\/[a-z0-9-]+$/ );
@@ -236,7 +254,7 @@ test( 'planner.yml: dispatch only (the scheduler Worker, row 88; GitHub cron fir
 test( 'planner.yml: the tokens name exactly the rules\' queue repos, and the model never gets contents: write', () => {
 	const want = Object.keys( RULES.queues ).map( ( r ) => r.split( '/' )[ 1 ] ).sort().join( ',' );
 	const lists = [ ...yml.matchAll( /^ {10}repositories: ([a-z0-9,-]+)$/gm ) ].map( ( m ) => m[ 1 ] ).filter( ( l ) => l !== 'factory' );
-	assert.equal( want.split( ',' ).length, 8, 'the eight plugin repos' );
+	assert.equal( want.split( ',' ).length, 26, 'the 26 plugin repos (12-19: 18 more)' );
 	assert.ok( lists.length >= 2, 'the gate and the plan job each mint a token for the queue repos' );
 	for ( const l of lists ) {
 		assert.equal( l.split( ',' ).sort().join( ',' ), want );

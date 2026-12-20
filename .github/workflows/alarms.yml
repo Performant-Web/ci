@@ -135,7 +135,7 @@ jobs:
           app-id: ${{ vars.AGENT_APP_ID }}
           private-key: ${{ secrets.AGENT_APP_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
-          repositories: performant-cron-manager,performant-3d-viewer,performant-pdf-invoices,performant-activity-log,performant-broken-link-checker,performant-click-to-load-embeds,performant-spam-protection,performant-order-export
+          repositories: performant-cron-manager,performant-3d-viewer,performant-pdf-invoices,performant-activity-log,performant-broken-link-checker,performant-click-to-load-embeds,performant-spam-protection,performant-order-export,performant-dealer-locator,performant-ab-testing,performant-accessibility-checker,performant-content-decay-alerts,performant-core-web-vitals-monitor,performant-document-library,performant-email-log,performant-forms-to-crm,performant-header-footer-code,performant-headless-toolkit,performant-indexing-status,performant-internal-linking,performant-llms-txt,performant-pdf-viewer,performant-schema-markup,performant-seo-title-testing,performant-site-search,performant-visual-regression-testing
           permission-issues: write
           permission-pull-requests: write
           # actions: write only to dispatch review.yml (rule 4); nothing else is written there.
