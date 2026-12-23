@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { answerOf, collectRepo, decide, factsMarkdown, proposedAt, queueState, RULES, run, exhaustedFrom, exhaustedTimes, stillExhausted } from './planner-gate.mjs';
+import { answerOf, collectRepo, decide, pick, factsMarkdown, proposedAt, queueState, RULES, run, exhaustedFrom, exhaustedTimes, stillExhausted } from './planner-gate.mjs';
 
 const fixture = ( name ) => JSON.parse( readFileSync( new URL( `./fixtures/${ name }.json`, import.meta.url ), 'utf8' ) );
 const CM = 'Performant-Web/performant-cron-manager';
@@ -215,8 +215,9 @@ test( 'run over the four queues: each repo is counted against its own depth, and
 		[ 'performant-pdf-invoices', 6, 4, 2 ],
 		[ 'performant-activity-log', 6, 0, 6 ],
 	] );
-	assert.equal( readFileSync( githubOutput, 'utf8' ), 'work=true\nrepos=performant-cron-manager,performant-pdf-invoices,performant-activity-log\ncount=15\n' );
-	assert.match( r.md, /### Performant-Web\/performant-3d-viewer\n\n- Queue: 6 unclaimed `ready` \(0 claimed\), 0 `proposed` \(0 waiting for Mike\)\. Depth 6\.\n- The queue is full: draft nothing here\./ );
+	// Shortest queue first (ci#66); a full queue isn't sent to the model at all.
+	assert.equal( readFileSync( githubOutput, 'utf8' ), 'work=true\nrepos=performant-activity-log,performant-cron-manager,performant-pdf-invoices\ncount=15\n' );
+	assert.doesNotMatch( r.md, /performant-3d-viewer/ );
 	assert.match( r.md, /\*\*Draft 6 new issue\(s\)\*\* from ROADMAP order\. The repo is checked out read-only in repos\/performant-activity-log\// );
 } );
 
@@ -371,4 +372,25 @@ test( 'the EXHAUSTED log is read with its own client, and an unreadable log is a
 	assert.match( said.join(), /^::warning title=planner log unreadable::/ );
 	assert.match( yml, /LOG_TOKEN: \$\{\{ steps\.log\.outputs\.token \}\}/ );
 	assert.match( yml, /repositories: factory\n {10}permission-issues: read/ );
+} );
+
+// ci#66: one run across 32 plugins hit the 60-turn cap and drafted nothing.
+test( 'pick: at most maxReposPerRun repos with work, the shortest queues first; the rest wait for the next run', () => {
+	const st = ( name, ready, need ) => ( { repo: `Performant-Web/${ name }`, depth: 10, ready, need, flips: [], fold: [], parked: [], filed: [] } );
+	const states = [ st( 'a', 9, 1 ), st( 'full', 10, 0 ), st( 'b', 0, 10 ), st( 'c', 5, 5 ), st( 'd', 0, 10 ) ];
+	const { picked, deferred } = pick( states, { max: 2 } );
+	assert.deepEqual( picked.map( ( s ) => s.repo.split( '/' )[ 1 ] ), [ 'b', 'd' ], 'empty queues first, ties in rules order' );
+	assert.deepEqual( deferred.map( ( s ) => s.repo.split( '/' )[ 1 ] ), [ 'c', 'a' ] );
+	assert.equal( pick( states ).picked.length, 4, 'no cap: every repo with work, never a full one' );
+	assert.equal( RULES.maxReposPerRun, 6 );
+} );
+
+test( 'run: repos past the cap are left out of the facts and the token, and named for the next run', async () => {
+	const repos = [ 'one', 'two', 'three' ].map( ( n ) => `Performant-Web/performant-${ n }` );
+	const api = async () => [];
+	const out = mkdtempSync( join( tmpdir(), 'planner-' ) );
+	const r = await run( { api, rules: { ...RULES, maxReposPerRun: 2, queues: Object.fromEntries( repos.map( ( x ) => [ x, { depth: 3 } ] ) ) }, out: { githubOutput: join( out, 'o' ), summary: join( out, 's' ) } } );
+	assert.equal( readFileSync( join( out, 'o' ), 'utf8' ), 'work=true\nrepos=performant-one,performant-two\ncount=6\n' );
+	assert.doesNotMatch( r.md, /performant-three/ );
+	assert.match( readFileSync( join( out, 's' ), 'utf8' ), /Next run \(at most 2 repos a run, shortest queues first\): performant-three\./ );
 } );
