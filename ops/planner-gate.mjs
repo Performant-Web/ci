@@ -165,6 +165,18 @@ export function decide( states, { now = new Date(), batch = RULES.filedBatch ?? 
 	return { work: reasons.length > 0, reasons };
 }
 
+// At most `max` repos per run, the shortest queues first (ci#66, Mike 12-23 00:40):
+// one run across 32 plugins hit the planner's 60-turn cap and drafted nothing.
+// The rest wait for the next run, two hours later. Only repos decide() would
+// start the model for are picked, so a full queue never takes a slot.
+export function pick( states, { max = RULES.maxReposPerRun ?? Infinity, now = new Date(), batch = RULES.filedBatch ?? { min: 1, hours: 0 } } = {} ) {
+	const withWork = states
+		.map( ( s, i ) => ( { s, i } ) )
+		.filter( ( { s } ) => decide( [ s ], { now, batch } ).work )
+		.sort( ( a, b ) => ( a.s.ready + a.s.flips.length ) - ( b.s.ready + b.s.flips.length ) || a.i - b.i );
+	return { picked: withWork.slice( 0, max ).map( ( x ) => x.s ), deferred: withWork.slice( max ).map( ( x ) => x.s ) };
+}
+
 // What the model reads. Facts only; the prompt (factory/prompts/planner.md) says what to do with them.
 export function factsMarkdown( states, now = new Date() ) {
 	const lines = [ `## This run (planner.yml, ${ now.toISOString().slice( 0, 10 ) })`, '' ];
@@ -248,20 +260,22 @@ export async function run( { api, logApi = api, warn = console.log, rules = RULE
 		await applyFlips( { api, state: s, runUrl } );
 		states.push( s );
 	}
-	const d = decide( states );
-	const md = factsMarkdown( states, now );
+	const { picked, deferred } = pick( states, { max: rules.maxReposPerRun ?? Infinity, now, batch: rules.filedBatch } );
+	const d = decide( picked, { now, batch: rules.filedBatch } );
+	const md = factsMarkdown( picked, now );
+	const later = deferred.length ? `\n\nNext run (at most ${ rules.maxReposPerRun } repos a run, shortest queues first): ${ deferred.map( ( s ) => s.repo.split( '/' )[ 1 ] ).join( ', ' ) }.` : '';
 	if ( out.facts ) {
-		writeFileSync( `${ out.facts }.json`, JSON.stringify( { states, ...d, at: now.toISOString() }, null, '\t' ) );
+		writeFileSync( `${ out.facts }.json`, JSON.stringify( { states: picked, deferred: deferred.map( ( s ) => s.repo ), ...d, at: now.toISOString() }, null, '\t' ) );
 		writeFileSync( `${ out.facts }.md`, md );
 	}
 	if ( out.githubOutput ) {
-		const repos = states.filter( ( s ) => s.need > 0 || s.fold.length || s.parked?.length || s.filed?.length ).map( ( s ) => s.repo.split( '/' )[ 1 ] ).join( ',' );
-		appendFileSync( out.githubOutput, `work=${ d.work }\nrepos=${ repos }\ncount=${ states.reduce( ( n, s ) => n + s.need, 0 ) }\n` );
+		const repos = picked.map( ( s ) => s.repo.split( '/' )[ 1 ] ).join( ',' );
+		appendFileSync( out.githubOutput, `work=${ d.work }\nrepos=${ repos }\ncount=${ picked.reduce( ( n, s ) => n + s.need, 0 ) }\n` );
 	}
 	if ( out.summary ) {
-		appendFileSync( out.summary, `### Planner gate\n\n${ d.work ? `Work for the model:\n${ d.reasons.map( ( r ) => `- ${ r }` ).join( '\n' ) }` : 'Every queue is at depth and nothing to fold: the model does not run.' }\n\n${ md }\n` );
+		appendFileSync( out.summary, `### Planner gate\n\n${ d.work ? `Work for the model:\n${ d.reasons.map( ( r ) => `- ${ r }` ).join( '\n' ) }` : 'Every queue is at depth and nothing to fold: the model does not run.' }${ later }\n\n${ md }\n` );
 	}
-	return { states, ...d, md };
+	return { states, picked, deferred, ...d, md };
 }
 
 async function main() {

@@ -44,6 +44,8 @@
 	"filedHandled": [ "ready", "provisional", "hardening", "owner-does", "proposed", "needs-human", "agent-working", "triage" ],
 	"_exhaustedHours": "After the planner reports a repo's scope EXHAUSTED, a SPEC.md change alone does not ask it to draft again for this many hours; a ROADMAP.md change does at once.",
 	"exhaustedHours": 24,
+	"_maxReposPerRun": "At most this many repos go to the model in one run, the shortest queues first; the rest wait for the next run (ci#66, 2026-12-23: one run across 32 plugins hit the 60-turn cap in planner.yml and drafted nothing). 6 repos fit in 60 turns with room for reading.",
+	"maxReposPerRun": 6,
 "_approvers": "Whose answer on a `proposed` issue counts. A plain yes flips the labels here; anything else is folded into the issue by the model.",
 	"approvers": [ "Mike-pw" ],
 	"_ideMarker": "The IDE agent posts through Mike's account (#308); a comment of his starting with this is the agent's, never an answer (as in digest.rules.json).",
