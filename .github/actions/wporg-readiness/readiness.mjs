@@ -79,6 +79,12 @@ const DEV_FILES = [
 // bundled-libs, remote-assets and outbound-host rules do.
 const VENDORED = /(^|\/)(vendor|vendor-prefixed|node_modules)\//;
 
+// CSS's url( with a remote address. Outside a stylesheet only the lower-case form
+// counts: JavaScript's `new URL( 'https://…' )` parses an address and loads
+// nothing, and an unchanged PDF.js has several (#69).
+const CSS_URL = /url\(\s*['"]?https?:/;
+const CSS_URL_ANY_CASE = new RegExp( CSS_URL, 'i' );
+
 // Libraries WordPress ships: a plugin uses core's copy.
 const CORE_LIBS = [
 	/(^|\/)jquery([.-][\w.-]*)?\.js$/i,
@@ -363,7 +369,7 @@ export function check( files, { bannedTags = [], allowedHosts = [], distignore =
 		if ( /powered\s+by/i.test( code.replace( /^<\?php/, '' ) ) && ! vendored ) {
 			add( 'powered-by', '"powered by" output', p );
 		}
-		if ( /(wp_(enqueue|register)_(script|style)\s*\([^;]*?['"]https?:\/\/)|(<script[^>]+src=["']https?:)|(<link[^>]+href=["']https?:[^"']+\.css)|(<img[^>]+src=["']https?:)|(url\(\s*['"]?https?:)|(@import\s+(url\()?\s*['"]?https?:)/i.test( code ) ) {
+		if ( /(wp_(enqueue|register)_(script|style)\s*\([^;]*?['"]https?:\/\/)|(<script[^>]+src=["']https?:)|(<link[^>]+href=["']https?:[^"']+\.css)|(<img[^>]+src=["']https?:)|(@import\s+(url\()?\s*['"]?https?:)/i.test( code ) || ( /\.css$/i.test( p ) ? CSS_URL_ANY_CASE : CSS_URL ).test( code ) ) {
 			add( 'remote-assets', 'a script, style or image loaded from a remote URL', p );
 		}
 		for ( const h of hostsIn( code ) ) {

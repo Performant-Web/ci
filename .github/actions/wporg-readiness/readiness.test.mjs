@@ -141,3 +141,11 @@ test( 'headers and readme parse as WordPress reads them', () => {
 	assert.equal( r.sections[ 'external services' ].trim(), 'foo' );
 	assert.equal( r.sections.faq.trim(), 'bar' );
 } );
+
+test( 'remote-assets: `new URL( "https://…" )` in JavaScript loads nothing; a CSS url() with a remote address does (#69)', () => {
+	const opts = { allowedHosts: [ 'cdn.example.net' ] };
+	const has = ( failures ) => rulesOf( failures ).includes( 'remote-assets' );
+	assert.equal( has( zipWith( ( f ) => f.write( 'assets/vendor/lib.mjs', 'export const ok = new URL("https://cdn.example.net/x").href;\n' ), opts ) ), false );
+	assert.equal( has( zipWith( ( f ) => f.write( 'assets/inject.js', "document.body.style.background = 'url(https://cdn.example.net/a.png)';\n" ), opts ) ), true );
+	assert.equal( has( zipWith( ( f ) => f.write( 'assets/site.css', 'body { background: URL("https://cdn.example.net/a.png"); }\n' ), opts ) ), true );
+} );
