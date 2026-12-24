@@ -326,13 +326,19 @@ test( 'agent-filed issues start the model as a batch: enough of them, or one tha
 // 12-16 (factory#328): the planner ran every two hours overnight with nothing to draft.
 test( 'an agent-filed issue that is already labelled is not waiting for the planner', () => {
 	const filed = ( number, ...names ) => ( { number, state: 'open', created_at: '2026-12-15T00:00:00Z', labels: [ 'agent-filed', ...names ].map( ( name ) => ( { name } ) ) } );
-	const issues = [ filed( 1 ), filed( 2, 'ready' ), filed( 3, 'hardening' ), filed( 4, 'owner-does' ), filed( 5, 'triage' ), filed( 6, 'ready', 'agent-working' ), filed( 7, 'needs-human' ), filed( 8, 'review-finding' ) ];
+	const issues = [ filed( 1 ), filed( 2, 'ready' ), filed( 3, 'hardening', 'ready' ), filed( 4, 'owner-does' ), filed( 5, 'triage' ), filed( 6, 'ready', 'agent-working' ), filed( 7, 'needs-human' ), filed( 8, 'review-finding' ) ];
 	const s = queueState( { repo: 'Performant-Web/x', depth: 0, issues, answers: {} } );
 	assert.deepEqual( s.filed, [ 1, 8 ] );
 	const none = queueState( { repo: 'Performant-Web/x', depth: 0, issues: issues.filter( ( i ) => ! [ 1, 8 ].includes( i.number ) ), answers: {} } );
 	assert.deepEqual( none.filed, [] );
 	assert.equal( none.filedOldest, null );
 	assert.equal( decide( [ none ] ).work, false );
+} );
+
+// Factory row 131 (12-24): hardening runs after features, so one without Decisions is the planner's to write up.
+test( 'a hardening issue without ready is waiting for the planner', () => {
+	const issue = { number: 1, state: 'open', created_at: '2026-12-15T00:00:00Z', labels: [ { name: 'agent-filed' }, { name: 'hardening' } ] };
+	assert.deepEqual( queueState( { repo: 'Performant-Web/x', depth: 0, issues: [ issue ], answers: {} } ).filed, [ 1 ] );
 } );
 
 test( 'exhausted holds through SPEC edits for a day, and ends when ROADMAP changes', () => {
