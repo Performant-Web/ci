@@ -114,7 +114,7 @@ export function queueState( { repo, depth, issues, answers, scope = null, exhaus
 	const parked = proposed.filter( ( i ) => ! has( i, 'needs-human' ) && ! answers[ i.number ] ).map( ( i ) => i.number );
 	// Defects the developer filed (ci heal labels them agent-filed): the planner reads them (prompts/planner.md 1a).
 	// Only the ones still to read: one already labelled (rules.filedHandled) stays
-	// open for the developer, Mike or the hardening pass, and counting it started a
+	// open for the developer or Mike, and counting it started a
 	// run every two hours with nothing to do (12-16).
 	const toRead = open.filter( ( i ) => has( i, 'agent-filed' ) && ! handled( i ) );
 	const filed = toRead.map( ( i ) => i.number );

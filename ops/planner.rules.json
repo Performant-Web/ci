@@ -40,8 +40,8 @@
 "min": 3,
 "hours": 6
 },
-"_filedHandled": "An agent-filed issue carrying one of these is not waiting for the planner: it is decided (ready, provisional, hardening, owner-does, proposed), with a person (needs-human), being built (agent-working), or not the planner's to touch (triage).",
-	"filedHandled": [ "ready", "provisional", "hardening", "owner-does", "proposed", "needs-human", "agent-working", "triage" ],
+"_filedHandled": "An agent-filed issue carrying one of these is not waiting for the planner: it is decided (ready, provisional, owner-does, proposed), with a person (needs-human), being built (agent-working), or not the planner's to touch (triage). `hardening` alone is not on the list since factory row 131 (2026-12-24): those need their Decisions written, and get `ready` with them.",
+	"filedHandled": [ "ready", "provisional", "owner-does", "proposed", "needs-human", "agent-working", "triage" ],
 	"_exhaustedHours": "After the planner reports a repo's scope EXHAUSTED, a SPEC.md change alone does not ask it to draft again for this many hours; a ROADMAP.md change does at once.",
 	"exhaustedHours": 24,
 	"_maxReposPerRun": "At most this many repos go to the model in one run, the shortest queues first; the rest wait for the next run (ci#66, 2026-12-23: one run across 32 plugins hit the 60-turn cap in planner.yml and drafted nothing). 6 repos fit in 60 turns with room for reading.",
