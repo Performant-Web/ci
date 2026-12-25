@@ -31,7 +31,9 @@ concurrency:
 jobs:
   alarms:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # 25 since 2026-12-25 (10 before): with 68 plugin repos the rules take longer than 10 minutes, and every run
+    # from 05:37 to 16:17 Toronto that day was cancelled at the limit, so no alarm was checked for ten hours.
+    timeout-minutes: 25
     permissions:
       contents: read
       actions: read # the newest crawl's result (rule 6)
@@ -115,7 +117,8 @@ jobs:
   # rule that owns it. Its summary is what the digest reads.
   heal:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # 15 since 2026-12-25 (5 before): a run took 4 min 36 s with 68 repos.
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
