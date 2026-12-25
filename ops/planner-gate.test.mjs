@@ -55,6 +55,18 @@ test( 'rules: one queue per repo with a depth, approvers, the yes words, the log
 		'Performant-Web/performant-failure-drills': { depth: 10 },
 		'Performant-Web/performant-maintenance-mode': { depth: 10 },
 		'Performant-Web/performant-circuit-breaker': { depth: 10 },
+		'Performant-Web/performant-plugin-conflict-finder': { depth: 10 },
+		'Performant-Web/performant-webp-and-avif-converter': { depth: 10 },
+		'Performant-Web/performant-script-manager': { depth: 10 },
+		'Performant-Web/performant-local-fonts': { depth: 10 },
+		'Performant-Web/performant-plugin-rollback': { depth: 10 },
+		'Performant-Web/performant-launch-checklist': { depth: 10 },
+		'Performant-Web/performant-duplicate-page': { depth: 10 },
+		'Performant-Web/performant-private-analytics': { depth: 10 },
+		'Performant-Web/performant-admin-notices-manager': { depth: 10 },
+		'Performant-Web/performant-disable-comments': { depth: 10 },
+		'Performant-Web/performant-site-notice': { depth: 10 },
+		'Performant-Web/performant-error-log-viewer': { depth: 10 },
 	} );
 	for ( const [ repo, q ] of Object.entries( RULES.queues ) ) {
 		assert.match( repo, /^Performant-Web\/[a-z0-9-]+$/ );
@@ -264,7 +276,7 @@ test( 'planner.yml: dispatch only (the scheduler Worker, row 88; GitHub cron fir
 test( 'planner.yml: the tokens name exactly the rules\' queue repos, and the model never gets contents: write', () => {
 	const want = Object.keys( RULES.queues ).map( ( r ) => r.split( '/' )[ 1 ] ).sort().join( ',' );
 	const lists = [ ...yml.matchAll( /^ {10}repositories: ([a-z0-9,-]+)$/gm ) ].map( ( m ) => m[ 1 ] ).filter( ( l ) => l !== 'factory' );
-	assert.equal( want.split( ',' ).length, 35, 'the 35 plugin repos (12-19: 24 more; 12-24: Failure Drills, Maintenance Mode and Circuit Breaker)' );
+	assert.equal( want.split( ',' ).length, 47, 'the 47 plugin repos (12-19: 24 more; 12-24: three; 12-25: twelve from the backlog)' );
 	assert.ok( lists.length >= 2, 'the gate and the plan job each mint a token for the queue repos' );
 	for ( const l of lists ) {
 		assert.equal( l.split( ',' ).sort().join( ',' ), want );
