@@ -21,6 +21,11 @@ on:
   schedule:
     - cron: "7,37 * * * *"
   workflow_dispatch:
+    inputs:
+      alarms:
+        description: Run the alarm rules now, whatever the hour
+        type: boolean
+        default: false
 
 permissions: {}
 
@@ -107,7 +112,19 @@ jobs:
           SECURITY_TOKEN: ${{ steps.security.outputs.token }}
           ORG: ${{ github.repository_owner }}
           HOME: ${{ github.repository_owner }}/factory
-        run: node ops/alarms.mjs
+          FORCE: ${{ inputs.alarms }}
+        # The rules read every repo, and one run used about 12,000 GitHub API calls on 2026-12-25 with
+        # 78 repos: the agent app's whole hourly allowance, which every repo's picker shares. Twice an
+        # hour, that left the pickers nothing (27 calls left at 18:53 Toronto). So the rules run four
+        # times a day, in the run that starts at minute 7 of 00, 06, 12 and 18 UTC, until they read
+        # less (factory#1056). Heal, below, still runs every time.
+        run: |
+          hour=$(date -u +%-H); minute=$(date -u +%-M)
+          if [ "$FORCE" != "true" ] && { [ $(( hour % 6 )) -ne 0 ] || [ "$minute" -ge 30 ]; }; then
+            echo "Alarm rules skipped this run: they run at 00:07, 06:07, 12:07 and 18:07 UTC (factory#1056)." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          node ops/alarms.mjs
 
   # Heal (ops/heal.mjs; factory#402 round 5): the stuck states that are
   # mechanical to fix are fixed, not alarmed: a stale `agent-working` claim is
