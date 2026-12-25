@@ -60,7 +60,11 @@
 		"Performant-Web/performant-opening-hours",
 		"Performant-Web/performant-team-directory",
 		"Performant-Web/performant-redirects",
-		"Performant-Web/performant-table-of-contents"
+		"Performant-Web/performant-table-of-contents",
+		"Performant-Web/performant-checkout-test",
+		"Performant-Web/performant-checkout-fields",
+		"Performant-Web/performant-sequential-order-numbers",
+		"Performant-Web/performant-webhook-log"
 	],
 	"workflow": "developer.yml",
 	"_log": "The issue whose body is the what-broke table and whose comments are the weekly rollups.",
