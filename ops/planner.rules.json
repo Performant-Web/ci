@@ -60,7 +60,11 @@
 		"Performant-Web/performant-opening-hours": { "depth": 10 },
 		"Performant-Web/performant-team-directory": { "depth": 10 },
 		"Performant-Web/performant-redirects": { "depth": 10 },
-		"Performant-Web/performant-table-of-contents": { "depth": 10 }
+		"Performant-Web/performant-table-of-contents": { "depth": 10 },
+		"Performant-Web/performant-checkout-test": { "depth": 10 },
+		"Performant-Web/performant-checkout-fields": { "depth": 10 },
+		"Performant-Web/performant-sequential-order-numbers": { "depth": 10 },
+		"Performant-Web/performant-webhook-log": { "depth": 10 }
 	},
 	"_filedBatch": "Agent-filed issues (the developer's, and the reviewer's findings on merged PRs, factory row 111) start the model only when a repo has `min` of them or the oldest has waited `hours`; other work takes them along.",
 "filedBatch": {
