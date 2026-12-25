@@ -35,7 +35,8 @@
 		"Performant-Web/performant-product-feed-diagnostics",
 		"Performant-Web/performant-quantity-calculator",
 		"Performant-Web/performant-failure-drills",
-		"Performant-Web/performant-maintenance-mode"
+		"Performant-Web/performant-maintenance-mode",
+		"Performant-Web/performant-circuit-breaker"
 	],
 	"workflow": "developer.yml",
 	"_log": "The issue whose body is the what-broke table and whose comments are the weekly rollups.",
