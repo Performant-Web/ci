@@ -167,7 +167,7 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # Optional (Mike, 2026-12-25): a Console key, so the planner spends the plan's monthly API
           # credits and not its usage. Unset, or spent, the planner runs on the plan as before.
-          PLANNER_API_KEY: ${{ secrets.PLANNER_API_KEY }}
+          PLANNER_API_KEY: ${{ secrets.ULTRA_API_TOKEN }}
           GH_TOKEN: ${{ steps.app.outputs.token }}
         run: |
           set -euo pipefail
