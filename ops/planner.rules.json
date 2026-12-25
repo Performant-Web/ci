@@ -35,7 +35,8 @@
 		"Performant-Web/performant-product-feed-diagnostics": { "depth": 10 },
 		"Performant-Web/performant-quantity-calculator": { "depth": 10 },
 		"Performant-Web/performant-failure-drills": { "depth": 10 },
-		"Performant-Web/performant-maintenance-mode": { "depth": 10 }
+		"Performant-Web/performant-maintenance-mode": { "depth": 10 },
+		"Performant-Web/performant-circuit-breaker": { "depth": 10 }
 	},
 	"_filedBatch": "Agent-filed issues (the developer's, and the reviewer's findings on merged PRs, factory row 111) start the model only when a repo has `min` of them or the oldest has waited `hours`; other work takes them along.",
 "filedBatch": {
