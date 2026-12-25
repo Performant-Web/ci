@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { healRepo, mergedSince, nightlyToFix, RULES, run, staleClaims, unarmedDependabot, unlabelledAgentIssues, unreviewed } from './heal.mjs';
+import { gatePassed, graphql, healRepo, mergedSince, nightlyToFix, RULES, run, staleClaims, unarmedDependabot, unlabelledAgentIssues, unreviewed } from './heal.mjs';
 
 const NOW = Date.parse( '2026-12-14T03:00:00Z' );
 const H = 36e5;
@@ -144,7 +144,7 @@ test( 'unreviewed: a check run with a conclusion counts as finished even if its 
 	assert.deepEqual( unreviewed( [ w ] ).map( ( p ) => p.number ), [ 9 ] );
 } );
 
-test( 'alarms.yml heal job: token repos match the rules, writes issues and pull-requests only', () => {
+test( 'alarms.yml heal job: token repos match the rules; writes issues, pull requests and the one merge', () => {
 	const yml = readFileSync( new URL( '../.github/workflows/alarms.yml', import.meta.url ), 'utf8' );
 	const at = yml.indexOf( '\n  heal:\n' );
 	assert.ok( at >= 0, 'a heal job' );
@@ -154,7 +154,8 @@ test( 'alarms.yml heal job: token repos match the rules, writes issues and pull-
 	assert.match( job, /permission-issues: write/ );
 	assert.match( job, /permission-pull-requests: write/ );
 	assert.match( job, /permission-actions: write/, 'dispatches review.yml (rule 4)' );
-	assert.doesNotMatch( job, /permission-contents: write|permission-workflows/ );
+	assert.match( job, /permission-contents: write/, 'merges a Dependabot PR the gate has passed (rule 2)' );
+	assert.doesNotMatch( job, /permission-workflows/ );
 	assert.match( job, /run: node ops\/heal\.mjs/ );
 } );
 
@@ -212,4 +213,33 @@ test( 'healRepo stops after maxTries fixes of one nightly issue: a person gets i
 		await healRepo( { api, repo: 'o/r', bot: RULES.bot, now: NOW } );
 		assert.deepEqual( writes, labels.length ? [] : [ [ 'repos/o/r/issues/4/comments', 'comment' ], [ 'repos/o/r/issues/4/labels', [ 'needs-human' ] ] ] );
 	}
+} );
+
+// 12-25: GitHub answered the auto-merge mutation with 200 and `errors` ("Pull request is in clean status") for 171
+// approved, green Dependabot PRs; heal reported them armed and none merged.
+test( 'graphql throws on errors; a Dependabot PR that can already merge is merged only when the gate passed', async () => {
+	await assert.rejects( graphql( async () => ( { errors: [ { message: 'Pull request Pull request is in clean status' } ] } ), 'q', {} ), /clean status/ );
+	assert.equal( gatePassed( { statuses: [ { context: 'risk-gate', state: 'success' } ] } ), true );
+	assert.equal( gatePassed( { statuses: [ { context: 'risk-gate', state: 'pending' }, { context: 'other', state: 'success' } ] } ), false );
+	const heal = async ( gate, error = 'Pull request Pull request is in clean status' ) => {
+		const writes = [];
+		const api = async ( path, { method = 'GET', body } = {} ) => {
+			if ( /graphql/.test( path ) ) return { errors: [ { message: error } ] };
+			if ( method !== 'GET' ) { writes.push( { path, body } ); return {}; }
+			if ( /issues\?state=open/.test( path ) ) return [];
+			if ( /pulls\?state=open/.test( path ) ) return [ { number: 7, node_id: 'PR_7', state: 'open', draft: false, user: { login: 'dependabot[bot]' }, auto_merge: null, head: { ref: 'dependabot/x', sha: 'd1' }, labels: [ { name: 'lead-approved' } ] } ];
+			if ( /runs\?per_page/.test( path ) ) return { workflow_runs: [] };
+			if ( /commits\/d1\/status/.test( path ) ) return { statuses: [ { context: 'risk-gate', state: gate } ] };
+			throw new Error( `no fixture for ${ path }` );
+		};
+		return { did: await healRepo( { api, repo: 'Performant-Web/x', bot: 'performant-agent[bot]', now: NOW } ), writes };
+	};
+	const ok = await heal( 'success' );
+	assert.deepEqual( ok.writes, [ { path: 'repos/Performant-Web/x/pulls/7/merge', body: { merge_method: 'squash', sha: 'd1' } } ] );
+	assert.match( ok.did.join( '; ' ), /merged Dependabot #7/ );
+	const held = await heal( 'pending' );
+	assert.deepEqual( held.writes, [], 'the gate has not passed it: nothing is merged' );
+	assert.match( held.did.join( '; ' ), /dependabot: error: graphql: .*clean status/ );
+	const other = await heal( 'success', 'Something else' );
+	assert.deepEqual( other.writes, [], 'any other refusal is reported, not merged' );
 } );

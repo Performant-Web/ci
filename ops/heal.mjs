@@ -9,7 +9,8 @@
 //   1. Stale claim: `agent-working` on an open issue with no open agent PR
 //      (branch agent/<n>-…) and no developer run in flight, older than
 //      staleHours: the label comes off, so the picker can take it again.
-//   2. Dependabot PR without auto-merge: armed (squash); the gate decides.
+//   2. Dependabot PR without auto-merge: armed (squash); the gate decides. One that
+//      can already merge cannot be armed: it is merged if the gate's status is success.
 //   3. An issue the agent bot opened with no state label at all (not ready,
 //      proposed, needs-human, triage or agent-filed): labelled `agent-filed`,
 //      so the planner reads it (prompts/planner.md).
@@ -116,7 +117,17 @@ export function unreviewed( items, rules = RULES ) {
 
 /** One GraphQL call through the same token; api() is REST, so the URL is absolute. */
 export async function graphql( api, query, variables ) {
-	return api( 'https://api.github.com/graphql', { method: 'POST', body: { query, variables } } );
+	const res = await api( 'https://api.github.com/graphql', { method: 'POST', body: { query, variables } } );
+	// GraphQL answers 200 with `errors`: without this a refused mutation read as done (12-25: 171 PRs "armed", none was).
+	if ( res?.errors?.length ) {
+		throw new Error( `graphql: ${ res.errors.map( ( e ) => e.message ).join( '; ' ) }` );
+	}
+	return res;
+}
+
+/** Whether the gate's status on a commit is success: the only thing that lets heal merge. */
+export function gatePassed( status ) {
+	return ( status?.statuses ?? [] ).some( ( s ) => s.context === 'risk-gate' && s.state === 'success' );
 }
 
 export async function healRepo( { api, repo, bot, now, rules = RULES, dry = false } ) {
@@ -146,10 +157,24 @@ export async function healRepo( { api, repo, bot, now, rules = RULES, dry = fals
 		}
 	} } );
 	await step( 'dependabot', async () => { for ( const p of unarmedDependabot( pulls ) ) {
-		did.push( `armed auto-merge on Dependabot #${ p.number }` );
-		if ( ! dry ) {
+		if ( dry ) {
+			did.push( `armed auto-merge on Dependabot #${ p.number }` );
+			continue;
+		}
+		try {
 			// REST has no auto-merge call; GraphQL does (gh pr merge --auto does the same).
 			await graphql( api, 'mutation($id: ID!) { enablePullRequestAutoMerge(input: { pullRequestId: $id, mergeMethod: SQUASH }) { clientMutationId } }', { id: p.node_id } );
+			did.push( `armed auto-merge on Dependabot #${ p.number }` );
+		} catch ( e ) {
+			// GitHub refuses auto-merge on a PR that can already merge ("clean status"), so an
+			// approved, green PR would wait for ever. The gate has passed it: merge it, at this head only.
+			if ( ! /clean status/i.test( e.message ) || ! gatePassed( await api( `${ r }/commits/${ p.head.sha }/status` ) ) ) {
+				// One line per PR, and the next PR still gets its turn.
+				did.push( `dependabot: error: ${ e.message.slice( 0, 160 ) }` );
+				continue;
+			}
+			await api( `${ r }/pulls/${ p.number }/merge`, { method: 'PUT', body: { merge_method: 'squash', sha: p.head.sha } } );
+			did.push( `merged Dependabot #${ p.number } (the gate had passed it; auto-merge cannot be armed on a mergeable PR)` );
 		}
 	} } );
 	await step( 'reviewer', async () => {
