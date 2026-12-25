@@ -83,6 +83,11 @@ test( 'rules: one queue per repo with a depth, approvers, the yes words, the log
 		'Performant-Web/performant-checkout-fields': { depth: 10 },
 		'Performant-Web/performant-sequential-order-numbers': { depth: 10 },
 		'Performant-Web/performant-webhook-log': { depth: 10 },
+		'Performant-Web/performant-database-cleanup': { depth: 10 },
+		'Performant-Web/performant-unused-media': { depth: 10 },
+		'Performant-Web/performant-temporary-login': { depth: 10 },
+		'Performant-Web/performant-back-in-stock': { depth: 10 },
+		'Performant-Web/performant-lead-source': { depth: 10 },
 	} );
 	for ( const [ repo, q ] of Object.entries( RULES.queues ) ) {
 		assert.match( repo, /^Performant-Web\/[a-z0-9-]+$/ );
@@ -292,7 +297,7 @@ test( 'planner.yml: dispatch only (the scheduler Worker, row 88; GitHub cron fir
 test( 'planner.yml: the tokens name exactly the rules\' queue repos, and the model never gets contents: write', () => {
 	const want = Object.keys( RULES.queues ).map( ( r ) => r.split( '/' )[ 1 ] ).sort().join( ',' );
 	const lists = [ ...yml.matchAll( /^ {10}repositories: ([a-z0-9,-]+)$/gm ) ].map( ( m ) => m[ 1 ] ).filter( ( l ) => l !== 'factory' );
-	assert.equal( want.split( ',' ).length, 63, 'the 63 plugin repos (12-19: 24 more; 12-24: three; 12-25: twenty-eight from the backlog)' );
+	assert.equal( want.split( ',' ).length, 68, 'the 68 plugin repos (12-19: 24 more; 12-24: three; 12-25: thirty-three from the backlog)' );
 	assert.ok( lists.length >= 2, 'the gate and the plan job each mint a token for the queue repos' );
 	for ( const l of lists ) {
 		assert.equal( l.split( ',' ).sort().join( ',' ), want );

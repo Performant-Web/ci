@@ -64,7 +64,12 @@
 		"Performant-Web/performant-checkout-test",
 		"Performant-Web/performant-checkout-fields",
 		"Performant-Web/performant-sequential-order-numbers",
-		"Performant-Web/performant-webhook-log"
+		"Performant-Web/performant-webhook-log",
+		"Performant-Web/performant-database-cleanup",
+		"Performant-Web/performant-unused-media",
+		"Performant-Web/performant-temporary-login",
+		"Performant-Web/performant-back-in-stock",
+		"Performant-Web/performant-lead-source"
 	],
 	"workflow": "developer.yml",
 	"_log": "The issue whose body is the what-broke table and whose comments are the weekly rollups.",
