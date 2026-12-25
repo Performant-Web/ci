@@ -48,7 +48,19 @@
 		"Performant-Web/performant-admin-notices-manager": { "depth": 10 },
 		"Performant-Web/performant-disable-comments": { "depth": 10 },
 		"Performant-Web/performant-site-notice": { "depth": 10 },
-		"Performant-Web/performant-error-log-viewer": { "depth": 10 }
+		"Performant-Web/performant-error-log-viewer": { "depth": 10 },
+		"Performant-Web/performant-slow-plugin-finder": { "depth": 10 },
+		"Performant-Web/performant-request-a-quote": { "depth": 10 },
+		"Performant-Web/performant-purchase-orders": { "depth": 10 },
+		"Performant-Web/performant-quantity-rules": { "depth": 10 },
+		"Performant-Web/performant-scheduled-prices": { "depth": 10 },
+		"Performant-Web/performant-delivery-date": { "depth": 10 },
+		"Performant-Web/performant-warranty-registration": { "depth": 10 },
+		"Performant-Web/performant-careers": { "depth": 10 },
+		"Performant-Web/performant-opening-hours": { "depth": 10 },
+		"Performant-Web/performant-team-directory": { "depth": 10 },
+		"Performant-Web/performant-redirects": { "depth": 10 },
+		"Performant-Web/performant-table-of-contents": { "depth": 10 }
 	},
 	"_filedBatch": "Agent-filed issues (the developer's, and the reviewer's findings on merged PRs, factory row 111) start the model only when a repo has `min` of them or the oldest has waited `hours`; other work takes them along.",
 "filedBatch": {
