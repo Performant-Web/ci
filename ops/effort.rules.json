@@ -69,7 +69,17 @@
 		"Performant-Web/performant-unused-media",
 		"Performant-Web/performant-temporary-login",
 		"Performant-Web/performant-back-in-stock",
-		"Performant-Web/performant-lead-source"
+		"Performant-Web/performant-lead-source",
+		"Performant-Web/performant-wholesale-prices",
+		"Performant-Web/performant-quick-order",
+		"Performant-Web/performant-incoming-stock",
+		"Performant-Web/performant-custom-order-statuses",
+		"Performant-Web/performant-product-labels",
+		"Performant-Web/performant-dealer-applications",
+		"Performant-Web/performant-customer-shipping-account",
+		"Performant-Web/performant-serial-numbers",
+		"Performant-Web/performant-media-replace",
+		"Performant-Web/performant-post-expiry"
 	],
 	"workflow": "developer.yml",
 	"_log": "The issue whose body is the what-broke table and whose comments are the weekly rollups.",
