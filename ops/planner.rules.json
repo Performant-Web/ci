@@ -69,7 +69,17 @@
 		"Performant-Web/performant-unused-media": { "depth": 10 },
 		"Performant-Web/performant-temporary-login": { "depth": 10 },
 		"Performant-Web/performant-back-in-stock": { "depth": 10 },
-		"Performant-Web/performant-lead-source": { "depth": 10 }
+		"Performant-Web/performant-lead-source": { "depth": 10 },
+		"Performant-Web/performant-wholesale-prices": { "depth": 10 },
+		"Performant-Web/performant-quick-order": { "depth": 10 },
+		"Performant-Web/performant-incoming-stock": { "depth": 10 },
+		"Performant-Web/performant-custom-order-statuses": { "depth": 10 },
+		"Performant-Web/performant-product-labels": { "depth": 10 },
+		"Performant-Web/performant-dealer-applications": { "depth": 10 },
+		"Performant-Web/performant-customer-shipping-account": { "depth": 10 },
+		"Performant-Web/performant-serial-numbers": { "depth": 10 },
+		"Performant-Web/performant-media-replace": { "depth": 10 },
+		"Performant-Web/performant-post-expiry": { "depth": 10 }
 	},
 	"_filedBatch": "Agent-filed issues (the developer's, and the reviewer's findings on merged PRs, factory row 111) start the model only when a repo has `min` of them or the oldest has waited `hours`; other work takes them along.",
 "filedBatch": {
