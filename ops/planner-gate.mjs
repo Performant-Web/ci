@@ -100,7 +100,7 @@ export function stillExhausted( { scope, was, at, now = new Date(), hours = RULE
 // An agent-filed issue the planner has already dealt with, or may not touch.
 const handled = ( i, labels = RULES.filedHandled ?? [] ) => labels.some( ( l ) => has( i, l ) );
 
-export function queueState( { repo, depth, issues, answers, scope = null, exhausted = {}, exhaustedAt = {}, now = new Date() } ) {
+export function queueState( { repo, depth, low = depth, issues, answers, scope = null, exhausted = {}, exhaustedAt = {}, now = new Date() } ) {
 	const open = issues.filter( isIssue ).filter( ( i ) => i.state === 'open' );
 	// Pickable: ready, unclaimed, and not waiting on a person (round 5 of factory#402:
 	// counting labels called cron-manager full while the picker could take nothing).
@@ -136,7 +136,10 @@ export function queueState( { repo, depth, issues, answers, scope = null, exhaus
 		parked,
 		filed,
 		filedOldest: toRead.map( ( i ) => i.created_at ).filter( Boolean ).sort()[ 0 ] ?? null,
-		need: done ? 0 : Math.max( 0, depth - readyAfter ),
+		// Low-water mark (rules.low): a queue is topped up only once it has fallen below `low`, and then
+		// all the way to `depth`. Topping up one or two issues at a time made the planner 29% of list
+		// cost on 12-24 and 12-25 (94 Opus runs in two days; factory docs/waste-audit.md).
+		need: done || readyAfter >= low ? 0 : Math.max( 0, depth - readyAfter ),
 	};
 }
 
@@ -205,7 +208,7 @@ export function factsMarkdown( states, now = new Date() ) {
 	return lines.join( '\n' );
 }
 
-export async function collectRepo( { api, repo, depth, rules = RULES, now = new Date(), exhausted = {}, exhaustedAt = {} } ) {
+export async function collectRepo( { api, repo, depth, low = depth, rules = RULES, now = new Date(), exhausted = {}, exhaustedAt = {} } ) {
 	const issues = await api( `repos/${ repo }/issues?state=open&per_page=100`, { paginate: true } );
 	let scope = null;
 	try {
@@ -225,7 +228,7 @@ export async function collectRepo( { api, repo, depth, rules = RULES, now = new 
 			answers[ i.number ] = a;
 		}
 	}
-	return queueState( { repo, depth, issues, answers, now, scope, exhausted, exhaustedAt } );
+	return queueState( { repo, depth, low, issues, answers, now, scope, exhausted, exhaustedAt } );
 }
 
 // Applies a plain yes: labels, and one comment saying what happened and why.
@@ -256,7 +259,7 @@ export async function run( { api, logApi = api, warn = console.log, rules = RULE
 		warn( `::warning title=planner log unreadable::${ rules.log }: ${ String( e.message ).split( '\n' )[ 0 ].slice( 0, 160 ) }. The EXHAUSTED back-off is off for this run.` );
 	}
 	for ( const [ repo, q ] of Object.entries( rules.queues ) ) {
-		const s = await collectRepo( { api, repo, depth: q.depth, rules, now, exhausted, exhaustedAt } );
+		const s = await collectRepo( { api, repo, depth: q.depth, low: Math.min( q.depth, q.low ?? rules.low ?? q.depth ), rules, now, exhausted, exhaustedAt } );
 		await applyFlips( { api, state: s, runUrl } );
 		states.push( s );
 	}
