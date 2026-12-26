@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { gatePassed, graphql, healRepo, mergedSince, nightlyToFix, RULES, run, staleClaims, unarmedDependabot, unlabelledAgentIssues, unreviewed } from './heal.mjs';
+import { dependabotPlan, gatePassed, graphql, healRepo, mergedSince, nightlyToFix, RULES, run, staleClaims, unarmedDependabot, unlabelledAgentIssues, unreviewed } from './heal.mjs';
 
 const NOW = Date.parse( '2026-12-14T03:00:00Z' );
 const H = 36e5;
@@ -64,7 +64,7 @@ test( 'unreviewed: pending "Waiting for the lead", every check green, no reviewe
 test( 'healRepo does the four things with one write each, and a dry run writes nothing', async () => {
 	const issues = [ claimed( 1, 4 ), issue( 10, [] ) ];
 	const pulls = [
-		{ number: 7, node_id: 'PR_7', state: 'open', draft: false, user: { login: 'dependabot[bot]' }, auto_merge: null, head: { ref: 'dependabot/x', sha: 'd1' }, labels: [] },
+		{ number: 7, node_id: 'PR_7', state: 'open', draft: false, user: { login: 'dependabot[bot]' }, auto_merge: null, head: { ref: 'dependabot/x', sha: 'd1' }, base: { sha: 'm1' }, labels: [] },
 		{ number: 8, state: 'open', draft: false, user: { login: 'performant-agent[bot]' }, auto_merge: {}, head: { ref: 'agent/5-x', sha: 'a8' }, labels: [] },
 	];
 	const writes = [];
@@ -100,6 +100,7 @@ test( 'healRepo does the four things with one write each, and a dry run writes n
 		if ( /pulls\/8\/reviews/.test( path ) ) {
 			return [ { user: { login: 'performant-reviewer[bot]' }, commit_id: 'a8' } ];
 		}
+		if ( /commits\/HEAD$/.test( path ) ) return { sha: 'm1' };
 		throw new Error( `no fixture for ${ path }` );
 	};
 	const did = await healRepo( { api, repo: 'Performant-Web/x', bot: 'performant-agent[bot]', now: NOW } );
@@ -126,12 +127,13 @@ test( 'one failing rule is one line; the other rules still run', async () => {
 		if ( /graphql/.test( path ) ) throw new Error( 'POST graphql: 404 not found' );
 		if ( method !== 'GET' ) { writes.push( path ); return {}; }
 		if ( /issues\?state=open/.test( path ) ) return issues;
-		if ( /pulls\?state=open/.test( path ) ) return [ { number: 7, node_id: 'PR_7', state: 'open', draft: false, user: { login: 'dependabot[bot]' }, auto_merge: null, head: { ref: 'dependabot/x', sha: 'd1' }, labels: [] } ];
+		if ( /pulls\?state=open/.test( path ) ) return [ { number: 7, node_id: 'PR_7', state: 'open', draft: false, user: { login: 'dependabot[bot]' }, auto_merge: null, head: { ref: 'dependabot/x', sha: 'd1' }, base: { sha: 'm1' }, labels: [] } ];
 		if ( /runs\?per_page/.test( path ) ) return { workflow_runs: [] };
 		if ( /issues\/1\/events/.test( path ) ) return issues[ 0 ].events;
 		if ( /commits\/d1\/status/.test( path ) ) return { statuses: [] };
 		if ( /check-runs/.test( path ) ) return { check_runs: [] };
 		if ( /reviews/.test( path ) ) return [];
+		if ( /commits\/HEAD$/.test( path ) ) return { sha: 'm1' };
 		throw new Error( `no fixture for ${ path }` );
 	};
 	const did = await healRepo( { api, repo: 'Performant-Web/x', bot: 'performant-agent[bot]', now: NOW } );
@@ -227,10 +229,11 @@ test( 'graphql throws on errors; a Dependabot PR that can already merge is merge
 			if ( /graphql/.test( path ) ) return { errors: [ { message: error } ] };
 			if ( method !== 'GET' ) { writes.push( { path, body } ); return {}; }
 			if ( /issues\?state=open/.test( path ) ) return [];
-			if ( /pulls\?state=open/.test( path ) ) return [ { number: 7, node_id: 'PR_7', state: 'open', draft: false, user: { login: 'dependabot[bot]' }, auto_merge: null, head: { ref: 'dependabot/x', sha: 'd1' }, labels: [ { name: 'lead-approved' } ] } ];
+			if ( /pulls\?state=open/.test( path ) ) return [ { number: 7, node_id: 'PR_7', state: 'open', draft: false, user: { login: 'dependabot[bot]' }, auto_merge: null, head: { ref: 'dependabot/x', sha: 'd1' }, base: { sha: 'm1' }, labels: [ { name: 'lead-approved' } ] } ];
 			if ( /runs\?per_page/.test( path ) ) return { workflow_runs: [] };
 			if ( /commits\/d1\/status/.test( path ) ) return { statuses: [ { context: 'risk-gate', state: gate } ] };
-			throw new Error( `no fixture for ${ path }` );
+			if ( /commits\/HEAD$/.test( path ) ) return { sha: 'm1' };
+		throw new Error( `no fixture for ${ path }` );
 		};
 		return { did: await healRepo( { api, repo: 'Performant-Web/x', bot: 'performant-agent[bot]', now: NOW } ), writes };
 	};
@@ -242,4 +245,14 @@ test( 'graphql throws on errors; a Dependabot PR that can already merge is merge
 	assert.match( held.did.join( '; ' ), /dependabot: error: graphql: .*clean status/ );
 	const other = await heal( 'success', 'Something else' );
 	assert.deepEqual( other.writes, [], 'any other refusal is reported, not merged' );
+} );
+
+// 12-26: two Dependabot npm PRs, each built on the old main, both armed and merged six minutes apart;
+// together they left package-lock.json out of sync, and `npm ci` failed on main in ~73 repos.
+test( 'dependabotPlan: one Dependabot PR at a time, and only one built on the current main', () => {
+	const dep = ( number, base, extra = {} ) => ( { number, state: 'open', draft: false, user: { login: 'dependabot[bot]' }, base: { sha: base }, auto_merge: null, ...extra } );
+	assert.deepEqual( dependabotPlan( [ dep( 5, 'main1' ), dep( 4, 'main1' ) ], 'main1' ).arm.map( ( p ) => p.number ), [ 4 ], 'the oldest up-to-date one, alone' );
+	assert.deepEqual( dependabotPlan( [ dep( 4, 'old' ), dep( 5, 'old' ) ], 'main1' ), { arm: [], rebase: [ dep( 4, 'old' ) ] }, 'behind main: ask Dependabot to rebase the oldest, arm nothing' );
+	assert.deepEqual( dependabotPlan( [ dep( 4, 'main1', { auto_merge: {} } ), dep( 5, 'main1' ) ], 'main1' ), { arm: [], rebase: [] }, 'one already armed: wait for it' );
+	assert.deepEqual( dependabotPlan( [ { number: 9, state: 'open', draft: false, user: { login: 'performant-agent[bot]' }, base: { sha: 'x' } } ], 'main1' ), { arm: [], rebase: [] }, 'not Dependabot: nothing' );
 } );

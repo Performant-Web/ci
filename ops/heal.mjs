@@ -56,6 +56,25 @@ function claimedAt( issue ) {
 	return adds.length ? adds[ adds.length - 1 ].created_at : issue.updated_at;
 }
 
+/**
+ * Which Dependabot PR to arm, or to ask to rebase (12-26: two lock-file bumps built on the old main
+ * merged six minutes apart and broke `npm ci` on main in ~73 repos). One at a time per repo, and only
+ * one built on the current main: none while one is armed; else the oldest up to date; else ask
+ * Dependabot to rebase the oldest.
+ */
+export function dependabotPlan( pulls, mainSha ) {
+	const dep = pulls.filter( ( p ) => p.state === 'open' && ! p.draft && p.user?.login === 'dependabot[bot]' );
+	if ( dep.some( ( p ) => p.auto_merge ) ) {
+		return { arm: [], rebase: [] };
+	}
+	const waiting = [ ...dep ].sort( ( a, b ) => a.number - b.number );
+	const fresh = waiting.find( ( p ) => p.base?.sha === mainSha );
+	if ( fresh ) {
+		return { arm: [ fresh ], rebase: [] };
+	}
+	return { arm: [], rebase: waiting.slice( 0, 1 ) };
+}
+
 /** Dependabot's open, non-draft PRs that nobody armed. */
 export function unarmedDependabot( pulls ) {
 	return pulls.filter( ( p ) => p.state === 'open' && ! p.draft && p.user?.login === 'dependabot[bot]' && ! p.auto_merge );
@@ -156,7 +175,23 @@ export async function healRepo( { api, repo, bot, now, rules = RULES, dry = fals
 			await api( `${ r }/issues/${ i.number }/comments`, { method: 'POST', body: { body: `Heal: \`agent-working\` removed after ${ rules.staleHours } h with no open PR and no run in flight; the picker may take this again. (ci alarms.yml, heal; factory#402)` } } );
 		}
 	} } );
-	await step( 'dependabot', async () => { for ( const p of unarmedDependabot( pulls ) ) {
+	await step( 'dependabot', async () => {
+	if ( ! unarmedDependabot( pulls ).length ) {
+		return;
+	}
+	const mainSha = ( await api( `${ r }/commits/HEAD` ) )?.sha;
+	const plan = dependabotPlan( pulls, mainSha );
+	for ( const p of plan.rebase ) {
+		const last = ( await api( `${ r }/issues/${ p.number }/comments?per_page=100`, { paginate: true } ) ).at( -1 );
+		if ( /^@dependabot rebase\b/.test( last?.body ?? '' ) ) {
+			continue;
+		}
+		did.push( `asked Dependabot to rebase #${ p.number } onto main before it is armed` );
+		if ( ! dry ) {
+			await api( `${ r }/issues/${ p.number }/comments`, { method: 'POST', body: { body: '@dependabot rebase' } } );
+		}
+	}
+	for ( const p of plan.arm ) {
 		if ( dry ) {
 			did.push( `armed auto-merge on Dependabot #${ p.number }` );
 			continue;
