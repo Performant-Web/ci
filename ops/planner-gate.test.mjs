@@ -252,7 +252,7 @@ test( 'run over the four queues: each repo is counted against its own depth, and
 	};
 	const githubOutput = join( mkdtempSync( join( tmpdir(), 'planner-' ) ), 'out' );
 	// Depths are fixed here: this tests counting, not what planner.rules.json asks for today.
-	const rules = { ...RULES, queues: Object.fromEntries( Object.keys( byRepo ).map( ( repo ) => [ repo, { depth: repo === CM ? 10 : 6 } ] ) ) };
+	const rules = { ...RULES, low: undefined, queues: Object.fromEntries( Object.keys( byRepo ).map( ( repo ) => [ repo, { depth: repo === CM ? 10 : 6 } ] ) ) };
 	const r = await run( { api, rules, out: { githubOutput } } );
 	assert.deepEqual( asked, Object.keys( byRepo ) );
 	assert.deepEqual( r.states.map( ( s ) => [ s.repo.split( '/' )[ 1 ], s.depth, s.ready, s.need ] ), [
@@ -445,4 +445,16 @@ test( 'run: repos past the cap are left out of the facts and the token, and name
 	assert.equal( readFileSync( join( out, 'o' ), 'utf8' ), 'work=true\nrepos=performant-one,performant-two\ncount=6\n' );
 	assert.doesNotMatch( r.md, /performant-three/ );
 	assert.match( readFileSync( join( out, 's' ), 'utf8' ), /Next run \(at most 2 repos a run, shortest queues first\): performant-three\./ );
+} );
+
+// factory docs/waste-audit.md (12-25): 94 Opus planner runs in two days, 29% of list cost, because a
+// queue one issue short of its depth counted as work.
+test( 'low-water mark: a queue above it is left alone; below it, it is filled to depth; the rules set 4', () => {
+	const ready = ( n ) => Array.from( { length: n }, ( _, i ) => ( { number: i + 1, state: 'open', labels: [ { name: 'ready' } ] } ) );
+	const at = ( n, low ) => queueState( { repo: 'Performant-Web/x', depth: 10, low, issues: ready( n ), answers: {} } ).need;
+	assert.equal( at( 9, 4 ), 0, 'one short is not work' );
+	assert.equal( at( 4, 4 ), 0, 'at the mark is not work' );
+	assert.equal( at( 3, 4 ), 7, 'below the mark: fill to depth' );
+	assert.equal( at( 9 ), 1, 'no mark given: the old behaviour' );
+	assert.equal( RULES.low, 4 );
 } );

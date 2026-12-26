@@ -92,6 +92,9 @@
 	"exhaustedHours": 24,
 	"_maxReposPerRun": "At most this many repos go to the model in one run, the shortest queues first; the rest wait for the next run (ci#66, 2026-12-23: one run across 32 plugins hit the 60-turn cap in planner.yml and drafted nothing). 6 repos fit in 60 turns with room for reading.",
 	"maxReposPerRun": 6,
+
+	"_low": "Low-water mark: a queue goes to the model only when it holds fewer unclaimed `ready` issues than this, and is then filled to its depth. 4 since 2026-12-25 (factory waste audit: the planner was 29% of list cost, 94 Opus runs in two days, because every queue one short of 10 counted as work). A queue may set its own `low`.",
+	"low": 4,
 "_approvers": "Whose answer on a `proposed` issue counts. A plain yes flips the labels here; anything else is folded into the issue by the model.",
 	"approvers": [ "Mike-pw" ],
 	"_ideMarker": "The IDE agent posts through Mike's account (#308); a comment of his starting with this is the agent's, never an answer (as in digest.rules.json).",
