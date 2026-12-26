@@ -81,10 +81,10 @@
 		"Performant-Web/performant-media-replace": { "depth": 10 },
 		"Performant-Web/performant-post-expiry": { "depth": 10 }
 	},
-	"_filedBatch": "Agent-filed issues (the developer's, and the reviewer's findings on merged PRs, factory row 111) start the model only when a repo has `min` of them or the oldest has waited `hours`; other work takes them along.",
+	"_filedBatch": "Agent-filed issues (the developer's, and the reviewer's findings on merged PRs, factory row 111) start the model only when a repo has `min` of them or the oldest has waited `hours`; other work takes them along. 5 and 24 since 2026-12-26 (was 3 and 6): on 12-26 the planner started the model every half hour only for one or two review findings per repo, and it was 29% of list cost (factory docs/waste-audit.md). Findings are mostly priority 3 and wait at most a day; a short queue still takes them along at once.",
 "filedBatch": {
-"min": 3,
-"hours": 6
+"min": 5,
+"hours": 24
 },
 "_filedHandled": "An agent-filed issue carrying one of these is not waiting for the planner: it is decided (ready, provisional, owner-does, proposed), with a person (needs-human), being built (agent-working), or not the planner's to touch (triage). `hardening` alone is not on the list since factory row 131 (2026-12-24): those need their Decisions written, and get `ready` with them.",
 	"filedHandled": [ "ready", "provisional", "owner-does", "proposed", "needs-human", "agent-working", "triage" ],
