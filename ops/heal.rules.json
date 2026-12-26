@@ -12,6 +12,8 @@
 	"reviewer": "performant-reviewer[bot]",
 	"_ignoreChecks": "Check runs ignored when deciding a head is green (name prefixes): the gate's own job, and the reviewer's, which may still be running.",
 	"ignoreChecks": [ "risk-gate", "review", "re-run risk-gate" ],
+	"_rerun": "Required checks (ci.yml jobs every plugin repo requires) whose failed jobs heal re-runs once on an agent PR, before the picker spends a model run on a red that was a flake (ci#92). maxAttempt 1: only a run on its first attempt is re-run, so each red head gets at most one retry.",
+	"rerun": { "checks": [ "lint", "plugin-check", "scripts", "dev-check", "secrets", "workflows" ], "maxAttempt": 1 },
 	"_stateLabels": "An issue the bot opened with none of these is labelled agent-filed so the planner reads it.",
 	"stateLabels": [ "ready", "proposed", "needs-human", "triage", "agent-filed", "agent-working" ],
 	"_nightly": "A failing dev-nightly.yml issue (by this author, with this title) gets a fix issue of ours, with these labels and Decisions.",

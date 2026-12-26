@@ -22,6 +22,12 @@
 //      reviewer app has no review on that head, review.yml is dispatched
 //      for it (its guard still decides; a skip costs one script job).
 //
+//   6. A required check that failed on an agent PR, on its first attempt:
+//      its workflow run's failed jobs are re-run once (rerun-failed-jobs),
+//      before the picker wakes a model to fix a red that was only a flake
+//      (the Action Scheduler query budget, runner timeouts). A second failure
+//      is the picker's, as before. Checks: heal.rules.json `rerun`.
+//
 //   5. A failing nightly nobody works on: dev-nightly.yml files its issue with
 //      no label and from GitHub's own bot, which the picker doesn't trust, so no
 //      agent ever took one (cron-manager had five). Heal files its own issue
@@ -29,7 +35,7 @@
 //      features. One per repo at a time, and the next only after a newer failure.
 //
 // Pure: staleClaims(), unarmedDependabot(), unlabelledAgentIssues(),
-// unreviewed(), nightlyToFix(), triesFor(),
+// unreviewed(), failedRequiredRuns(), firstAttempts(), nightlyToFix(), triesFor(),
 // mergedSince(). main() wires the token. Env: TOKEN (the agent app's, issues +
 // pull-requests write, actions write for the dispatch, on the repos),
 // GITHUB_STEP_SUMMARY, DRY_RUN=true to print only.
@@ -149,6 +155,36 @@ export function gatePassed( status ) {
 	return ( status?.statuses ?? [] ).some( ( s ) => s.context === 'risk-gate' && s.state === 'success' );
 }
 
+/** A check run's workflow run id, from its details_url; null for checks that aren't Actions jobs. */
+export function runIdOf( check ) {
+	return Number( /\/actions\/runs\/(\d+)\//.exec( check?.details_url ?? '' )?.[ 1 ] ) || null;
+}
+
+/**
+ * Required checks (rules.rerun.checks) that failed or timed out on an open,
+ * non-draft agent PR (branch agent/…), one entry per workflow run.
+ * Inputs are per PR: { pr, checks: check-runs on its head }.
+ */
+export function failedRequiredRuns( items, rules = RULES ) {
+	const seen = new Set();
+	const out = [];
+	for ( const { pr, checks } of items ) {
+		if ( pr.state !== 'open' || pr.draft || ! pr.head?.ref?.startsWith( 'agent/' ) ) continue;
+		for ( const c of checks?.check_runs ?? [] ) {
+			const runId = runIdOf( c );
+			if ( ! rules.rerun.checks.includes( c.name ) || ! [ 'failure', 'timed_out' ].includes( c.conclusion ) || ! runId || seen.has( runId ) ) continue;
+			seen.add( runId );
+			out.push( { pr, runId, check: c.name } );
+		}
+	}
+	return out;
+}
+
+/** Of those, the ones still on their first attempt (attempts: runId → run_attempt); unknown is not re-run. */
+export function firstAttempts( failed, attempts, rules = RULES ) {
+	return failed.filter( ( f ) => ( attempts[ f.runId ] ?? Infinity ) <= rules.rerun.maxAttempt );
+}
+
 export async function healRepo( { api, repo, bot, now, rules = RULES, dry = false } ) {
 	const r = `repos/${ repo }`;
 	// Each rule runs on its own: one failing rule is one line in the summary,
@@ -165,6 +201,14 @@ export async function healRepo( { api, repo, bot, now, rules = RULES, dry = fals
 	const pulls = await api( `${ r }/pulls?state=open&per_page=100`, { paginate: true } );
 	const runs = ( await api( `${ r }/actions/workflows/${ rules.workflow }/runs?per_page=10`, { allow404: true } ) )?.workflow_runs ?? [];
 	const did = [];
+	// Check runs per head, read once: the reviewer and rerun rules both need them.
+	const checkCache = new Map();
+	const checksOf = async ( sha ) => {
+		if ( ! checkCache.has( sha ) ) {
+			checkCache.set( sha, await api( `${ r }/commits/${ sha }/check-runs?per_page=100` ) );
+		}
+		return checkCache.get( sha );
+	};
 	for ( const i of issues.filter( ( x ) => isIssue( x ) && has( x, 'agent-working' ) ) ) {
 		i.events = await api( `${ r }/issues/${ i.number }/events?per_page=100`, { paginate: true } );
 	}
@@ -219,7 +263,7 @@ export async function healRepo( { api, repo, bot, now, rules = RULES, dry = fals
 		waiting.push( {
 			pr: p,
 			gate: await api( `${ r }/commits/${ sha }/status` ),
-			checks: await api( `${ r }/commits/${ sha }/check-runs?per_page=100` ),
+			checks: await checksOf( sha ),
 			reviews: await api( `${ r }/pulls/${ p.number }/reviews?per_page=100` ),
 		} );
 	}
@@ -229,6 +273,24 @@ export async function healRepo( { api, repo, bot, now, rules = RULES, dry = fals
 			await api( `${ r }/actions/workflows/${ rules.review }/dispatches`, { method: 'POST', body: { ref: 'main', inputs: { pr: String( p.number ) } } } );
 		}
 	}
+	} );
+	await step( 'rerun', async () => {
+		const agentPrs = pulls.filter( ( x ) => x.state === 'open' && ! x.draft && x.head?.ref?.startsWith( 'agent/' ) );
+		const items = [];
+		for ( const p of agentPrs ) {
+			items.push( { pr: p, checks: await checksOf( p.head.sha ) } );
+		}
+		const failed = failedRequiredRuns( items, rules );
+		const attempts = {};
+		for ( const f of failed ) {
+			attempts[ f.runId ] = ( await api( `${ r }/actions/runs/${ f.runId }`, { allow404: true } ) )?.run_attempt ?? Infinity;
+		}
+		for ( const f of firstAttempts( failed, attempts, rules ) ) {
+			did.push( `re-ran the failed jobs of ${ f.check } on #${ f.pr.number } once (run ${ f.runId })` );
+			if ( ! dry ) {
+				await api( `${ r }/actions/runs/${ f.runId }/rerun-failed-jobs`, { method: 'POST' } );
+			}
+		}
 	} );
 	await step( 'agent-filed', async () => { for ( const i of unlabelledAgentIssues( issues, bot, rules ) ) {
 		did.push( `labelled #${ i.number } agent-filed` );
