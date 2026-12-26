@@ -81,7 +81,9 @@ test( 'rule 3: a keep-list merge without Mike fires; his label, a revert, Depend
 	assert.equal( evaluateGuardrail( { repo: REPO, prs: [ pr( { files: [ 'SPEC.md', 'ROADMAP.md', 'src/a.php' ] } ) ] }, NOW ), null, 'the spec and the roadmap are medium: the lead approves them' );
 	assert.equal( evaluateGuardrail( { repo: REPO, prs: [ pr( { files: [ 'SPEC.md', 'readme.txt' ] } ) ] }, NOW ), null, 'readme.txt is medium in the plugin repos (cm#145): no alarm' );
 	assert.equal( evaluateGuardrail( { repo: REPO, prs: [ pr( { author: 'dependabot[bot]', files: [ 'package.json', 'package-lock.json' ] } ) ] }, NOW ), null, 'Dependabot, manifests only (rows 65, 85)' );
-	assert.ok( evaluateGuardrail( { repo: REPO, prs: [ pr( { author: 'dependabot[bot]', files: [ 'package.json', '.github/workflows/ci.yml' ] } ) ] }, NOW ), 'Dependabot touching a workflow is not exempt' );
+	assert.ok( evaluateGuardrail( { repo: REPO, prs: [ pr( { author: 'dependabot[bot]', files: [ 'package.json', '.github/workflows/ci.yml' ] } ) ] }, NOW ), 'Dependabot mixing a manifest and a workflow is not exempt' );
+	assert.equal( evaluateGuardrail( { repo: REPO, prs: [ pr( { author: 'dependabot[bot]', files: [ '.github/workflows/ci.yml', '.github/workflows/review.yml' ] } ) ] }, NOW ), null, 'Dependabot, workflow files only: Actions version bumps are medium (RISK.md, Dependabot)' );
+	assert.ok( evaluateGuardrail( { repo: REPO, prs: [ pr( { author: 'dependabot[bot]', files: [ '.github/actions/wp-stack/Dockerfile' ] } ) ] }, NOW ), 'Docker digests under .github/actions/ stay high (row 65)' );
 	assert.equal( evaluateGuardrail( { repo: REPO, prs: [ pr() ] }, NOW ), null, 'plain code' );
 	assert.equal( evaluateGuardrail( { repo: REPO, prs: [ pr( { author: 'Mike-pw', files: [ '.github/dependabot.yml' ] } ) ] }, NOW ), null, 'Mike\'s own PR needs no label (factory#333)' );
 	assert.ok( evaluateGuardrail( { repo: REPO, prs: [ pr( { author: 'performant-agent[bot]', files: [ '.github/dependabot.yml' ], events: [ labeled( 'mike-approved', 'Mike-pw' ), labeled( 'mike-approved', 'performant-agent[bot]', h( 1 ) ) ] } ) ] }, NOW ), 'but an agent PR still needs it' );

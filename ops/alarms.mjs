@@ -100,7 +100,9 @@ export function evaluateGuardrail( { repo, prs, reverts = [] }, now, cfg = RULES
 		if ( ! touched.length ) {
 			continue;
 		}
-		if ( pr.author === 'dependabot[bot]' && pr.files.every( ( f ) => cfg.manifests.includes( f.split( '/' ).pop() ) ) ) {
+		// Dependabot alone: manifests only (rows 65, 85), or GitHub Actions version bumps in workflow files
+		// only, which RISK.md ("Dependabot") makes medium. `.github/actions/` (Docker digests) stays high.
+		if ( pr.author === 'dependabot[bot]' && ( pr.files.every( ( f ) => cfg.manifests.includes( f.split( '/' ).pop() ) ) || pr.files.every( ( f ) => /^\.github\/workflows\/[^/]+\.ya?ml$/.test( f ) ) ) ) {
 			continue;
 		}
 		// Mike's own PR is Mike's decision: the label would only repeat it (factory#333).
