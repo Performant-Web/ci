@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { dependabotPlan, gatePassed, graphql, healRepo, mergedSince, nightlyToFix, RULES, run, staleClaims, unarmedDependabot, unlabelledAgentIssues, unreviewed } from './heal.mjs';
+import { dependabotPlan, failedRequiredRuns, firstAttempts, gatePassed, graphql, healRepo, mergedSince, nightlyToFix, RULES, run, staleClaims, unarmedDependabot, unlabelledAgentIssues, runIdOf, unreviewed } from './heal.mjs';
 
 const NOW = Date.parse( '2026-12-14T03:00:00Z' );
 const H = 36e5;
@@ -255,4 +255,28 @@ test( 'dependabotPlan: one Dependabot PR at a time, and only one built on the cu
 	assert.deepEqual( dependabotPlan( [ dep( 4, 'old' ), dep( 5, 'old' ) ], 'main1' ), { arm: [], rebase: [ dep( 4, 'old' ) ] }, 'behind main: ask Dependabot to rebase the oldest, arm nothing' );
 	assert.deepEqual( dependabotPlan( [ dep( 4, 'main1', { auto_merge: {} } ), dep( 5, 'main1' ) ], 'main1' ), { arm: [], rebase: [] }, 'one already armed: wait for it' );
 	assert.deepEqual( dependabotPlan( [ { number: 9, state: 'open', draft: false, user: { login: 'performant-agent[bot]' }, base: { sha: 'x' } } ], 'main1' ), { arm: [], rebase: [] }, 'not Dependabot: nothing' );
+} );
+
+const check = ( name, conclusion, runId ) => ( { name, status: 'completed', conclusion, details_url: `https://github.com/o/r/actions/runs/${ runId }/job/1` } );
+
+test( 'rerun: a failed required check on an agent PR, once per workflow run, first attempt only', () => {
+	const items = [
+		{ pr: agentPr( 1 ), checks: { check_runs: [ check( 'dev-check', 'failure', 11 ), check( 'lint', 'success', 12 ) ] } },
+		{ pr: agentPr( 2 ), checks: { check_runs: [ check( 'dev-check', 'timed_out', 21 ), check( 'plugin-check', 'failure', 21 ) ] } },
+		{ pr: agentPr( 3 ), checks: { check_runs: [ check( 'CodeQL', 'failure', 31 ), check( 'risk-gate (decide)', 'failure', 32 ) ] } },
+		{ pr: agentPr( 4 ), checks: { check_runs: [ check( 'dev-check', 'cancelled', 41 ) ] } },
+		{ pr: agentPr( 5, { draft: true } ), checks: { check_runs: [ check( 'dev-check', 'failure', 51 ) ] } },
+		{ pr: agentPr( 6, { head: { ref: 'lead/x' } } ), checks: { check_runs: [ check( 'dev-check', 'failure', 61 ) ] } },
+	];
+	const failed = failedRequiredRuns( items );
+	assert.deepEqual( failed.map( ( f ) => [ f.pr.number, f.runId ] ), [ [ 91, 11 ], [ 92, 21 ] ], 'one entry per run; not CodeQL or the gate, not cancelled, drafts or non-agent branches' );
+	assert.deepEqual( firstAttempts( failed, { 11: 1, 21: 2 } ).map( ( f ) => f.runId ), [ 11 ], 'run 21 was already re-run' );
+	assert.deepEqual( firstAttempts( failed, {} ), [], 'an unknown attempt is not re-run' );
+} );
+
+test( 'rerun: the run id comes from the check run details_url; non-Actions checks have none', () => {
+	assert.equal( runIdOf( check( 'lint', 'failure', 123 ) ), 123 );
+	assert.equal( runIdOf( { details_url: 'https://github.com/o/r/runs/9' } ), null );
+	assert.deepEqual( RULES.rerun.checks, [ 'lint', 'plugin-check', 'scripts', 'dev-check', 'secrets', 'workflows' ] );
+	assert.equal( RULES.rerun.maxAttempt, 1 );
 } );
