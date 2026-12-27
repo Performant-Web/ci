@@ -458,3 +458,8 @@ test( 'low-water mark: a queue above it is left alone; below it, it is filled to
 	assert.equal( at( 9 ), 1, 'no mark given: the old behaviour' );
 	assert.equal( RULES.low, 4 );
 } );
+
+test( 'an agent-filed issue held with blocked is not work for the model (12-27: 27 Opus runs in 14 hours for 19 held v0.2 issues)', () => {
+	const held = [ { number: 98, state: 'open', labels: [ { name: 'agent-filed' }, { name: 'blocked' }, { name: 'priority:2' } ] } ];
+	assert.deepEqual( queueState( { repo: 'Performant-Web/performant-scheduled-prices', depth: 10, issues: held, answers: {} } ).filed, [] );
+} );
