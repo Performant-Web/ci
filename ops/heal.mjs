@@ -22,6 +22,13 @@
 //      reviewer app has no review on that head, review.yml is dispatched
 //      for it (its guard still decides; a skip costs one script job).
 //
+//   7. An approved PR (mike-approved or lead-approved) with no auto-merge whose
+//      gate status is success is merged at its head. GitHub refuses to arm
+//      auto-merge on a PR that can already merge, so a PR approved after its
+//      checks finished would otherwise wait for ever (12-27: five v0.2 specs,
+//      ci#94). The gate is the authority; merging at the head SHA means a
+//      later push can't ride on the approval.
+//
 //   6. A required check that failed on an agent PR, on its first attempt:
 //      its workflow run's failed jobs are re-run once (rerun-failed-jobs),
 //      before the picker wakes a model to fix a red that was only a flake
@@ -155,6 +162,11 @@ export function gatePassed( status ) {
 	return ( status?.statuses ?? [] ).some( ( s ) => s.context === 'risk-gate' && s.state === 'success' );
 }
 
+/** Open, non-draft PRs with an approval label and no auto-merge armed (Dependabot's have their own rule): the gate decides each. */
+export function approvedUnarmed( pulls ) {
+	return pulls.filter( ( p ) => p.state === 'open' && ! p.draft && ! p.auto_merge && p.user?.login !== 'dependabot[bot]' && ( p.labels ?? [] ).some( ( l ) => [ 'mike-approved', 'lead-approved' ].includes( l.name ) ) );
+}
+
 /** A check run's workflow run id, from its details_url; null for checks that aren't Actions jobs. */
 export function runIdOf( check ) {
 	return Number( /\/actions\/runs\/(\d+)\//.exec( check?.details_url ?? '' )?.[ 1 ] ) || null;
@@ -256,6 +268,22 @@ export async function healRepo( { api, repo, bot, now, rules = RULES, dry = fals
 			did.push( `merged Dependabot #${ p.number } (the gate had passed it; auto-merge cannot be armed on a mergeable PR)` );
 		}
 	} } );
+	await step( 'approved', async () => {
+		for ( const p of approvedUnarmed( pulls ) ) {
+			if ( ! gatePassed( await api( `${ r }/commits/${ p.head.sha }/status` ) ) ) {
+				continue;
+			}
+			did.push( `merged approved #${ p.number } (the gate had passed it; auto-merge cannot be armed on a mergeable PR)` );
+			if ( ! dry ) {
+				try {
+					await api( `${ r }/pulls/${ p.number }/merge`, { method: 'PUT', body: { merge_method: 'squash', sha: p.head.sha } } );
+				} catch ( e ) {
+					// Not mergeable yet (behind, conflict, a check still running): next pass.
+					did[ did.length - 1 ] = `approved #${ p.number }: not merged: ${ e.message.slice( 0, 120 ) }`;
+				}
+			}
+		}
+	} );
 	await step( 'reviewer', async () => {
 	const waiting = [];
 	for ( const p of pulls.filter( ( x ) => x.state === 'open' && ! x.draft && ! [ 'lead-approved', 'mike-approved', 'needs-human', 'changes-requested' ].some( ( l ) => has( x, l ) ) ) ) {

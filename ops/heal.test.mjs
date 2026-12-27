@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { dependabotPlan, failedRequiredRuns, firstAttempts, gatePassed, graphql, healRepo, mergedSince, nightlyToFix, RULES, run, staleClaims, unarmedDependabot, unlabelledAgentIssues, runIdOf, unreviewed } from './heal.mjs';
+import { approvedUnarmed, dependabotPlan, failedRequiredRuns, firstAttempts, gatePassed, graphql, healRepo, mergedSince, nightlyToFix, RULES, run, staleClaims, unarmedDependabot, unlabelledAgentIssues, runIdOf, unreviewed } from './heal.mjs';
 
 const NOW = Date.parse( '2026-12-14T03:00:00Z' );
 const H = 36e5;
@@ -279,4 +279,18 @@ test( 'rerun: the run id comes from the check run details_url; non-Actions check
 	assert.equal( runIdOf( { details_url: 'https://github.com/o/r/runs/9' } ), null );
 	assert.deepEqual( RULES.rerun.checks, [ 'lint', 'plugin-check', 'scripts', 'dev-check', 'secrets', 'workflows' ] );
 	assert.equal( RULES.rerun.maxAttempt, 1 );
+} );
+
+test( 'approved: an open, non-draft PR with mike-approved or lead-approved and no auto-merge', () => {
+	const pr = ( n, o = {} ) => ( { number: n, state: 'open', draft: false, auto_merge: null, labels: [], ...o } );
+	const got = approvedUnarmed( [
+		pr( 1, { labels: [ { name: 'mike-approved' } ] } ),
+		pr( 2, { labels: [ { name: 'lead-approved' } ] } ),
+		pr( 3, { labels: [ { name: 'mike-approved' } ], auto_merge: { merge_method: 'squash' } } ),
+		pr( 4, { labels: [ { name: 'mike-approved' } ], draft: true } ),
+		pr( 5, { labels: [ { name: 'needs-human' } ] } ),
+		pr( 6, { labels: [ { name: 'mike-approved' } ], state: 'closed' } ),
+		pr( 7, { labels: [ { name: 'mike-approved' } ], user: { login: 'dependabot[bot]' } } ),
+	] );
+	assert.deepEqual( got.map( ( p ) => p.number ), [ 1, 2 ] );
 } );
