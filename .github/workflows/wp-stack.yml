@@ -235,7 +235,7 @@ jobs:
       # bumps, while npm 11 accepts all 78 locks (ci#99). Pinned, so a new npm can't move it.
       - name: npm 11
         if: env.SKIP_REASON == ''
-        run: npm install -g npm@11.21.3 && npm --version
+        run: npm install -g npm@11.21.3 && npm --version # zizmor: ignore[adhoc-packages] -- one exact, pinned npm release; the lock file is what npm ci then installs
 
       - name: npm ci
         id: npm
