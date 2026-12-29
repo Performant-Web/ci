@@ -134,9 +134,12 @@ const write = ( path, data ) => {
 function wpCli( cli, args ) {
 	return execFileSync( 'npx', [ 'wp-env', 'run', cli, 'wp', ...args ], { encoding: 'utf8', stdio: [ 'ignore', 'pipe', 'inherit' ] } );
 }
-const activeOn = ( cli ) => wpCli( cli, [ 'plugin', 'list', '--status=active', '--field=name' ] ).split( '\n' ).map( ( s ) => s.trim() ).filter( ( s ) => /^[a-z0-9._-]+$/.test( s ) );
-const onTests = activeOn( SITES.tests.cli );
-const missing = activeOn( SITES.development.cli ).filter( ( name ) => ! onTests.includes( name ) );
+const names = ( cli, status ) => wpCli( cli, [ 'plugin', 'list', ...( status ? [ `--status=${ status }` ] : [] ), '--field=name' ] ).split( '\n' ).map( ( s ) => s.trim() ).filter( ( s ) => /^[a-z0-9._-]+$/.test( s ) );
+// Only plugins the tests site has: some (Query Monitor) are installed on the
+// development site alone.
+const onTests = names( SITES.tests.cli );
+const activeOnTests = names( SITES.tests.cli, 'active' );
+const missing = names( SITES.development.cli, 'active' ).filter( ( name ) => onTests.includes( name ) && ! activeOnTests.includes( name ) );
 if ( missing.length ) {
 	console.log( `Activating on the tests site (as on the development site): ${ missing.join( ' ' ) }` );
 	wpCli( SITES.tests.cli, [ 'plugin', 'activate', ...missing ] );
