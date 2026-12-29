@@ -5,7 +5,8 @@
 // (owner-only), and each is masked in the job log in case anything echoes it.
 //
 // Run from the repo's wp-env directory after `wp-env start`. Safe to run
-// again, e.g. after PHPUnit has reinstalled the tests site:
+// again, e.g. after PHPUnit has reinstalled the tests site (it then also
+// re-activates the plugins the development site has active):
 //   node "$WP_STACK_DIR/bin/accounts.mjs"
 
 import { execFileSync } from 'node:child_process';
@@ -123,6 +124,23 @@ const write = ( path, data ) => {
 	writeFileSync( path, JSON.stringify( data, null, 2 ) + '\n', { mode: 0o600 } );
 	chmodSync( path, 0o600 );
 };
+
+// PHPUnit's install script reinstalls the tests site, which leaves every plugin
+// inactive there: ours and the companions (WooCommerce and the rest). The e2e
+// specs run against the tests site, so they then failed with "requires
+// WooCommerce" or a 404 from our own REST route. Make the tests site's active
+// plugins match the development site's again before the accounts (whose roles,
+// like shop_manager, can come from those plugins).
+function wpCli( cli, args ) {
+	return execFileSync( 'npx', [ 'wp-env', 'run', cli, 'wp', ...args ], { encoding: 'utf8', stdio: [ 'ignore', 'pipe', 'inherit' ] } );
+}
+const activeOn = ( cli ) => wpCli( cli, [ 'plugin', 'list', '--status=active', '--field=name' ] ).split( '\n' ).map( ( s ) => s.trim() ).filter( ( s ) => /^[a-z0-9._-]+$/.test( s ) );
+const onTests = activeOn( SITES.tests.cli );
+const missing = activeOn( SITES.development.cli ).filter( ( name ) => ! onTests.includes( name ) );
+if ( missing.length ) {
+	console.log( `Activating on the tests site (as on the development site): ${ missing.join( ' ' ) }` );
+	wpCli( SITES.tests.cli, [ 'plugin', 'activate', ...missing ] );
+}
 
 const accounts = {};
 // dotenv for Playwright MCP's --secrets: it replaces these values in its tool
