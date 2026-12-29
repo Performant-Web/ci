@@ -29,7 +29,7 @@
 //      ci#94). The gate is the authority; merging at the head SHA means a
 //      later push can't ride on the approval.
 //
-//   6. A required check that failed on an agent PR, on its first attempt:
+//   6. A required check that failed (or was left cancelled) on an agent PR, on its first attempt:
 //      its workflow run's failed jobs are re-run once (rerun-failed-jobs),
 //      before the picker wakes a model to fix a red that was only a flake
 //      (the Action Scheduler query budget, runner timeouts). A second failure
@@ -173,7 +173,7 @@ export function runIdOf( check ) {
 }
 
 /**
- * Required checks (rules.rerun.checks) that failed or timed out on an open,
+ * Required checks (rules.rerun.checks) that failed, timed out or were left cancelled on an open,
  * non-draft agent PR (branch agent/…), one entry per workflow run.
  * Inputs are per PR: { pr, checks: check-runs on its head }.
  */
@@ -184,7 +184,11 @@ export function failedRequiredRuns( items, rules = RULES ) {
 		if ( pr.state !== 'open' || pr.draft || ! pr.head?.ref?.startsWith( 'agent/' ) ) continue;
 		for ( const c of checks?.check_runs ?? [] ) {
 			const runId = runIdOf( c );
-			if ( ! rules.rerun.checks.includes( c.name ) || ! [ 'failure', 'timed_out' ].includes( c.conclusion ) || ! runId || seen.has( runId ) ) continue;
+			if ( ! rules.rerun.checks.includes( c.name ) || ! [ 'failure', 'timed_out', 'cancelled' ].includes( c.conclusion ) || ! runId || seen.has( runId ) ) continue;
+			// A cancelled check is stuck only if no other run of it on this head passed or is still going
+			// (a newer run in the same concurrency group cancels the older one). Nine PRs sat for days on
+			// a cancelled dev-check before this (12-29).
+			if ( c.conclusion === 'cancelled' && checks.check_runs.some( ( o ) => o !== c && o.name === c.name && ( o.conclusion === 'success' || o.status !== 'completed' ) ) ) continue;
 			seen.add( runId );
 			out.push( { pr, runId, check: c.name } );
 		}

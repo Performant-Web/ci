@@ -265,11 +265,13 @@ test( 'rerun: a failed required check on an agent PR, once per workflow run, fir
 		{ pr: agentPr( 2 ), checks: { check_runs: [ check( 'dev-check', 'timed_out', 21 ), check( 'plugin-check', 'failure', 21 ) ] } },
 		{ pr: agentPr( 3 ), checks: { check_runs: [ check( 'CodeQL', 'failure', 31 ), check( 'risk-gate (decide)', 'failure', 32 ) ] } },
 		{ pr: agentPr( 4 ), checks: { check_runs: [ check( 'dev-check', 'cancelled', 41 ) ] } },
+		{ pr: agentPr( 7 ), checks: { check_runs: [ check( 'dev-check', 'cancelled', 71 ), check( 'dev-check', 'success', 72 ) ] } },
+		{ pr: agentPr( 8 ), checks: { check_runs: [ check( 'dev-check', 'cancelled', 81 ), { ...check( 'dev-check', null, 82 ), status: 'in_progress' } ] } },
 		{ pr: agentPr( 5, { draft: true } ), checks: { check_runs: [ check( 'dev-check', 'failure', 51 ) ] } },
 		{ pr: agentPr( 6, { head: { ref: 'lead/x' } } ), checks: { check_runs: [ check( 'dev-check', 'failure', 61 ) ] } },
 	];
 	const failed = failedRequiredRuns( items );
-	assert.deepEqual( failed.map( ( f ) => [ f.pr.number, f.runId ] ), [ [ 91, 11 ], [ 92, 21 ] ], 'one entry per run; not CodeQL or the gate, not cancelled, drafts or non-agent branches' );
+	assert.deepEqual( failed.map( ( f ) => [ f.pr.number, f.runId ] ), [ [ 91, 11 ], [ 92, 21 ], [ 94, 41 ] ], 'one entry per run; a cancelled check with no other run (#4), not one a newer run replaced (#7, #8); not CodeQL or the gate, drafts or non-agent branches' );
 	assert.deepEqual( firstAttempts( failed, { 11: 1, 21: 2 } ).map( ( f ) => f.runId ), [ 11 ], 'run 21 was already re-run' );
 	assert.deepEqual( firstAttempts( failed, {} ), [], 'an unknown attempt is not re-run' );
 } );
