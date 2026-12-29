@@ -55,7 +55,7 @@ test( 'rules: one queue per repo with a depth, approvers, the yes words, the log
 		'Performant-Web/performant-failure-drills': { depth: 10 },
 		'Performant-Web/performant-maintenance-mode': { depth: 10 },
 		'Performant-Web/performant-circuit-breaker': { depth: 10 },
-		'Performant-Web/performant-plugin-conflict-finder': { depth: 10 },
+		'Performant-Web/performant-conflict-finder': { depth: 10 },
 		'Performant-Web/performant-webp-and-avif-converter': { depth: 10 },
 		'Performant-Web/performant-script-manager': { depth: 10 },
 		'Performant-Web/performant-local-fonts': { depth: 10 },

@@ -37,7 +37,7 @@
 		"Performant-Web/performant-failure-drills",
 		"Performant-Web/performant-maintenance-mode",
 		"Performant-Web/performant-circuit-breaker",
-		"Performant-Web/performant-plugin-conflict-finder",
+		"Performant-Web/performant-conflict-finder",
 		"Performant-Web/performant-webp-and-avif-converter",
 		"Performant-Web/performant-script-manager",
 		"Performant-Web/performant-local-fonts",
