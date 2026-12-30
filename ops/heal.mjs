@@ -366,15 +366,23 @@ export async function healRepo( { api, repo, bot, now, rules = RULES, dry = fals
 
 export async function run( { api, repos = RULES.repos, bot = RULES.bot, now = Date.now(), dry = false, rules = RULES } ) {
 	const lines = [ `### Heal, ${ new Date( now ).toISOString() }${ dry ? ' (dry run)' : '' }`, '' ];
-	for ( const repo of repos ) {
-		let did;
-		try {
-			did = await healRepo( { api, repo, bot, now, rules, dry } );
-		} catch ( e ) {
-			did = [ `error: ${ e.message }` ];
+	// A few repos at a time (rules.concurrency, default 1): one by one took about 200 s a run,
+	// 48 runs a day, most of the alarms job's private-repo minutes (12-30). Each repo's own steps
+	// stay in order, and the report keeps the repos' order.
+	const results = new Array( repos.length );
+	let next = 0;
+	const worker = async () => {
+		while ( next < repos.length ) {
+			const k = next++;
+			try {
+				results[ k ] = await healRepo( { api, repo: repos[ k ], bot, now, rules, dry } );
+			} catch ( e ) {
+				results[ k ] = [ `error: ${ e.message }` ];
+			}
 		}
-		lines.push( `- ${ repo }: ${ did.length ? did.join( '; ' ) : 'nothing to heal' }` );
-	}
+	};
+	await Promise.all( Array.from( { length: Math.max( 1, rules.concurrency ?? 1 ) }, worker ) );
+	repos.forEach( ( repo, k ) => lines.push( `- ${ repo }: ${ results[ k ].length ? results[ k ].join( '; ' ) : 'nothing to heal' }` ) );
 	return lines.join( '\n' );
 }
 
