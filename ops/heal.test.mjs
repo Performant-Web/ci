@@ -296,3 +296,17 @@ test( 'approved: an open, non-draft PR with mike-approved or lead-approved and n
 	] );
 	assert.deepEqual( got.map( ( p ) => p.number ), [ 1, 2 ] );
 } );
+
+test( 'run: repos healed a few at a time, the report in the repos\' order (rules.concurrency)', async () => {
+	let inFlight = 0, peak = 0;
+	const api = async ( path ) => {
+		inFlight++; peak = Math.max( peak, inFlight );
+		await new Promise( ( r ) => setTimeout( r, 2 ) );
+		inFlight--;
+		return path.includes( '/runs' ) ? { workflow_runs: [] } : path.includes( '/commits/HEAD' ) ? { sha: 'x' } : [];
+	};
+	const repos = [ 'O/a', 'O/b', 'O/c', 'O/d', 'O/e' ];
+	const out = await run( { api, repos, bot: 'b', now: Date.now(), dry: true, rules: { ...RULES, concurrency: 3 } } );
+	assert.ok( peak > 1 && peak <= 3 * 4, `ran at once: ${ peak }` );
+	assert.deepEqual( out.split( '\n' ).filter( ( l ) => l.startsWith( '- ' ) ).map( ( l ) => l.slice( 2, 5 ) ), repos );
+} );
