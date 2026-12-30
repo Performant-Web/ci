@@ -70,6 +70,11 @@ export function exhaustedFrom( comments ) {
 	return out;
 }
 
+/** The log comments at or after `reset` (an ISO time); all of them when there is no reset. */
+export function afterReset( comments, reset ) {
+	return reset ? comments.filter( ( c ) => ! c.created_at || c.created_at >= reset ) : comments;
+}
+
 /** When each repo was last reported exhausted: { repo: ISO time of the newest EXHAUSTED line naming it }. */
 export function exhaustedTimes( comments ) {
 	const out = {};
@@ -249,7 +254,10 @@ export async function run( { api, logApi = api, warn = console.log, rules = RULE
 	let exhaustedAt = {};
 	try {
 		const [ logRepo, logNumber ] = rules.log.split( '#' );
-		const log = await logApi( `repos/${ logRepo }/issues/${ logNumber }/comments?per_page=100`, { paginate: true } );
+		const all = await logApi( `repos/${ logRepo }/issues/${ logNumber }/comments?per_page=100`, { paginate: true } );
+		// rules.exhaustedReset: EXHAUSTED reports from before it no longer count, so every repo is
+		// looked at again once after a change to what the planner may file (factory#1218, banking).
+		const log = afterReset( all, rules.exhaustedReset );
 		exhausted = exhaustedFrom( log );
 		exhaustedAt = exhaustedTimes( log );
 	} catch ( e ) {

@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
-import { answerOf, collectRepo, decide, pick, factsMarkdown, proposedAt, queueState, RULES, run, exhaustedFrom, exhaustedTimes, stillExhausted } from './planner-gate.mjs';
+import { answerOf, collectRepo, decide, pick, factsMarkdown, proposedAt, queueState, RULES, run, exhaustedFrom, exhaustedTimes, stillExhausted, afterReset } from './planner-gate.mjs';
 
 const fixture = ( name ) => JSON.parse( readFileSync( new URL( `./fixtures/${ name }.json`, import.meta.url ), 'utf8' ) );
 const CM = 'Performant-Web/performant-cron-manager';
@@ -416,7 +416,7 @@ test( 'the EXHAUSTED log is read with its own client, and an unreadable log is a
 		}
 		return [];
 	};
-	const quiet = await run( { api, logApi: async () => log, rules, warn: assert.fail } );
+	const quiet = await run( { api, logApi: async () => log, rules: { ...rules, exhaustedReset: undefined }, warn: assert.fail } );
 	assert.equal( quiet.work, false, 'nothing left to draft: the model does not run' );
 	const said = [];
 	const loud = await run( { api, rules, warn: ( m ) => said.push( m ) } );
@@ -462,4 +462,10 @@ test( 'low-water mark: a queue above it is left alone; below it, it is filled to
 test( 'an agent-filed issue held with blocked is not work for the model (12-27: 27 Opus runs in 14 hours for 19 held v0.2 issues)', () => {
 	const held = [ { number: 98, state: 'open', labels: [ { name: 'agent-filed' }, { name: 'blocked' }, { name: 'priority:2' } ] } ];
 	assert.deepEqual( queueState( { repo: 'Performant-Web/performant-scheduled-prices', depth: 10, issues: held, answers: {} } ).filed, [] );
+} );
+
+test( 'afterReset: EXHAUSTED reports before the reset no longer count (factory#1218)', () => {
+	const log = [ { created_at: '2026-12-29T10:00:00Z', body: 'EXHAUSTED: a@1+2' }, { created_at: '2026-12-30T04:00:00Z', body: 'EXHAUSTED: b@3+4' } ];
+	assert.deepEqual( exhaustedFrom( afterReset( log, '2026-12-30T03:00:00Z' ) ), { b: '3+4' } );
+	assert.deepEqual( exhaustedFrom( afterReset( log, undefined ) ), { a: '1+2', b: '3+4' } );
 } );
