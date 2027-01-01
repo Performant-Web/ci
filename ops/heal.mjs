@@ -246,7 +246,16 @@ export async function healRepo( { api, repo, bot, now, rules = RULES, dry = fals
 	const mainSha = ( await api( `${ r }/commits/HEAD` ) )?.sha;
 	const plan = dependabotPlan( pulls, mainSha );
 	for ( const p of plan.waiting ) {
-		did.push( `Dependabot #${ p.number } is behind main with a lock-file change: it waits for Dependabot to rebase it` );
+		// Behind main is only a risk when main changed the same files since the PR's base (12-26:
+		// two lock-file bumps on one old base). If main didn't touch them, the PR is as good as
+		// rebased: arm it (01-01, click-to-load-embeds#107 waited, approved, behind workflow changes only).
+		const onMain = ( await api( `${ r }/compare/${ p.base.sha }...${ mainSha }` ) )?.files?.map( ( f ) => f.filename ) ?? null;
+		const mine = onMain && ( await api( `${ r }/pulls/${ p.number }/files?per_page=100` ) ).map( ( f ) => f.filename );
+		if ( onMain && mine.length && ! mine.some( ( f ) => onMain.includes( f ) ) ) {
+			plan.arm.push( p );
+			continue;
+		}
+		did.push( `Dependabot #${ p.number } is behind main, which changed its files: it waits for Dependabot to rebase it` );
 	}
 
 	for ( const p of plan.arm ) {

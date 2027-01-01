@@ -326,9 +326,28 @@ test( 'heal never pushes to a Dependabot branch: a push re-tiers it and drops it
 		if ( /reviews/.test( path ) ) return [];
 		if ( /commits\/HEAD$/.test( path ) ) return { sha: 'main1' };
 		if ( /status$/.test( path ) ) return { statuses: [] };
+		if ( /compare\/old\.\.\.main1/.test( path ) ) return { files: [ { filename: 'package-lock.json' } ] };
+		if ( /pulls\/7\/files/.test( path ) ) return [ { filename: 'package.json' }, { filename: 'package-lock.json' } ];
 		throw new Error( `no fixture for ${ path }` );
 	};
 	const did = await healRepo( { api, repo: 'Performant-Web/x', bot: 'performant-agent[bot]', now: NOW } );
-	assert.ok( did.some( ( d ) => /#7 is behind main with a lock-file change/.test( d ) ), did.join( '; ' ) );
+	assert.ok( did.some( ( d ) => /#7 is behind main, which changed its files/.test( d ) ), did.join( '; ' ) );
 	assert.ok( ! writes.some( ( w ) => /update-branch|issues\/7\/comments/.test( w ) ), writes.join( '\n' ) );
+} );
+
+test( 'a lock-file bump behind main is armed when main changed none of its files (01-01, click-to-load-embeds#107)', async () => {
+	const did = await healRepo( { api: async ( path, { method = 'GET' } = {} ) => {
+		if ( method !== 'GET' ) return {};
+		if ( /issues\?state=open/.test( path ) ) return [];
+		if ( /pulls\?state=open/.test( path ) ) return [ { number: 7, node_id: 'PR_7', state: 'open', draft: false, user: { login: 'dependabot[bot]' }, auto_merge: null, head: { ref: 'dependabot/npm_and_yarn/x', sha: 'd1' }, base: { sha: 'old' }, labels: [] } ];
+		if ( /runs\?per_page/.test( path ) ) return { workflow_runs: [] };
+		if ( /check-runs/.test( path ) ) return { check_runs: [] };
+		if ( /reviews/.test( path ) ) return [];
+		if ( /commits\/HEAD$/.test( path ) ) return { sha: 'main1' };
+		if ( /status$/.test( path ) ) return { statuses: [] };
+		if ( /compare\/old\.\.\.main1/.test( path ) ) return { files: [ { filename: '.github/workflows/ci.yml' } ] };
+		if ( /pulls\/7\/files/.test( path ) ) return [ { filename: 'package.json' }, { filename: 'package-lock.json' } ];
+		throw new Error( `no fixture for ${ path }` );
+	}, repo: 'Performant-Web/x', bot: 'performant-agent[bot]', now: NOW, dry: true } );
+	assert.ok( did.some( ( d ) => /armed auto-merge on Dependabot #7/.test( d ) ), did.join( '; ' ) );
 } );
