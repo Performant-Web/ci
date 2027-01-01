@@ -252,9 +252,13 @@ test( 'graphql throws on errors; a Dependabot PR that can already merge is merge
 test( 'dependabotPlan: one Dependabot PR at a time, and only one built on the current main', () => {
 	const dep = ( number, base, extra = {} ) => ( { number, state: 'open', draft: false, user: { login: 'dependabot[bot]' }, base: { sha: base }, auto_merge: null, ...extra } );
 	assert.deepEqual( dependabotPlan( [ dep( 5, 'main1' ), dep( 4, 'main1' ) ], 'main1' ).arm.map( ( p ) => p.number ), [ 4 ], 'the oldest up-to-date one, alone' );
-	assert.deepEqual( dependabotPlan( [ dep( 4, 'old' ), dep( 5, 'old' ) ], 'main1' ), { arm: [], rebase: [ dep( 4, 'old' ) ] }, 'behind main: ask Dependabot to rebase the oldest, arm nothing' );
-	assert.deepEqual( dependabotPlan( [ dep( 4, 'main1', { auto_merge: {} } ), dep( 5, 'main1' ) ], 'main1' ), { arm: [], rebase: [] }, 'one already armed: wait for it' );
-	assert.deepEqual( dependabotPlan( [ { number: 9, state: 'open', draft: false, user: { login: 'performant-agent[bot]' }, base: { sha: 'x' } } ], 'main1' ), { arm: [], rebase: [] }, 'not Dependabot: nothing' );
+	const npm = ( n, base ) => dep( n, base, { head: { ref: `dependabot/npm_and_yarn/x-${ n }` } } );
+	const gha = ( n, base ) => dep( n, base, { head: { ref: `dependabot/github_actions/x-${ n }` } } );
+	assert.deepEqual( dependabotPlan( [ npm( 4, 'old' ), npm( 5, 'old' ) ], 'main1' ), { arm: [], waiting: [ npm( 4, 'old' ) ] }, 'lock-file bumps behind main: arm nothing, wait for Dependabot' );
+	assert.deepEqual( dependabotPlan( [ npm( 4, 'old' ), gha( 6, 'old' ), gha( 7, 'old' ) ], 'main1' ).arm.map( ( p ) => p.number ), [ 6 ], '01-01: the oldest GitHub Actions bump is armed even behind main (no lock file, main not strict)' );
+	assert.deepEqual( dependabotPlan( [ gha( 6, 'old' ), npm( 8, 'main1' ) ], 'main1' ).arm.map( ( p ) => p.number ), [ 8 ], 'one built on the current main comes first' );
+	assert.deepEqual( dependabotPlan( [ dep( 4, 'main1', { auto_merge: {} } ), dep( 5, 'main1' ) ], 'main1' ), { arm: [], waiting: [] }, 'one already armed: wait for it' );
+	assert.deepEqual( dependabotPlan( [ { number: 9, state: 'open', draft: false, user: { login: 'performant-agent[bot]' }, base: { sha: 'x' } } ], 'main1' ), { arm: [], waiting: [] }, 'not Dependabot: nothing' );
 } );
 
 const check = ( name, conclusion, runId ) => ( { name, status: 'completed', conclusion, details_url: `https://github.com/o/r/actions/runs/${ runId }/job/1` } );
@@ -309,4 +313,22 @@ test( 'run: repos healed a few at a time, the report in the repos\' order (rules
 	const out = await run( { api, repos, bot: 'b', now: Date.now(), dry: true, rules: { ...RULES, concurrency: 3 } } );
 	assert.ok( peak > 1 && peak <= 3 * 4, `ran at once: ${ peak }` );
 	assert.deepEqual( out.split( '\n' ).filter( ( l ) => l.startsWith( '- ' ) ).map( ( l ) => l.slice( 2, 5 ) ), repos );
+} );
+
+test( 'heal never pushes to a Dependabot branch: a push re-tiers it and drops its approval (01-01)', async () => {
+	const writes = [];
+	const api = async ( path, { method = 'GET', body } = {} ) => {
+		if ( method !== 'GET' ) { writes.push( `${ method } ${ path }` ); return {}; }
+		if ( /issues\?state=open/.test( path ) ) return [];
+		if ( /pulls\?state=open/.test( path ) ) return [ { number: 7, node_id: 'PR_7', state: 'open', draft: false, user: { login: 'dependabot[bot]' }, auto_merge: null, head: { ref: 'dependabot/npm_and_yarn/x', sha: 'd1' }, base: { sha: 'old' }, labels: [] } ];
+		if ( /runs\?per_page/.test( path ) ) return { workflow_runs: [] };
+		if ( /check-runs/.test( path ) ) return { check_runs: [] };
+		if ( /reviews/.test( path ) ) return [];
+		if ( /commits\/HEAD$/.test( path ) ) return { sha: 'main1' };
+		if ( /status$/.test( path ) ) return { statuses: [] };
+		throw new Error( `no fixture for ${ path }` );
+	};
+	const did = await healRepo( { api, repo: 'Performant-Web/x', bot: 'performant-agent[bot]', now: NOW } );
+	assert.ok( did.some( ( d ) => /#7 is behind main with a lock-file change/.test( d ) ), did.join( '; ' ) );
+	assert.ok( ! writes.some( ( w ) => /update-branch|issues\/7\/comments/.test( w ) ), writes.join( '\n' ) );
 } );

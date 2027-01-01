@@ -70,22 +70,26 @@ function claimedAt( issue ) {
 }
 
 /**
- * Which Dependabot PR to arm, or to ask to rebase (12-26: two lock-file bumps built on the old main
- * merged six minutes apart and broke `npm ci` on main in ~73 repos). One at a time per repo, and only
- * one built on the current main: none while one is armed; else the oldest up to date; else ask
- * Dependabot to rebase the oldest.
+ * Which Dependabot PR to arm (12-26: two lock-file bumps built on the old main merged six minutes
+ * apart and broke `npm ci` on main in ~73 repos). One at a time per repo: none while one is armed;
+ * else the oldest built on the current main; else the oldest GitHub Actions bump, which changes no
+ * lock file, so the 12-26 race can't happen and main doesn't require branches to be up to date.
+ * A lock-file bump behind main waits for Dependabot's own rebase. Heal never pushes to a Dependabot
+ * branch: on 01-01 an update-branch by the agent re-tiered 19 approved bumps high (risk-gate labels
+ * only non-Dependabot pushes, and a push drops `lead-approved`), and @dependabot commands from an
+ * app are refused ("only users with push access").
  */
 export function dependabotPlan( pulls, mainSha ) {
 	const dep = pulls.filter( ( p ) => p.state === 'open' && ! p.draft && p.user?.login === 'dependabot[bot]' );
 	if ( dep.some( ( p ) => p.auto_merge ) ) {
-		return { arm: [], rebase: [] };
+		return { arm: [], waiting: [] };
 	}
-	const waiting = [ ...dep ].sort( ( a, b ) => a.number - b.number );
-	const fresh = waiting.find( ( p ) => p.base?.sha === mainSha );
-	if ( fresh ) {
-		return { arm: [ fresh ], rebase: [] };
+	const oldest = [ ...dep ].sort( ( a, b ) => a.number - b.number );
+	const next = oldest.find( ( p ) => p.base?.sha === mainSha ) || oldest.find( ( p ) => p.head?.ref?.startsWith( 'dependabot/github_actions/' ) );
+	if ( next ) {
+		return { arm: [ next ], waiting: [] };
 	}
-	return { arm: [], rebase: waiting.slice( 0, 1 ) };
+	return { arm: [], waiting: oldest.slice( 0, 1 ) };
 }
 
 /** Dependabot's open, non-draft PRs that nobody armed. */
@@ -241,16 +245,10 @@ export async function healRepo( { api, repo, bot, now, rules = RULES, dry = fals
 	}
 	const mainSha = ( await api( `${ r }/commits/HEAD` ) )?.sha;
 	const plan = dependabotPlan( pulls, mainSha );
-	for ( const p of plan.rebase ) {
-		const last = ( await api( `${ r }/issues/${ p.number }/comments?per_page=100`, { paginate: true } ) ).at( -1 );
-		if ( /^@dependabot rebase\b/.test( last?.body ?? '' ) ) {
-			continue;
-		}
-		did.push( `asked Dependabot to rebase #${ p.number } onto main before it is armed` );
-		if ( ! dry ) {
-			await api( `${ r }/issues/${ p.number }/comments`, { method: 'POST', body: { body: '@dependabot rebase' } } );
-		}
+	for ( const p of plan.waiting ) {
+		did.push( `Dependabot #${ p.number } is behind main with a lock-file change: it waits for Dependabot to rebase it` );
 	}
+
 	for ( const p of plan.arm ) {
 		if ( dry ) {
 			did.push( `armed auto-merge on Dependabot #${ p.number }` );
