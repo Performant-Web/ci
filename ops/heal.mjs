@@ -72,8 +72,8 @@ function claimedAt( issue ) {
 /**
  * Which Dependabot PR to arm, or to ask to rebase (12-26: two lock-file bumps built on the old main
  * merged six minutes apart and broke `npm ci` on main in ~73 repos). One at a time per repo, and only
- * one built on the current main: none while one is armed; else the oldest up to date; else ask
- * Dependabot to rebase the oldest.
+ * one built on the current main: none while one is armed; else the oldest up to date; else bring
+ * the oldest up to date with main (update-branch).
  */
 export function dependabotPlan( pulls, mainSha ) {
 	const dep = pulls.filter( ( p ) => p.state === 'open' && ! p.draft && p.user?.login === 'dependabot[bot]' );
@@ -242,13 +242,13 @@ export async function healRepo( { api, repo, bot, now, rules = RULES, dry = fals
 	const mainSha = ( await api( `${ r }/commits/HEAD` ) )?.sha;
 	const plan = dependabotPlan( pulls, mainSha );
 	for ( const p of plan.rebase ) {
-		const last = ( await api( `${ r }/issues/${ p.number }/comments?per_page=100`, { paginate: true } ) ).at( -1 );
-		if ( /^@dependabot rebase\b/.test( last?.body ?? '' ) ) {
-			continue;
-		}
-		did.push( `asked Dependabot to rebase #${ p.number } onto main before it is armed` );
+		// Bring it onto main with GitHub's update-branch, not an "@dependabot rebase" comment:
+		// Dependabot ignores commands from apps, so on 01-01 approved, green bumps sat all night
+		// behind a comment nothing would answer. The PR's checks then run on the real main, and
+		// the next pass arms it (dependabotPlan: only a PR built on the current main is armed).
+		did.push( `brought Dependabot #${ p.number } up to date with main before it is armed` );
 		if ( ! dry ) {
-			await api( `${ r }/issues/${ p.number }/comments`, { method: 'POST', body: { body: '@dependabot rebase' } } );
+			await api( `${ r }/pulls/${ p.number }/update-branch`, { method: 'PUT', body: { expected_head_sha: p.head.sha } } );
 		}
 	}
 	for ( const p of plan.arm ) {
