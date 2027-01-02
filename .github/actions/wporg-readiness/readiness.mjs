@@ -34,7 +34,7 @@ export const RULES = {
 	abspath: 'Every PHP file that runs code checks ABSPATH (or WPINC, or WP_UNINSTALL_PLUGIN in uninstall.php) first.',
 	heredoc: 'No heredoc or nowdoc.',
 	'short-tags': 'No short open tags (<? or <?=).',
-	'global-ini': 'No ini_set(), date_default_timezone_set() or error_reporting().',
+	'global-ini': 'No ini_set(), date_default_timezone_set() or error_reporting( $level ). Reading the level with error_reporting() is fine.',
 	'bundled-libs': 'No bundled copies of libraries WordPress ships (jQuery, PHPMailer, SimplePie and others).',
 	'remote-assets': 'No scripts, styles or images loaded from remote URLs.',
 	'premium-code': 'No __premium_only code in the free zip.',
@@ -386,7 +386,10 @@ export function check( files, { bannedTags = [], allowedHosts = [], distignore =
 		if ( /<\?(?!php\b|xml\b)/i.test( src.replace( /<\?php/gi, '' ) ) ) {
 			add( 'short-tags', 'a short open tag', p );
 		}
-		if ( /\b(ini_set|date_default_timezone_set|error_reporting)\s*\(/.test( code ) ) {
+		// error_reporting() with no argument only reads the level: an error handler needs it to
+		// tell an @-silenced error (ini_get() doesn't see @). Two plugins sat blocked on this from
+		// 12-25 (failure-drills#38, slow-plugin-finder#93). With an argument it sets, and fails.
+		if ( /\b(ini_set|date_default_timezone_set)\s*\(/.test( code ) || /\berror_reporting\s*\(\s*[^)\s]/.test( code ) ) {
 			add( 'global-ini', 'changes PHP settings for the whole site', p );
 		}
 		const guarded = /defined\s*\(\s*['"](ABSPATH|WPINC|WP_UNINSTALL_PLUGIN)['"]\s*\)/.test( code );

@@ -69,6 +69,15 @@ test( 'the good fixture passes every rule', () => {
 	assert.deepEqual( zipWith(), [] );
 } );
 
+test( 'global-ini: reading the level with error_reporting() passes; setting it fails (failure-drills#38, slow-plugin-finder#93)', () => {
+	const read = zipWith( ( f ) => f.replace( 'src/Weather.php', '$res = wp_remote_get', 'if ( ! ( error_reporting() & E_WARNING ) ) {\n\t\t\treturn null;\n\t\t}\n\t\t$res = wp_remote_get' ) );
+	assert.deepEqual( rulesOf( read ), [] );
+	const set = zipWith( ( f ) => f.replace( 'src/Weather.php', '$res = wp_remote_get', 'error_reporting( 0 );\n\t\t$res = wp_remote_get' ) );
+	assert.deepEqual( rulesOf( set ), [ 'global-ini' ] );
+	const restore = zipWith( ( f ) => f.replace( 'src/Weather.php', '$res = wp_remote_get', 'error_reporting( $old );\n\t\t$res = wp_remote_get' ) );
+	assert.deepEqual( rulesOf( restore ), [ 'global-ini' ] );
+} );
+
 test( 'every rule has a known-bad fixture, and every fixture is a rule', () => {
 	assert.deepEqual( Object.keys( BAD ).sort(), Object.keys( RULES ).sort() );
 } );
